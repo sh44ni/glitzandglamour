@@ -1,7 +1,6 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  htmlLimitedBots: /.*/,
   experimental: {
     // Tree-shake icon libraries — reduces unused JS chunks flagged by PageSpeed
     optimizePackageImports: ['lucide-react'],
@@ -482,6 +481,62 @@ const nextConfig: NextConfig = {
       {
             "source": "/services/facial",
             "destination": "/services/facials",
+            "permanent": true
+      },
+      // ── SEO Consolidation Redirects (2026-11-28) ──
+      {
+            "source": "/service-areas/san-marcos-ca",
+            "destination": "/",
+            "permanent": true
+      },
+      {
+            "source": "/special-events/prom-homecoming",
+            "destination": "/special-events",
+            "permanent": true
+      },
+      {
+            "source": "/special-events/bridal-showers-bachelorettes",
+            "destination": "/special-events",
+            "permanent": true
+      },
+      {
+            "source": "/special-events/baby-showers",
+            "destination": "/special-events",
+            "permanent": true
+      },
+      {
+            "source": "/special-events/corporate-gala",
+            "destination": "/special-events",
+            "permanent": true
+      },
+      {
+            "source": "/special-events/photo-video-shoots",
+            "destination": "/special-events",
+            "permanent": true
+      },
+      {
+            "source": "/blogs/spring-summer-hair-trends-vista-ca-fresh-colors-soft-layers-glossy-brunettes-event-ready-styles",
+            "destination": "/services/hair",
+            "permanent": true
+      },
+      {
+            "source": "/blogs/summer-nail-trends-vista-ca-summer-manicure-trends-glitz-and-glamour-top-summer-nail-trends-2026",
+            "destination": "/blogs/spring-summer-2026-nail-trends-vista-ca",
+            "permanent": true
+      },
+      {
+            "source": "/blogs/gel-x-vs-acrylic-nails-which-is-better-vista-ca",
+            "destination": "/blogs/builder-gel-biab-vs-gel-x-vs-acrylic-nails-guide",
+            "permanent": true
+      },
+      {
+            "source": "/blogs/beauty-aftercare-tips-in-vista-ca-hair-nails-waxing-facials-lashes",
+            "destination": "/faq",
+            "permanent": true
+      },
+      {
+            "source": "/blogs/2026-event-beauty-prep-guide-hair-makeup-nails-weddings-quinceaneras-prom",
+            "destination": "/blogs/bridal-quinceanera-hair-makeup-prep-timeline-north-county",
             "permanent": true
       }
 ];

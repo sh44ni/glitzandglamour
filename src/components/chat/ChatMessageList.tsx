@@ -75,6 +75,7 @@ const getSmartButtonLabel = (rawLabel: string, url: string): { label: string; ic
 
   if (lowerUrl.includes('/special-events/weddings-bridal')) return { label: 'Weddings & Bridal Glam', icon: '👰' };
   if (lowerUrl.includes('/special-events/quinceaneras')) return { label: 'Quinceañeras Packages', icon: '👑' };
+  if (lowerUrl.includes('/special-events/marine-ball')) return { label: 'Marine Corps Ball Glam', icon: '✨' };
   if (lowerUrl.includes('/special-events/prom-homecoming')) return { label: 'Prom & Homecoming', icon: '💃' };
   if (lowerUrl.includes('/special-events/on-location')) return { label: 'On-Location Mobile Squad', icon: '🚗' };
   if (lowerUrl.includes('/special-events/bridal-showers')) return { label: 'Bridal Showers & Bachelorette', icon: '🥂' };

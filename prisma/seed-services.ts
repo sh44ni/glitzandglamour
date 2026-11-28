@@ -43,6 +43,21 @@ const services = [
     { name: 'Basic Facial', category: 'facials', priceFrom: 75, priceLabel: '$75', description: 'Cleansing, exfoliation, mask & massage', displayOrder: 51 },
     { name: 'Deep Cleansing + Extraction Facial', category: 'facials', priceFrom: 85, priceLabel: '$85', description: 'Deep pore cleanse, exfoliation, extractions & massage', displayOrder: 52 },
     { name: 'Anti-Aging & Enzyme Facial', category: 'facials', priceFrom: 100, priceLabel: '$100', description: 'Exfoliation, extractions, cupping & facial massage', displayOrder: 53 },
+
+    // Special Events
+    {
+        id: 'marine-ball-formal-hair-makeup',
+        slug: 'marine-ball-formal-hair-makeup',
+        name: 'Marine Ball / Formal Event Hair + Makeup',
+        category: 'special-events',
+        priceFrom: 200,
+        priceLabel: 'From $200',
+        startingAtPrice: 200,
+        durationMins: 120,
+        imageUrl: '/special-events/ev-prom.webp',
+        description: 'Long-wear formal hairstyling and flash-proof HD glam makeup for Marine Corps Ball, Prom, Homecoming, and formal events.',
+        displayOrder: 60,
+    },
 ];
 
 async function main() {
@@ -52,7 +67,8 @@ async function main() {
     for (const svc of services) {
         const existing = await prisma.service.findFirst({ where: { name: svc.name } });
         if (existing) {
-            await prisma.service.update({ where: { id: existing.id }, data: svc });
+            const { id: _id, ...updateData } = svc;
+            await prisma.service.update({ where: { id: existing.id }, data: updateData });
             console.log(`  Updated: ${svc.name}`);
         } else {
             await prisma.service.create({ data: svc });

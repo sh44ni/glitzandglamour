@@ -11,6 +11,8 @@ import AdminModal from '../AdminModal';
 import { format12h } from '@/lib/formatTime';
 import { getOriginBadgeConfig } from '@/lib/originBadges';
 import { formatClientNotes, isHelloKittyBooking } from '@/lib/kittyEmotes';
+import MarineBallBadge from '@/components/admin/MarineBallBadge';
+import { isMarineBallBooking } from '@/lib/marineBall';
 
 type Service = { id: string; name: string; category: string; priceLabel: string; };
 
@@ -35,7 +37,9 @@ type Booking = {
         totalVisits?: number;
         originSource?: string | null;
     };
+    serviceId?: string;
     service: {
+        id?: string;
         name: string;
         priceLabel: string;
         duration?: number;
@@ -902,6 +906,7 @@ function MarkCompleteConfirmModal({
                                 🌸 April Special — Fixed ${booking.promoPrice}
                             </p>
                         )}
+                        <MarineBallBadge booking={booking} label="Marine Ball / Formal Event" />
                     </div>
                 </div>
 
@@ -1145,6 +1150,7 @@ export default function AdminBookingsPage() {
     const [bookings, setBookings] = useState<Booking[]>([]);
     const [services, setServices] = useState<Service[]>([]);
     const [filter, setFilter] = useState<Filter>('ALL');
+    const [onlyMarineBall, setOnlyMarineBall] = useState(false);
     const [loading, setLoading] = useState(true);
     const [nameSearchInput, setNameSearchInput] = useState('');
     const [debouncedNameQuery, setDebouncedNameQuery] = useState('');
@@ -1242,15 +1248,22 @@ export default function AdminBookingsPage() {
         return c;
     }, [bookings]);
 
+    const marineBallCount = useMemo(() => bookings.filter(isMarineBallBooking).length, [bookings]);
+    const visibleBookings = useMemo(
+        () => (onlyMarineBall ? bookings.filter(isMarineBallBooking) : bookings),
+        [bookings, onlyMarineBall]
+    );
+
     const listSummary = useMemo(() => {
-        const n = bookings.length;
+        const n = visibleBookings.length;
         const unit = n === 1 ? 'booking' : 'bookings';
+        const tag = onlyMarineBall ? ' · 🎖️ Marine Ball' : '';
         if (debouncedNameQuery) {
             const scope = filter === 'ALL' ? '' : ` · ${filter.toLowerCase()}`;
-            return `${n} ${unit} matching "${debouncedNameQuery}"${scope}`;
+            return `${n} ${unit} matching "${debouncedNameQuery}"${scope}${tag}`;
         }
-        return `${n} ${filter === 'ALL' ? 'total' : filter.toLowerCase()} ${unit}`;
-    }, [bookings.length, debouncedNameQuery, filter]);
+        return `${n} ${filter === 'ALL' ? 'total' : filter.toLowerCase()} ${unit}${tag}`;
+    }, [visibleBookings.length, debouncedNameQuery, filter, onlyMarineBall]);
 
     return (
         <div style={{ maxWidth: '1100px', margin: '0 auto', position: 'relative' }}>
@@ -1414,6 +1427,41 @@ export default function AdminBookingsPage() {
                             </button>
                         );
                     })}
+                    <button
+                        type="button"
+                        onClick={() => setOnlyMarineBall(v => !v)}
+                        style={{
+                            fontFamily: 'Poppins, sans-serif',
+                            fontSize: '12px',
+                            fontWeight: onlyMarineBall ? 700 : 500,
+                            padding: '7px 14px',
+                            borderRadius: '50px',
+                            cursor: 'pointer',
+                            transition: 'all 0.18s ease',
+                            background: onlyMarineBall
+                                ? 'linear-gradient(135deg, rgba(226,194,134,0.28), rgba(226,194,134,0.1))'
+                                : 'rgba(226,194,134,0.06)',
+                            color: onlyMarineBall ? '#F3D9A4' : '#d5be90',
+                            border: onlyMarineBall ? '1px solid rgba(226,194,134,0.6)' : '1px solid rgba(226,194,134,0.22)',
+                            display: 'inline-flex',
+                            alignItems: 'center',
+                            gap: '6px',
+                        }}
+                    >
+                        <span>🎖️ Marine Ball</span>
+                        <span
+                            style={{
+                                fontSize: '10px',
+                                padding: '1px 6px',
+                                borderRadius: '8px',
+                                background: onlyMarineBall ? '#E2C286' : 'rgba(226,194,134,0.16)',
+                                color: onlyMarineBall ? '#000' : '#F3D9A4',
+                                fontWeight: 700,
+                            }}
+                        >
+                            {marineBallCount}
+                        </span>
+                    </button>
                 </div>
 
                 {/* Real-time Glass Search Bar */}
@@ -1496,7 +1544,7 @@ export default function AdminBookingsPage() {
                             }}
                         />
                     ))
-                ) : bookings.length === 0 ? (
+                ) : visibleBookings.length === 0 ? (
                     <div
                         style={{
                             padding: '50px 20px',
@@ -1511,13 +1559,15 @@ export default function AdminBookingsPage() {
                             No Bookings Found
                         </h4>
                         <p style={{ fontFamily: 'Poppins, sans-serif', color: '#777', fontSize: '13px', margin: 0 }}>
-                            {debouncedNameQuery
-                                ? `No appointments matched "${debouncedNameQuery}" in ${filter.toLowerCase()}.`
-                                : `There are currently no ${filter === 'ALL' ? '' : filter.toLowerCase()} bookings on file.`}
+                            {onlyMarineBall
+                                ? 'No Marine Ball / Special Events bookings matched the current filter.'
+                                : debouncedNameQuery
+                                  ? `No appointments matched "${debouncedNameQuery}" in ${filter.toLowerCase()}.`
+                                  : `There are currently no ${filter === 'ALL' ? '' : filter.toLowerCase()} bookings on file.`}
                         </p>
                     </div>
                 ) : (
-                    bookings.map(b => {
+                    visibleBookings.map(b => {
                         const customerName = b.user?.name || b.guestName || 'Guest';
                         const customerEmail = b.user?.email || b.guestEmail || '';
                         const customerPhone = b.user?.phone || b.guestPhone || '';
@@ -1612,6 +1662,8 @@ export default function AdminBookingsPage() {
                                                             🐱 Hello Kitty
                                                         </span>
                                                     )}
+
+                                                    <MarineBallBadge booking={b} />
 
                                                     {(() => {
                                                         const originSource = b.heardFrom || b.user?.originSource;

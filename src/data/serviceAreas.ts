@@ -64,183 +64,6 @@ export interface ServiceAreaItem {
 }
 
 export const SERVICE_AREAS: Record<string, ServiceAreaItem> = {
-  "san-marcos-ca": {
-    "slug": "san-marcos-ca",
-    "city": "San Marcos",
-    "state": "CA",
-    "region": "North County San Diego",
-    "tagBadge": "Flagship Luxury Salon & Bridal Studio HQ",
-    "heroTitle": "Nail Salon, Hair Color, Facials & Waxing in San Marcos, CA",
-    "metaTitle": "Nail, Hair & Facial Salon in San Marcos, CA | Glitz Studio",
-    "metaDescription": "Private San Marcos beauty salon at 935 W San Marcos Blvd: Gel-X ($60+), detox pedicures ($65+), balayage, haircuts, facials, waxing & bridal glam.",
-    "keywords": [
-      "nail salon san marcos ca",
-      "hair salon san marcos ca",
-      "gel x nails san marcos",
-      "pedicure san marcos ca",
-      "balayage san marcos ca",
-      "facials san marcos ca",
-      "brazilian wax san marcos",
-      "wedding hair makeup artist san marcos",
-      "bridal hair and makeup san diego",
-      "935 w san marcos blvd salon"
-    ],
-    "heroImage": "/services/catalog/gelx.webp",
-    "heroTagline": "Your flagship San Marcos destination for Gel-X nails, detox pedicures, dimensional balayage, custom facials, waxing, and on-location bridal hair & makeup.",
-    "distanceFromStudio": "Flagship Studio Location",
-    "travelTimeSnippet": "Studio HQ at 935 W San Marcos Blvd, Suite 101 • Immediate access across San Marcos & Twin Oaks Valley",
-    "introParagraphs": [
-      "Welcome to Glitz & Glamour Studio, North County San Diego’s premier full-service beauty sanctuary and bridal headquarters located right in the heart of San Marcos at 935 W San Marcos Blvd, Suite 101. Led by master artist Jojo, our flagship studio brings together elite daily salon care—including Apres Gel-X extensions, sculpted acrylics, builder gel, soothing detox pedicures, custom dimensional balayage, precision haircuts, deep-cleansing facials, and gentle waxing—under one glamorous roof.",
-      "Beyond everyday pampering for San Marcos residents and CSUSM students, our studio houses private, sun-drenched bridal preview suites where we design bespoke wedding hair and makeup looks. Whether you are walking down the aisle beneath the garden canopies of Twin Oaks House & Gardens or hosting a lakeside reception at Lakehouse Resort, our mobile bridal glam squad travels directly to your venue equipped with daylight ring lights, airbrush cosmetics, and humidity-proof styling essentials.",
-      "We believe luxury beauty should be both accessible and transparent. For in-studio nail, hair, facial, and waxing appointments, you can browse our clear service menu and book online in seconds. For weddings, quinceañeras, and special events, we craft itemized custom quotes tailored to your exact headcount, timeline, and on-location requirements."
-    ],
-    "valueProps": [
-      {
-        "title": "Full-Service Flagship San Marcos Salon",
-        "description": "One trusted local studio at 935 W San Marcos Blvd for Gel-X nails, spa pedicures, balayage, haircuts, facials, and waxing."
-      },
-      {
-        "title": "Preferred by Top San Marcos Venues",
-        "description": "Deep familiarity with the layout, lighting conditions, and morning setup protocols of Twin Oaks Valley, St. Mark, and Lakehouse venues."
-      },
-      {
-        "title": "Hospital-Grade Sanitation & Luxury Products",
-        "description": "Autoclave-sterilized nail implements, vegan gel systems, bond-building hair color, and waterproof 16-hour bridal airbrush formulas."
-      },
-      {
-        "title": "Easy Online Booking & Custom Bridal Quotes",
-        "description": "Instant online scheduling for daily salon services plus itemized, zero-surprise proposals for bridal parties and special events."
-      }
-    ],
-    "venues": [
-      {
-        "name": "Twin Oaks House & Gardens",
-        "type": "Historic Garden & Victorian Estate",
-        "neighborhood": "Twin Oaks Valley, San Marcos",
-        "description": "A timeless turn-of-the-century estate surrounded by botanical gardens, antique pavilions, and fairy-lit tented dining.",
-        "hmuaTip": "Garden lighting softens makeup tones; we use radiant satin airbrushing and secured updos that maintain volume in evening outdoor breezes."
-      },
-      {
-        "name": "Lakehouse Resort & Golf Club",
-        "type": "Waterfront Resort & Marina Lawn",
-        "neighborhood": "Lake San Marcos",
-        "description": "Scenic lakeside pergolas, breezy marina views, and spacious resort bridal suites ideal for morning prep.",
-        "hmuaTip": "Lakeside humidity calls for our silicone-based primers and hair texture sprays that lock down curl retention against coastal mist."
-      },
-      {
-        "name": "St. Mark Golf Club",
-        "type": "Country Club & Fairway Pavilion",
-        "neighborhood": "San Marcos Foothills",
-        "description": "Sprawling fairway views, modern event banquet halls, and open terrace backdrops for sunset golden hour portraits.",
-        "hmuaTip": "High-contrast golden hour photography requires seamless contour blending and non-flashback HD powders."
-      },
-      {
-        "name": "The Wood Shed by Booze Bros",
-        "type": "Chic Industrial & Living Plant Space",
-        "neighborhood": "San Marcos Artisan District",
-        "description": "An intimate, modern industrial venue with rich wooden aesthetics, living plant walls, and atmospheric mood lighting.",
-        "hmuaTip": "Dramatic venue textures pair gorgeously with polished modern Hollywood waves and sultry soft-matte bridal makeup."
-      }
-    ],
-    "servicesProvided": [
-      {
-        "title": "Luxury Nails, Gel-X & Spa Pedicures",
-        "description": "Flawless nail artistry inside our San Marcos studio featuring soft-gel extensions, structured builder gel, acrylic sets, and detox foot soaks.",
-        "deliverables": [
-          "Apres Gel-X extensions & custom nail art",
-          "Sculpted acrylic full sets & rebalancing fills",
-          "Structure / builder gel overlays (BIAB)",
-          "Classic foot soak, detox & gel pedicures",
-          "Hospital-grade tool sterilization"
-        ]
-      },
-      {
-        "title": "Custom Balayage, Haircuts & Aesthetics",
-        "description": "Lived-in dimensional hair color, gloss toners, custom corrective facials, and full-body waxing.",
-        "deliverables": [
-          "Hand-painted balayage & foil highlights",
-          "Women’s & kids’ precision haircuts",
-          "Gloss toners & solid one-tone color",
-          "Deep-cleansing & hydrating glow facials",
-          "Brazilian, brow sculpting & full waxing"
-        ]
-      },
-      {
-        "title": "Bridal Hair, Airbrush Makeup & Trials",
-        "description": "Complete in-studio bridal preview trials and on-location wedding day hair and makeup across San Marcos and North County.",
-        "deliverables": [
-          "Custom skin preparation & hydration mask",
-          "16-hour waterproof airbrush or HD foundation",
-          "Bespoke lash design & veil placement",
-          "Bridesmaid & mother of the bride styling",
-          "Touch-up emergency kit included"
-        ]
-      }
-    ],
-    "pricingGuide": {
-      "heading": "San Marcos Salon & Bridal Pricing Guide",
-      "subheading": "Transparent In-Studio Starting Rates & Bespoke Bridal Proposals",
-      "explanation": "Whether you are visiting our San Marcos studio for a $65+ detox pedicures, $60+ Gel-X set, or $380+ custom balayage, our everyday salon pricing is completely transparent. For weddings and bridal parties, we formulate itemized proposals around clear cost drivers so you only pay for what your celebration truly needs.",
-      "drivers": [
-        {
-          "title": "Bridal Party Headcount",
-          "description": "Larger bridal parties require additional lead artists to ensure every bridesmaid is completed smoothly without early 5:00 AM wake-up calls."
-        },
-        {
-          "title": "Studio Trial & Pre-Wedding Prep",
-          "description": "Combine your in-studio bridal preview trial in San Marcos with pre-wedding gel nails, hair glossing, brow waxing, and hydrating facials."
-        },
-        {
-          "title": "Hair Extensions & Custom Accessories",
-          "description": "Clip-in extension installation, blending, and intricate placement of florals, pearl pins, or heirloom veils."
-        },
-        {
-          "title": "Extended Touch-Up Service",
-          "description": "Optional artist retention through post-ceremony photo sessions and first dances for seamless day-to-night look transitions."
-        }
-      ]
-    },
-    "reviews": [
-      {
-        "quote": "Glitz & Glamour did hair and makeup for myself and 7 bridesmaids at Twin Oaks House. The team arrived on time, kept us exactly on schedule, and everyone’s curls lasted through the final dance!",
-        "author": "Jessica M.",
-        "venue": "Twin Oaks House & Gardens",
-        "role": "San Marcos Bride",
-        "rating": 5
-      },
-      {
-        "quote": "Having their studio right on West San Marcos Blvd made getting my bridal trial, Gel-X wedding nails, and balayage refresh so effortless. JoJany and her team are unmatched!",
-        "author": "Rachel T.",
-        "venue": "Lakehouse Resort",
-        "role": "San Marcos Client & Bride",
-        "rating": 5
-      }
-    ],
-    "faqs": [
-      {
-        "question": "What everyday salon services do you offer at your San Marcos studio?",
-        "answer": "At 935 W San Marcos Blvd, Suite 101, we offer a full menu of nail, hair, skincare, and waxing services—including Gel-X extensions, acrylics, structure gel, detox and gel pedicures, balayage, highlights, women’s and kids’ haircuts, gloss toners, deep-cleansing facials, and Brazilian waxing."
-      },
-      {
-        "question": "Do you provide on-location wedding hair and makeup in San Marcos, or do we visit your studio?",
-        "answer": "We provide both! Many brides hold their preview trials, pre-wedding nail appointments, and facials inside our San Marcos studio (Suite 101, 935 W San Marcos Blvd), and have our mobile glam team travel directly to their San Marcos bridal suite or venue on the wedding morning."
-      },
-      {
-        "question": "How do I book a nail, hair, or facial appointment vs. a wedding quote?",
-        "answer": "For everyday salon services (nails, hair color, haircuts, facials, waxing), click \"Book Now\" to reserve your time slot online or call (760) 290-5910. For weddings, quinceañeras, and group events, submit our Custom Quote form and we will reply within 24–48 hours."
-      },
-      {
-        "question": "Can your team handle large bridal parties in San Marcos?",
-        "answer": "Yes! We dispatch multiple experienced lead artists for large parties so that your morning flows gracefully without rushing or stressful early morning starts."
-      }
-    ],
-    "geo": {
-      "latitude": 33.1434,
-      "longitude": -117.1856,
-      "radiusMiles": 25
-    },
-    "primaryIntent": "salon"
-  },
   "vista-ca": {
     "slug": "vista-ca",
     "city": "Vista",
@@ -263,11 +86,11 @@ export const SERVICE_AREAS: Record<string, ServiceAreaItem> = {
       "glitz and glamour vista"
     ],
     "heroImage": "/services/catalog/balayage.webp",
-    "heroTagline": "Formerly located on Frances Dr in Vista—now welcoming our loyal Vista nail, hair, facial, waxing, and bridal clients at our expanded flagship studio just 8 minutes away!",
+    "heroTagline": "Formerly based in Vista—now welcoming our loyal Vista nail, hair, facial, waxing, and bridal clients at our expanded flagship studio just 8 minutes away!",
     "distanceFromStudio": "8 Minutes via W San Marcos Blvd",
     "travelTimeSnippet": "8 mins from Vista • 935 W San Marcos Blvd, Suite 101",
     "introParagraphs": [
-      "Glitz & Glamour Studio was born in Vista, California! Having proudly served thousands of clients from our former studio at 812 Frances Dr, Vista, CA 92083, we have expanded into our brand-new flagship luxury salon just 8 minutes down the road at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078. We warmly welcome all of our loyal Vista nail, hair color, haircut, facial, waxing, and bridal clients to our upgraded sanctuary with easy parking and expanded treatment suites.",
+      "Glitz & Glamour Studio was born in Vista, California! Having proudly served thousands of clients from our former Vista studio, we have expanded into our brand-new flagship luxury salon just 8 minutes down the road at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078. We warmly welcome all of our loyal Vista nail, hair color, haircut, facial, waxing, and bridal clients to our upgraded sanctuary with easy parking and expanded treatment suites.",
       "Whether you live in Shadowridge, Historic Downtown Vista, or North Vista, our studio is right next door for your regular Gel-X extensions, sculpted acrylics, builder gel overlays, detox pedicures, lived-in balayage, precision haircuts, custom facials, and Brazilian waxing.",
       "Planning a Vista wedding or quinceañera? From the modern industrial charm of The Vistonian to the rolling greens of Shadowridge Golf Club and historic Rancho Guajome Adobe, our mobile bridal hair and makeup squad still travels directly to every Vista venue and home, bringing 16-hour waterproof glam right to your doorstep."
     ],
@@ -377,26 +200,11 @@ export const SERVICE_AREAS: Record<string, ServiceAreaItem> = {
         }
       ]
     },
-    "reviews": [
-      {
-        "quote": "I have been following JoJany since the early Vista days! The new studio at 935 W San Marcos Blvd is only 8 minutes from my house in Shadowridge and is absolutely gorgeous.",
-        "author": "Amanda K.",
-        "venue": "The Vistonian & Studio Regular",
-        "role": "Vista Client & Bride",
-        "rating": 5
-      },
-      {
-        "quote": "Super convenient being less than 10 minutes from Vista for my monthly Gel-X nails, balayage, and my bridal trial. They made my entire wedding party at Shadowridge Golf Club look like royalty!",
-        "author": "Elena R.",
-        "venue": "Shadowridge Golf Club",
-        "role": "Vista Bride",
-        "rating": 5
-      }
-    ],
+    "reviews": [],
     "faqs": [
       {
-        "question": "Did Glitz & Glamour Studio move from 812 Frances Dr in Vista?",
-        "answer": "Yes! Glitz & Glamour Studio formerly operated at 812 Frances Dr, Vista, CA 92083 and has expanded to our flagship luxury salon just 8 minutes away at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078. We continue to welcome all of our beloved Vista clients for nails, pedicures, hair color, haircuts, facials, waxing, and bridal glam!"
+        "question": "Did Glitz & Glamour Studio relocate from your former Vista studio?",
+        "answer": "Yes! Glitz & Glamour Studio grew out of our former Vista studio and expanded into our flagship luxury salon just 8 minutes away at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078. We continue to welcome all of our beloved Vista clients for nails, pedicures, hair color, haircuts, facials, waxing, and bridal glam!"
       },
       {
         "question": "How far is your new studio from Downtown Vista and Shadowridge?",
@@ -550,22 +358,7 @@ export const SERVICE_AREAS: Record<string, ServiceAreaItem> = {
         }
       ]
     },
-    "reviews": [
-      {
-        "quote": "Our wedding was at Leo Carrillo Ranch and Glitz & Glamour was phenomenal! They made my 6 bridesmaids look like models, and my makeup looked freshly applied even after 10 hours of dancing.",
-        "author": "Stephanie W.",
-        "venue": "Leo Carrillo Ranch",
-        "role": "Carlsbad Bride",
-        "rating": 5
-      },
-      {
-        "quote": "Getting ready at Omni La Costa was a dream with this team. Plus, their San Marcos salon is right off San Marcos Blvd—only 12 minutes from La Costa for my nails and bridal trial!",
-        "author": "Morgan C.",
-        "venue": "Omni La Costa",
-        "role": "Carlsbad Bride",
-        "rating": 5
-      }
-    ],
+    "reviews": [],
     "faqs": [
       {
         "question": "Do you travel to Carlsbad hotels and wedding resorts?",
@@ -703,7 +496,7 @@ export const SERVICE_AREAS: Record<string, ServiceAreaItem> = {
     "pricingGuide": {
       "heading": "La Jolla Wedding Hair and Makeup Pricing & Custom Quotes",
       "subheading": "Tailored Investment for Discerning Oceanfront Weddings",
-      "explanation": "Search terms such as \"hair updos cost\" or \"la jolla bridal hair and makeup\" often lead to generic menus that do not account for the personalized demands of luxury weddings. We provide transparent, itemized quotes reflecting your exact party numbers and on-location schedule.",
+      "explanation": "Flat, one-size-fits-all menus rarely reflect the real schedule, coastal suite logistics, or styling complexity of a La Jolla celebration. We prepare transparent, itemized proposals tailored to your exact headcount, morning timeline, and on-location setup needs.",
       "drivers": [
         {
           "title": "Bridal Party Count",
@@ -723,22 +516,7 @@ export const SERVICE_AREAS: Record<string, ServiceAreaItem> = {
         }
       ]
     },
-    "reviews": [
-      {
-        "quote": "Glitz & Glamour styled my wedding at The Darlington House. They were so professional, calm, and talented. My makeup looked radiant all evening without needing a single touch-up!",
-        "author": "Caroline S.",
-        "venue": "The Darlington House",
-        "role": "La Jolla Bride",
-        "rating": 5
-      },
-      {
-        "quote": "The best wedding hair and makeup team in San Diego! My hair held up against the breezy ocean air at Scripps Seaside Forum without feeling stiff or crunchy.",
-        "author": "Danielle P.",
-        "venue": "Scripps Seaside Forum",
-        "role": "La Jolla Bride",
-        "rating": 5
-      }
-    ],
+    "reviews": [],
     "faqs": [
       {
         "question": "Do you travel to La Jolla private estates and wedding venues?",
@@ -765,10 +543,10 @@ export const SERVICE_AREAS: Record<string, ServiceAreaItem> = {
     "city": "San Diego",
     "state": "CA",
     "region": "San Diego County",
-    "tagBadge": "Premier Regional Bridal Authority & Mobile Glam Squad",
-    "heroTitle": "Mobile Hair & Makeup, Quinceañera & Bridal Glam in San Diego, CA",
-    "metaTitle": "Bridal, Quinceañera & Mobile Hair & Makeup San Diego, CA",
-    "metaDescription": "On-location bridal, quinceañera & event hair and makeup across San Diego County, plus trials, nails & color at our San Marcos studio. Get a quote!",
+    "tagBadge": "County-Wide Mobile Glam Dispatch & Group Logistics",
+    "heroTitle": "Mobile Hair & Makeup Dispatch Across San Diego, CA",
+    "metaTitle": "Mobile Hair & Makeup Dispatch in San Diego, CA | Glitz",
+    "metaDescription": "County-wide mobile hair & makeup squad serving Downtown, Balboa Park, Coronado & Liberty Station with multi-artist group dispatch and full suite setup.",
     "keywords": [
       "mobile hair and makeup san diego",
       "on location makeup artist san diego",
@@ -776,33 +554,35 @@ export const SERVICE_AREAS: Record<string, ServiceAreaItem> = {
       "prom hair and makeup san diego",
       "hair and makeup san diego",
       "makeup artist san diego",
-      "makeup artist in san diego ca"
+      "makeup artist in san diego ca",
+      "downtown san diego mobile hair makeup",
+      "coronado on location hair and makeup"
     ],
     "heroImage": "/special-events/ev-weddings.webp",
-    "heroTagline": "County-wide bridal luxury: on-location glam squads serving Downtown, Balboa Park, Coronado, Point Loma, and all of San Diego.",
+    "heroTagline": "County-wide on-location logistics: multi-artist mobile glam squads dispatched to Downtown, Balboa Park, Coronado, Liberty Station, and Rancho Bernardo.",
     "distanceFromStudio": "Serving all San Diego County",
     "travelTimeSnippet": "Mobile glam team dispatched county-wide • Flagship Studio HQ in San Marcos",
     "introParagraphs": [
-      "From the iconic Spanish arches of The Prado at Balboa Park to oceanfront majesty at Hotel del Coronado and the trendy urban warehouses of Downtown’s Gaslamp Quarter, San Diego is one of the premier wedding destinations in the world. At Glitz & Glamour Studio, we deliver elite-tier bridal hair and makeup artistry directly to brides and bridal parties across the entire San Diego metropolitan area.",
-      "Our team is celebrated for crafting natural, luminous skin, timeless bridal updos, romantic bohemian half-up braids, and sleek red-carpet Hollywood waves. Plus, our flagship North County studio at 935 W San Marcos Blvd, Suite 101 serves as a full-service pre-wedding beauty hub where brides book their preview trials alongside Apres Gel-X nails, detox pedicures, dimensional balayage, custom facials, and waxing.",
-      "Rather than using rigid package pricing that ignores your specific timeline and party requirements, we provide customized, itemized proposals. Discover why hundreds of Southern California brides trust Glitz & Glamour as their dedicated wedding HMUA team."
+      "From the iconic Spanish arches of The Prado at Balboa Park to beachfront suites at Hotel del Coronado and the industrial brick halls of Liberty Station and Downtown’s Gaslamp Quarter, San Diego events demand reliable on-location logistics. At Glitz & Glamour Studio, our mobile glam squad brings full salon lighting, director chairs, and weather-tested hair and makeup kits directly to hotels, estates, and getting-ready venues across the county.",
+      "Coordinating large groups across busy Downtown or coastal traffic requires real dispatch planning—not a single solo stylist working out of a suitcase. We assign multi-artist teams scaled to your headcount and venue load-in rules so bridesmaids, quinceañera courts, corporate gala attendees, and VIP hosts stay relaxed and finish ahead of photographer call times.",
+      "While our mobile teams handle on-site execution throughout Greater San Diego, our flagship studio at 935 W San Marcos Blvd, Suite 101 remains your North County home base for pre-event Apres Gel-X nails, detox pedicures, dimensional balayage, facials, and waxing."
     ],
     "valueProps": [
       {
-        "title": "Premier San Diego Bridal Authority",
-        "description": "Years of expertise styling diverse hair textures, skin tones, and multicultural weddings across San Diego County."
+        "title": "County-Wide Mobile Venue Logistics",
+        "description": "Experienced with hotel valet load-in, high-rise elevator access, and suite setup protocols across Downtown, Balboa Park, Coronado, and Point Loma."
       },
       {
-        "title": "Full Mobile Glam Squad",
-        "description": "Multiple master artists equipped with ring lights, director chairs, and pro kits travel to your hotel or venue anywhere in the county."
+        "title": "Multi-Artist Group Dispatch",
+        "description": "Scaled teams of senior hair and makeup artists equipped with daylight LED lighting towers, director chairs, and sanitized kits."
       },
       {
         "title": "Camera-Tested Waterproof Beauty",
-        "description": "Airbrush cosmetics and thermal hair setting guaranteed to look flawless in direct California sunshine and under high-def cameras."
+        "description": "Airbrush cosmetics and thermal hair setting built to withstand marine layer breezes, midday sunshine, and high-definition flash photography."
       },
       {
-        "title": "One-Stop Pre-Wedding Beauty Studio",
-        "description": "Visit our North County flagship salon for bridal trials, wedding Gel-X nails, spa pedicures, balayage, facials, and waxing."
+        "title": "Coordinated Pre-Event Studio Prep",
+        "description": "Visit our North County flagship salon before event week for Gel-X nails, spa pedicures, balayage, hydrating facials, and brow waxing."
       }
     ],
     "venues": [
@@ -824,7 +604,7 @@ export const SERVICE_AREAS: Record<string, ServiceAreaItem> = {
         "name": "Rancho Bernardo Inn",
         "type": "Rustic Luxury Resort & Golf Spa",
         "neighborhood": "Rancho Bernardo, North San Diego",
-        "description": "Spanish tile walkways, historic olive trees, sunken gardens, and secluded bridal prep villas.",
+        "description": "Spanish tile walkways, historic olive trees, sunken gardens, and secluded prep villas.",
         "hmuaTip": "Warm garden sunlight calls for golden champagne highlights and soft, touchable textured waves."
       },
       {
@@ -837,92 +617,77 @@ export const SERVICE_AREAS: Record<string, ServiceAreaItem> = {
     ],
     "servicesProvided": [
       {
-        "title": "On-Location Bridal Hair & Makeup",
-        "description": "The complete bridal package brought to your San Diego suite: skin prep, luxury airbrush makeup, individual lashes, and couture hair design with veil placement.",
+        "title": "On-Location Event Hair & Makeup Setup",
+        "description": "Full mobile beauty station brought directly to your San Diego hotel suite, Airbnb, or venue dressing room with studio-grade daylight illumination.",
         "deliverables": [
           "Custom botanical skin prep & depuffing",
-          "16-hour waterproof airbrush foundation",
-          "Customized lash architecture",
-          "Veil & hair piece placement",
-          "Deluxe bridal touch-up kit"
+          "16-hour waterproof airbrush or HD foundation",
+          "Customized individual or cluster lash architecture",
+          "Veil, crown & hair accessory anchoring",
+          "Deluxe day-of touch-up kit"
         ]
       },
       {
-        "title": "Bridal Party & Bridesmaid Glam Squad",
-        "description": "Full hair and makeup services for your bridesmaids, maid of honor, and mothers, coordinated to ensure everyone looks and feels incredible.",
+        "title": "Multi-Artist Group & Court Styling",
+        "description": "Synchronized hair and makeup scheduling for wedding attendants, quinceañera damas, corporate gala hosts, and VIP event guests.",
         "deliverables": [
-          "Custom updos, half-up styles, or blowouts",
+          "Custom updos, half-up styles, or polished waves",
           "Full-face camera-ready makeup with lashes",
-          "Cohesive look matching wedding palette",
-          "Strict timeline adherence"
+          "Cohesive aesthetic aligned to event attire",
+          "Buffer-built timeline tracking"
         ]
       },
       {
-        "title": "In-Studio Trials, Nails, Hair & Facials",
-        "description": "Visit our flagship North County studio to design your bridal aesthetic and complete your wedding week nails, hair color, and skincare.",
+        "title": "Pre-Event Studio Nails, Hair & Skincare",
+        "description": "Visit our flagship San Marcos studio during event week to complete your Gel-X nails, spa pedicures, hair color, and glow facials.",
         "deliverables": [
-          "Comprehensive bridal hair & makeup trial",
-          "Wedding Gel-X extensions & spa pedicures",
+          "Event Gel-X extensions & spa pedicures",
           "Balayage, glossing & women’s haircuts",
-          "Hydrating glow facials & brow waxing"
+          "Hydrating glow facials & brow waxing",
+          "Coordinated scheduling for out-of-town guests"
         ]
       }
     ],
     "pricingGuide": {
-      "heading": "San Diego Wedding Hair and Makeup Pricing & Custom Quotes",
-      "subheading": "Clear, Transparent Proposals Built Around Your Exact Needs",
-      "explanation": "Search terms like \"hair and makeup san diego prices\" and \"bridal hair prices\" often lead to rigid menus that do not fit real wedding mornings. We provide itemized custom quotes that detail exactly what goes into your bridal beauty investment.",
+      "heading": "San Diego Mobile Dispatch & Group Scheduling Guide",
+      "subheading": "Clear Logistics Proposals Built Around Your Venue & Headcount",
+      "explanation": "On-location events across Greater San Diego vary widely in suite access, parking, and group size, so rigid one-size menus rarely match real morning schedules. We build itemized custom proposals around your exact venue location, artist count, and call-time window.",
       "drivers": [
         {
-          "title": "Bridal Party Headcount",
-          "description": "Determines the number of senior artists required to complete hair and makeup on schedule without early morning stress."
+          "title": "Group Headcount & Artist Ratio",
+          "description": "Determines how many lead artists we dispatch so every guest finishes smoothly ahead of photographer arrival."
         },
         {
-          "title": "Trial Consultation Choice",
-          "description": "Whether you complete a full in-studio preview trial at our North County salon or book on-site wedding day artistry only."
+          "title": "Mobile Equipment & Suite Access",
+          "description": "Covers lighting kit transport, valet/parking coordination, and setup time at Downtown, Coronado, or Point Loma hotels."
         },
         {
-          "title": "Getting-Ready Location & Travel",
-          "description": "Travel to Downtown San Diego, Coronado, Point Loma, La Jolla, or East County venues."
+          "title": "Travel Radius & Start Time",
+          "description": "Accounted for transparently based on your San Diego neighborhood and whether an early-morning call time is needed."
         },
         {
           "title": "Extended Artist Standby",
-          "description": "Optional hourly artist retention for post-ceremony touch-ups and look transitions before your grand entrance."
+          "description": "Optional hourly on-site retention for post-ceremony touch-ups, veil removal, or evening look transitions."
         }
       ]
     },
-    "reviews": [
-      {
-        "quote": "Glitz & Glamour handled hair and makeup for our wedding at The Prado. With 8 bridesmaids and two moms, they finished 30 minutes ahead of schedule and everyone was obsessed with their looks!",
-        "author": "Megan B.",
-        "venue": "The Prado at Balboa Park",
-        "role": "San Diego Bride",
-        "rating": 5
-      },
-      {
-        "quote": "They traveled to our bridal suite on Coronado Island. Our makeup held up through ocean winds, emotional vows, and a long night of dancing. Truly the best bridal team in San Diego!",
-        "author": "Lauren K.",
-        "venue": "Hotel del Coronado",
-        "role": "San Diego Bride",
-        "rating": 5
-      }
-    ],
+    "reviews": [],
     "faqs": [
       {
-        "question": "Do your hair and makeup artists travel anywhere in San Diego County?",
-        "answer": "Yes! Our on-location bridal team travels throughout the entire county, including Downtown San Diego, Balboa Park, Coronado Island, Point Loma, La Jolla, Del Mar, and North County."
+        "question": "Do your mobile hair and makeup artists travel anywhere in San Diego County?",
+        "answer": "Yes! Our mobile dispatch team travels throughout the entire county, including Downtown San Diego, Balboa Park, Coronado Island, Point Loma, Liberty Station, La Jolla, Del Mar, and North County."
       },
       {
-        "question": "How do you calculate wedding hair and makeup prices in San Diego?",
-        "answer": "We provide itemized custom quotes based on the size of your bridal party, getting-ready location, and timing requirements. This ensures you only pay for what your party actually needs."
+        "question": "How does on-location setup work at Downtown San Diego and Coronado hotels?",
+        "answer": "Our artists arrive 15–20 minutes early with portable daylight LED lights, director chairs, extension cords, and sanitized kits. We only need a standard electrical outlet and a well-ventilated workspace near your getting-ready suite."
       },
       {
-        "question": "When should I schedule my bridal hair and makeup trial?",
-        "answer": "We recommend scheduling your bridal preview trial 2 to 4 months before your wedding day at our San Marcos flagship studio, ideally timed with a dress fitting or engagement photo shoot."
+        "question": "Where can I book dedicated bridal packages or preview trials?",
+        "answer": "For full wedding details, preview trial timelines, and custom bridal party quotes, explore our Weddings & Bridal page or request a custom proposal directly."
       },
       {
-        "question": "Can you accommodate large bridal parties of 8 to 12+ people?",
-        "answer": "Absolutely. We dispatch multiple experienced lead artists to ensure every guest receives attentive, unhurried glam while keeping your morning on schedule."
+        "question": "Can you dispatch multiple artists for large groups of 8 to 12+ people?",
+        "answer": "Absolutely. We assign multiple experienced lead artists so every guest receives attentive, unhurried glam while keeping your morning timeline on schedule."
       }
     ],
     "geo": {
@@ -1068,22 +833,7 @@ export const SERVICE_AREAS: Record<string, ServiceAreaItem> = {
         }
       ]
     },
-    "reviews": [
-      {
-        "quote": "Glitz & Glamour came out to Orfila Winery for our wedding and did an incredible job! Even in 85-degree vineyard weather, my makeup and curls didn’t budge all night.",
-        "author": "Valeria G.",
-        "venue": "Orfila Vineyards & Winery",
-        "role": "Escondido Bride",
-        "rating": 5
-      },
-      {
-        "quote": "I drive 8 minutes from Escondido every three weeks for my Gel-X nails, pedicures, and balayage with JoJany. Best salon in North County by far!",
-        "author": "Brianna L.",
-        "venue": "San Marcos Flagship Studio",
-        "role": "Escondido Salon Client",
-        "rating": 5
-      }
-    ],
+    "reviews": [],
     "faqs": [
       {
         "question": "How far is Glitz & Glamour Studio from Escondido?",
@@ -1169,7 +919,7 @@ export const SERVICE_AREAS: Record<string, ServiceAreaItem> = {
         "type": "Classic Coastal Luxury Resort",
         "neighborhood": "Oceanside Strand",
         "description": "Timeless seaside sophistication, grand ocean-view salons, and breezy veranda ceremony spaces steps from the sand.",
-        "hmuaTip": "Bright coastal daylight pairs gorgeously with luminous satin airbrush foundation, soft peach blush, andwispy individual lashes."
+        "hmuaTip": "Bright coastal daylight pairs gorgeously with luminous satin airbrush foundation, soft peach blush, and wispy individual lashes."
       },
       {
         "name": "Arrowood Golf Course",
@@ -1242,22 +992,7 @@ export const SERVICE_AREAS: Record<string, ServiceAreaItem> = {
         }
       ]
     },
-    "reviews": [
-      {
-        "quote": "We got ready at The Seabird Resort in Oceanside and Glitz & Glamour was incredible! Even after taking photos right on the windy pier, my hair and airbrush makeup looked flawless.",
-        "author": "Hannah D.",
-        "venue": "The Seabird Ocean Resort",
-        "role": "Oceanside Bride",
-        "rating": 5
-      },
-      {
-        "quote": "It’s only a 15-minute drive from South O to their salon in San Marcos, and it’s 100% worth it for their Gel-X nails, detox pedicures, and blonde balayage!",
-        "author": "Kelsey M.",
-        "venue": "San Marcos Flagship Studio",
-        "role": "Oceanside Salon Client",
-        "rating": 5
-      }
-    ],
+    "reviews": [],
     "faqs": [
       {
         "question": "Do you travel to Oceanside beachfront hotels like Mission Pacific and The Seabird?",
@@ -1416,22 +1151,7 @@ export const SERVICE_AREAS: Record<string, ServiceAreaItem> = {
         }
       ]
     },
-    "reviews": [
-      {
-        "quote": "Glitz & Glamour styled my bridal party for our San Diego Botanic Garden wedding. Everyone looked so naturally glowing and effortless—never cakey or overdone!",
-        "author": "Chloe R.",
-        "venue": "San Diego Botanic Garden",
-        "role": "Encinitas Bride",
-        "rating": 5
-      },
-      {
-        "quote": "Just a 14-minute drive up Rancho Santa Fe Rd from Encinitas! I come here for my builder gel nails, detox pedicures, and blonde balayage. So much easier to park and relax.",
-        "author": "Sienna T.",
-        "venue": "San Marcos Flagship Studio",
-        "role": "Encinitas Salon Client",
-        "rating": 5
-      }
-    ],
+    "reviews": [],
     "faqs": [
       {
         "question": "How far is Glitz & Glamour Studio from Encinitas and Olivenhain?",

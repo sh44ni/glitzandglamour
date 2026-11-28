@@ -11,101 +11,9 @@ import {
 import { FaApple } from 'react-icons/fa';
 import { QRCodeSVG } from 'qrcode.react';
 import UnverifiedBanner from '@/components/UnverifiedBanner';
+import '@/styles/card.css';
 
 const TOTAL_STAMPS = 10;
-
-// CSS keyframe animations & 2.0 Dark Glam Editorial surfaces
-const CARD_STYLES = `
-  @keyframes bowFloat {
-    0%, 100% { transform: translateY(0px) rotate(-4deg); }
-    50% { transform: translateY(-5px) rotate(4deg); }
-  }
-  @keyframes bowPulse {
-    0%, 100% { transform: scale(1) rotate(3deg); opacity: 0.75; }
-    50% { transform: scale(1.12) rotate(-3deg); opacity: 1; }
-  }
-  @keyframes stampPop {
-    0% { transform: scale(0.6); opacity: 0; }
-    70% { transform: scale(1.15); }
-    100% { transform: scale(1); opacity: 1; }
-  }
-  .bow-float { animation: bowFloat 3.5s ease-in-out infinite; }
-  .bow-pulse { animation: bowPulse 2.8s ease-in-out infinite; }
-  .stamp-earned { animation: stampPop 0.4s cubic-bezier(0.34,1.56,0.64,1) both; }
-  .card-swipe-container {
-    display: flex;
-    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-  .card-shell {
-    width: min(980px, calc(100% - 2rem));
-    margin: 0 auto;
-    padding: 28px 0 120px;
-  }
-  .card-editorial-surface {
-    position: relative;
-    overflow: hidden;
-    border-radius: 28px;
-    background:
-      radial-gradient(circle at 18% 0%, rgba(255, 45, 120, 0.17), transparent 52%),
-      radial-gradient(circle at 86% 12%, rgba(226, 194, 134, 0.12), transparent 48%),
-      linear-gradient(155deg, rgba(32, 15, 26, 0.92), rgba(14, 7, 12, 0.96));
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.55);
-  }
-  .card-editorial-surface::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 8%;
-    right: 8%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255, 138, 184, 0.7), rgba(226, 194, 134, 0.6), transparent);
-    pointer-events: none;
-  }
-  .card-panel {
-    position: relative;
-    overflow: hidden;
-    border-radius: 22px;
-    background: linear-gradient(155deg, rgba(32, 15, 26, 0.92), rgba(14, 7, 12, 0.96));
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42);
-  }
-  .card-panel::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 10%;
-    right: 10%;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgba(255, 138, 184, 0.45), rgba(226, 194, 134, 0.35), transparent);
-    pointer-events: none;
-  }
-  .card-guest-grid {
-    display: grid;
-    grid-template-columns: 1.05fr 0.95fr;
-    gap: 24px;
-    align-items: center;
-  }
-  .card-perks-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 16px;
-  }
-  @media (max-width: 860px) {
-    .card-guest-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-    .card-perks-grid {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
-  @media (max-width: 560px) {
-    .card-shell {
-      width: calc(100% - 1.5rem);
-      padding: 20px 0 110px;
-    }
-  }
-`;
 
 type LoyaltyCard = {
     currentStamps: number; lifetimeStamps: number; spinAvailable: boolean; spinsRedeemed: number;
@@ -613,170 +521,56 @@ export default function CardPage() {
     // Immediate SSR-visible 2.0 Dark Glam Editorial Guest / Sign-In Concierge Preview when !session
     if (!session) {
         return (
-            <div style={{ minHeight: '100vh', position: 'relative', zIndex: 1 }}>
-                <style>{CARD_STYLES}</style>
+            <div className="card-page-root">
                 <div className="card-shell">
-                    <section className="card-editorial-surface" style={{ padding: 'clamp(26px, 4vw, 44px)', marginBottom: '24px' }}>
+                    <section className="card-editorial-surface">
                         <div className="card-guest-grid">
-                            {/* Left Column: Editorial Copy & CTAs */}
                             <div>
-                                <div style={{
-                                    display: 'inline-flex',
-                                    alignItems: 'center',
-                                    gap: '8px',
-                                    padding: '6px 14px',
-                                    borderRadius: '999px',
-                                    background: 'rgba(255, 45, 120, 0.14)',
-                                    border: '1px solid rgba(255, 138, 184, 0.35)',
-                                    marginBottom: '16px',
-                                }}>
-                                    <Sparkles size={13} color="#ff8ab8" aria-hidden="true" />
-                                    <span style={{
-                                        fontFamily: 'Poppins, sans-serif',
-                                        color: '#ff8ab8',
-                                        fontWeight: 700,
-                                        fontSize: '11px',
-                                        textTransform: 'uppercase',
-                                        letterSpacing: '2.2px',
-                                    }}>
-                                        Glitz &amp; Glamour Studio · Loyalty Pass
-                                    </span>
+                                <div className="card-eyebrow">
+                                    <span aria-hidden="true">✦</span>
+                                    <span>Glitz &amp; Glamour Studio · Loyalty Pass</span>
                                 </div>
 
-                                <h1 style={{
-                                    fontFamily: 'Poppins, sans-serif',
-                                    fontWeight: 800,
-                                    fontSize: 'clamp(26px, 4vw, 38px)',
-                                    color: '#fff',
-                                    letterSpacing: '-0.6px',
-                                    lineHeight: 1.15,
-                                    marginBottom: '12px',
-                                }}>
-                                    Glamutta Digital Loyalty Card
-                                </h1>
+                                <h1 className="card-guest-h1">Glamutta Digital Loyalty Card</h1>
 
-                                <p style={{
-                                    fontFamily: 'Poppins, sans-serif',
-                                    color: '#e2d6dc',
-                                    fontSize: 'clamp(14px, 1.8vw, 15.5px)',
-                                    lineHeight: 1.65,
-                                    marginBottom: '24px',
-                                }}>
+                                <p className="card-guest-lead">
                                     Earn 1 digital stamp on every studio appointment. Collect 10 stamps to unlock a complimentary full nail set, claim your annual birthday prize wheel spin, and save your pass directly to Apple Wallet or Google Wallet.
                                 </p>
 
-                                <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', alignItems: 'center', marginBottom: '16px' }}>
-                                    <Link
-                                        href="/sign-in?callbackUrl=/card"
-                                        className="btn-primary"
-                                        style={{ padding: '14px 28px', fontSize: '15px' }}
-                                    >
-                                        Sign In to Your Studio Account
-                                        <ChevronRight size={16} aria-hidden="true" />
+                                <div className="card-guest-ctas">
+                                    <Link href="/sign-in?callbackUrl=/card" className="btn-primary card-guest-signin">
+                                        Sign In to Your Studio Account <span aria-hidden="true">›</span>
                                     </Link>
-                                    <Link
-                                        href="/book"
-                                        className="btn-outline"
-                                        style={{
-                                            padding: '13px 24px',
-                                            fontSize: '15px',
-                                            color: '#ff8ab8',
-                                            borderColor: 'rgba(255, 138, 184, 0.5)',
-                                            background: 'rgba(255, 45, 120, 0.06)',
-                                        }}
-                                    >
+                                    <Link href="/book" className="btn-outline card-guest-book">
                                         Book an Appointment
                                     </Link>
                                 </div>
 
-                                <p style={{ fontFamily: 'Poppins, sans-serif', color: '#dfd2d9', fontSize: '13px', margin: 0 }}>
+                                <p className="card-guest-sub">
                                     Don&apos;t have a digital pass yet?{' '}
-                                    <Link href="/sign-in?tab=signup&callbackUrl=/card" style={{ color: '#ff8ab8', fontWeight: 700, textDecoration: 'underline' }}>
-                                        Create your free account
-                                    </Link>
+                                    <Link href="/sign-in?tab=signup&callbackUrl=/card">Create your free account</Link>
                                 </p>
                             </div>
 
-                            {/* Right Column: Editorial Stamp Card Preview */}
-                            <div style={{
-                                borderRadius: '24px',
-                                padding: '24px 20px',
-                                background: 'linear-gradient(150deg, rgba(22, 9, 18, 0.96), rgba(11, 5, 10, 0.98))',
-                                border: '1.5px solid rgba(255, 138, 184, 0.32)',
-                                boxShadow: '0 20px 50px rgba(0, 0, 0, 0.65)',
-                                position: 'relative',
-                                overflow: 'hidden',
-                            }}>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '16px' }}>
+                            <div className="card-preview-box">
+                                <div className="card-preview-top">
                                     <div>
-                                        <p style={{ fontFamily: 'Poppins, sans-serif', fontWeight: 700, fontSize: '14px', color: '#fff', margin: 0 }}>
-                                            Glam Member Pass
-                                        </p>
-                                        <p style={{ fontFamily: 'Poppins, sans-serif', fontSize: '11px', color: '#ff8ab8', fontWeight: 600, textTransform: 'uppercase', letterSpacing: '1.4px', margin: 0 }}>
-                                            10-Stamp Reward Edition
-                                        </p>
+                                        <p className="card-preview-title">Glam Member Pass</p>
+                                        <p className="card-preview-sub">10-Stamp Reward Edition</p>
                                     </div>
-                                    <div style={{
-                                        padding: '5px 12px',
-                                        borderRadius: '999px',
-                                        background: 'rgba(226, 194, 134, 0.14)',
-                                        border: '1px solid rgba(226, 194, 134, 0.35)',
-                                        fontFamily: 'Poppins, sans-serif',
-                                        fontSize: '11px',
-                                        fontWeight: 700,
-                                        color: '#E2C286',
-                                        display: 'inline-flex',
-                                        alignItems: 'center',
-                                        gap: '5px',
-                                    }}>
-                                        <Lock size={12} color="#E2C286" aria-hidden="true" /> Ready to Activate
-                                    </div>
+                                    <div className="card-preview-badge">Ready to Activate</div>
                                 </div>
 
-                                {/* 10-Stamp Preview Grid */}
-                                <div style={{
-                                    display: 'grid',
-                                    gridTemplateColumns: 'repeat(5, minmax(0, 1fr))',
-                                    gap: '10px',
-                                    marginBottom: '18px',
-                                }}>
+                                <div className="card-stamps-preview-grid">
                                     {Array.from({ length: 10 }, (_, i) => {
                                         const sampleEarned = i < 3;
                                         const isRewardSlot = i === 9;
                                         return (
-                                            <div key={i} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
-                                                <div style={{
-                                                    width: '44px',
-                                                    height: '44px',
-                                                    borderRadius: '50%',
-                                                    background: sampleEarned
-                                                        ? 'linear-gradient(135deg, #FF2D78, #FF6BA8)'
-                                                        : isRewardSlot
-                                                            ? 'rgba(226, 194, 134, 0.14)'
-                                                            : 'rgba(255, 255, 255, 0.05)',
-                                                    border: sampleEarned
-                                                        ? '1.5px solid rgba(255, 138, 184, 0.7)'
-                                                        : isRewardSlot
-                                                            ? '1.5px dashed rgba(226, 194, 134, 0.5)'
-                                                            : '1.5px dashed rgba(255, 255, 255, 0.22)',
-                                                    display: 'flex',
-                                                    alignItems: 'center',
-                                                    justifyContent: 'center',
-                                                }}>
-                                                    {sampleEarned ? (
-                                                        <Star size={18} color="#fff" fill="#fff" aria-hidden="true" />
-                                                    ) : isRewardSlot ? (
-                                                        <Gift size={18} color="#E2C286" aria-hidden="true" />
-                                                    ) : (
-                                                        <Sparkles size={14} color="rgba(255, 138, 184, 0.55)" aria-hidden="true" />
-                                                    )}
+                                            <div key={i} className="card-stamp-col">
+                                                <div className={`card-stamp-dot${sampleEarned ? ' is-earned' : isRewardSlot ? ' is-reward' : ''}`} aria-hidden="true">
+                                                    {sampleEarned ? '★' : isRewardSlot ? '★' : '✦'}
                                                 </div>
-                                                <span style={{
-                                                    fontFamily: 'Poppins, sans-serif',
-                                                    fontSize: '10px',
-                                                    fontWeight: 600,
-                                                    color: sampleEarned ? '#ff8ab8' : isRewardSlot ? '#E2C286' : '#c8b8c2',
-                                                }}>
+                                                <span className={`card-stamp-lbl${sampleEarned ? ' is-earned' : isRewardSlot ? ' is-reward' : ''}`}>
                                                     {isRewardSlot ? 'FREE' : i + 1}
                                                 </span>
                                             </div>
@@ -784,69 +578,82 @@ export default function CardPage() {
                                     })}
                                 </div>
 
-                                <div style={{ height: '6px', borderRadius: '4px', background: 'rgba(255, 255, 255, 0.08)', overflow: 'hidden', marginBottom: '10px' }}>
-                                    <div style={{ width: '30%', height: '100%', background: 'linear-gradient(90deg, #FF2D78, #ff8ab8)', borderRadius: '4px' }} />
+                                <div className="card-progress-track">
+                                    <div className="card-progress-fill" />
                                 </div>
-                                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                                    <span style={{ fontFamily: 'Poppins, sans-serif', fontSize: '12px', color: '#dfd2d9' }}>
-                                        10 Stamps = 1 Complimentary Nail Set
-                                    </span>
-                                    <span style={{ fontFamily: 'Poppins, sans-serif', fontSize: '11px', color: '#E2C286', fontWeight: 600 }}>
-                                        Apple &amp; Google Wallet
-                                    </span>
+                                <div className="card-preview-foot">
+                                    <span>10 Stamps = 1 Complimentary Nail Set</span>
+                                    <span className="card-preview-wallet">Apple &amp; Google Wallet</span>
                                 </div>
                             </div>
                         </div>
                     </section>
 
-                    {/* 3 Editorial Perks Highlights */}
                     <section aria-label="Loyalty Card Perks" className="card-perks-grid">
-                        <div className="card-panel" style={{ padding: '22px 20px' }}>
-                            <div style={{
-                                width: '42px', height: '42px', borderRadius: '12px',
-                                background: 'rgba(255, 45, 120, 0.16)', border: '1px solid rgba(255, 138, 184, 0.35)',
-                                display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px',
-                            }}>
-                                <Gift size={20} color="#ff8ab8" aria-hidden="true" />
-                            </div>
-                            <h2 style={{ fontFamily: 'Poppins, sans-serif', fontWeight: 700, fontSize: '16px', color: '#fff', marginBottom: '6px' }}>
-                                10-Stamp Complimentary Set
-                            </h2>
-                            <p style={{ fontFamily: 'Poppins, sans-serif', fontSize: '13.5px', color: '#e2d6dc', lineHeight: 1.6, margin: 0 }}>
-                                Every completed studio visit earns a digital stamp. Collect 10 stamps to unlock a complimentary full nail set.
-                            </p>
+                        <div className="card-panel">
+                            <div className="card-panel-icon" aria-hidden="true">01</div>
+                            <h2>10-Stamp Complimentary Set</h2>
+                            <p>Every completed studio visit earns a digital stamp. Collect 10 stamps to unlock a complimentary full nail set.</p>
                         </div>
 
-                        <div className="card-panel" style={{ padding: '22px 20px' }}>
-                            <div style={{
-                                width: '42px', height: '42px', borderRadius: '12px',
-                                background: 'rgba(226, 194, 134, 0.15)', border: '1px solid rgba(226, 194, 134, 0.35)',
-                                display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px',
-                            }}>
-                                <Cake size={20} color="#E2C286" aria-hidden="true" />
-                            </div>
-                            <h2 style={{ fontFamily: 'Poppins, sans-serif', fontWeight: 700, fontSize: '16px', color: '#fff', marginBottom: '6px' }}>
-                                Annual Birthday Prize Wheel
-                            </h2>
-                            <p style={{ fontFamily: 'Poppins, sans-serif', fontSize: '13.5px', color: '#e2d6dc', lineHeight: 1.6, margin: 0 }}>
-                                Add your birthdate to your member profile to unlock a complimentary birthday spin on our studio reward wheel each year.
-                            </p>
+                        <div className="card-panel">
+                            <div className="card-panel-icon is-gold" aria-hidden="true">02</div>
+                            <h2>Annual Birthday Prize Wheel</h2>
+                            <p>Add your birthdate to your member profile to unlock a complimentary birthday spin on our studio reward wheel each year.</p>
                         </div>
 
-                        <div className="card-panel" style={{ padding: '22px 20px' }}>
-                            <div style={{
-                                width: '42px', height: '42px', borderRadius: '12px',
-                                background: 'rgba(255, 45, 120, 0.16)', border: '1px solid rgba(255, 138, 184, 0.35)',
-                                display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '12px',
-                            }}>
-                                <Crown size={20} color="#ff8ab8" aria-hidden="true" />
+                        <div className="card-panel">
+                            <div className="card-panel-icon" aria-hidden="true">03</div>
+                            <h2>Glam Insider Invitations</h2>
+                            <p>Loyal members receive invitations to our gold Glam Insider card with a personal QR code that rewards every friend referral.</p>
+                        </div>
+                    </section>
+
+                    <section className="card-steps-section" aria-label="How Your Digital Loyalty Pass Works at Checkout">
+                        <h2>How Your Digital Loyalty Pass Works at Checkout</h2>
+                        <div className="card-faq-grid">
+                            <div className="card-faq-box">
+                                <h3>Step 1 — Free Member Sign-Up</h3>
+                                <p>Create your free Glitz &amp; Glamour Studio account before or after any online booking to activate your personal Glam Member Pass automatically.</p>
                             </div>
-                            <h2 style={{ fontFamily: 'Poppins, sans-serif', fontWeight: 700, fontSize: '16px', color: '#fff', marginBottom: '6px' }}>
-                                Glam Insider Invitations
-                            </h2>
-                            <p style={{ fontFamily: 'Poppins, sans-serif', fontSize: '13.5px', color: '#e2d6dc', lineHeight: 1.6, margin: 0 }}>
-                                Loyal members receive invitations to our gold Glam Insider card with a personal QR code that rewards every friend referral.
-                            </p>
+                            <div className="card-faq-box">
+                                <h3>Step 2 — Instant In-Studio Stamping</h3>
+                                <p>Present your phone pass (or Apple Wallet / Google Wallet card) at checkout inside 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078 to record 1 stamp per completed appointment across nails, pedicures, hair, facials, and waxing.</p>
+                            </div>
+                            <div className="card-faq-box">
+                                <h3>Step 3 — Redeem Free Sets &amp; Insider Perks</h3>
+                                <p>Redeem your complimentary full nail set once you hit 10 stamps, add your date of birth in <Link href="/profile">your member profile</Link> to unlock your annual birthday prize wheel spin, and earn invitations to our Gold Glam Insider referral tier.</p>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section className="card-faq-section" aria-label="Loyalty Card Questions">
+                        <h2>VIP Loyalty Card FAQs</h2>
+                        <div className="card-faq-grid">
+                            <div className="card-faq-box">
+                                <h3>How do I earn loyalty stamps?</h3>
+                                <p>Every completed appointment at Glitz &amp; Glamour Studio in San Marcos (nails, pedicures, hair color, haircuts, facials, or waxing) automatically credits 1 digital stamp to your pass once checked out.</p>
+                            </div>
+                            <div className="card-faq-box">
+                                <h3>Can I add my pass to Apple or Google Wallet?</h3>
+                                <p>Yes! After signing in, tap Add to Wallet to save your live stamp tracker directly on your phone lock screen with instant QR code scanning at 935 W San Marcos Blvd, Suite 101.</p>
+                            </div>
+                            <div className="card-faq-box">
+                                <h3>What unlocks at 10 stamps &amp; Glam Insider tier?</h3>
+                                <p>Your 10th stamp unlocks a complimentary full nail set. Regular clients and active referrers also qualify for the 24k Gold Glam Insider card with bonus birthday spins and referral perks.</p>
+                            </div>
+                            <div className="card-faq-box">
+                                <h3>Which studio appointments qualify for stamps?</h3>
+                                <p>All <Link href="/services">full studio treatments</Link> including Gel-X extensions, structured BIAB manicures, acrylic sets, spa pedicures, balayage, haircuts, facials, and waxing earn 1 stamp per completed visit. Stamps never expire.</p>
+                            </div>
+                            <div className="card-faq-box">
+                                <h3>How do Glam Insider friend referrals work?</h3>
+                                <p>Gold Glam Insider members receive a personal referral code and QR link inside their pass. When a new North County friend books through your link and completes their first visit, you earn a bonus complimentary nail set reward.</p>
+                            </div>
+                            <div className="card-faq-box">
+                                <h3>How do I redeem my complimentary nail set in San Marcos?</h3>
+                                <p>Once your card reaches 10 stamps, simply book your next appointment online, show your pass at 935 W San Marcos Blvd, Suite 101, and read real guest experiences in our <Link href="/reviews">client reviews</Link> or <Link href="/policy">Studio Policies</Link>.</p>
+                            </div>
                         </div>
                     </section>
                 </div>
@@ -865,7 +672,6 @@ export default function CardPage() {
 
     return (
         <div style={{ minHeight: '100vh', padding: '32px 16px 120px', maxWidth: '500px', margin: '0 auto', position: 'relative', zIndex: 1 }}>
-            <style>{CARD_STYLES}</style>
             {isUnverified && <UnverifiedBanner />}
 
             {/* Booking success banner */}

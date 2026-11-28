@@ -12,6 +12,7 @@ import SmsComposerModal from '@/components/admin/SmsComposerModal';
 import { format12h } from '@/lib/formatTime';
 import { getOriginBadgeConfig, ORIGIN_PRESETS } from '@/lib/originBadges';
 import { formatClientNotes, isHelloKittyBooking } from '@/lib/kittyEmotes';
+import MarineBallBadge from '@/components/admin/MarineBallBadge';
 
 export type BookingDetailItem = {
     id: string;
@@ -753,6 +754,8 @@ ID: ${booking.id}`;
                                             🐱 Hello Kitty
                                         </span>
                                     )}
+
+                                    <MarineBallBadge booking={booking} label="Marine Ball / Formal" />
 
                                     {/* Origin Badge */}
                                     {(() => {

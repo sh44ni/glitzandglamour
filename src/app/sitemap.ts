@@ -5,6 +5,7 @@ import { ALL_SERVICE_CATEGORY_SLUGS } from '@/data/serviceCategories';
 import { ALL_SPECIAL_EVENT_SLUGS } from '@/data/specialEventsDetailed';
 import { ALL_SERVICE_AREA_SLUGS } from '@/data/serviceAreas';
 import { FALLBACK_BLOGS } from '@/data/fallbackBlogs';
+import { EXCLUDED_BLOG_SLUGS } from '@/data/excludedSlugs';
 import { getContentUpdatedAt } from '@/data/contentUpdates';
 
 const ASSET_SLUG_RE = /\.(jpe?g|png|webp|gif|svg|ico|css|js|map|pdf|txt|xml)$/i;
@@ -43,7 +44,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const blogUrls: MetadataRoute.Sitemap = [];
 
   for (const post of posts) {
-    if (post.slug && !ASSET_SLUG_RE.test(post.slug) && !seenBlogSlugs.has(post.slug)) {
+    if (
+      post.slug &&
+      !ASSET_SLUG_RE.test(post.slug) &&
+      !EXCLUDED_BLOG_SLUGS.has(post.slug) &&
+      !seenBlogSlugs.has(post.slug)
+    ) {
       seenBlogSlugs.add(post.slug);
       blogUrls.push({
         url: `${baseUrl}/blogs/${post.slug}`,
@@ -57,7 +63,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   for (const slug of Object.keys(FALLBACK_BLOGS)) {
-    if (!seenBlogSlugs.has(slug)) {
+    if (!EXCLUDED_BLOG_SLUGS.has(slug) && !seenBlogSlugs.has(slug)) {
       seenBlogSlugs.add(slug);
       const fallbackPost = FALLBACK_BLOGS[slug];
       blogUrls.push({
@@ -95,7 +101,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     // ── Core indexable pages ──
     {
-      url: baseUrl,
+      url: `${baseUrl}/`,
       lastModified: getContentUpdatedAt('/'),
       changeFrequency: 'weekly',
       priority: 1,

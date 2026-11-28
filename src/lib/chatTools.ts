@@ -9,10 +9,16 @@ import {
     normalizeDiscoverySource,
 } from './kittyEmotes';
 import {
+    DAY_START,
+    DAY_END,
     getDayAvailability,
     findNextOpenDateAvailability,
     checkSlotAvailable,
     getPacificNow,
+    getServiceDurationMins,
+    normalizeDateYmd,
+    timeToMinutes,
+    minutesToTime12,
     type TimeSlotItem,
 } from './availability';
 
@@ -43,7 +49,7 @@ export const TOOL_DEFINITIONS = [
                 properties: {
                     category: {
                         type: 'string',
-                        enum: ['nails', 'pedicures', 'haircolor', 'haircuts', 'waxing', 'facials'],
+                        enum: ['nails', 'pedicures', 'haircolor', 'haircuts', 'waxing', 'facials', 'special-events'],
                         description: 'Optional category filter',
                     },
                 },
@@ -55,13 +61,17 @@ export const TOOL_DEFINITIONS = [
         function: {
             name: 'check_availability',
             description:
-                'Check real-time availability for a specific date by reading the live calendar. Returns actual free time windows based on existing bookings, manual time blocks set by the owner, and blocked dates. ALWAYS call this before suggesting any time slot to a client — never estimate or calculate availability yourself.',
+                'Check real-time availability for a specific date by reading the live calendar. Returns actual free time windows AND occupied/unavailable windows based on existing bookings, manual time blocks set by the owner, and blocked dates. ALWAYS call this before suggesting any time slot to a client — never estimate or calculate availability yourself.',
             parameters: {
                 type: 'object',
                 properties: {
                     date: {
                         type: 'string',
                         description: 'Date in YYYY-MM-DD format',
+                    },
+                    serviceId: {
+                        type: 'string',
+                        description: 'Optional service ID, slug, or name so availability accounts for the service duration',
                     },
                 },
                 required: ['date'],
@@ -137,7 +147,7 @@ export const TOOL_DEFINITIONS = [
                     eventType: {
                         type: 'string',
                         description:
-                            'Optional event type or slug: "weddings-bridal", "quinceaneras", "prom-homecoming", "on-location-hair-makeup", "bridal-showers-bachelorettes", "baby-showers", "sweet-16-birthdays", "corporate-gala", "photo-video-shoots".',
+                            'Optional event type or slug: "weddings-bridal", "quinceaneras", "marine-ball", "on-location-hair-makeup", "sweet-16-birthdays".',
                     },
                 },
             },
@@ -182,7 +192,7 @@ export const TOOL_DEFINITIONS = [
         function: {
             name: 'get_blocked_dates',
             description:
-                'Get all dates that are completely blocked or marked as "No More Bookings" by the studio. Use this to check which dates cannot be booked at all, or when a client asks what days the studio is closed or unavailable.',
+                'Get all upcoming full-day blocked dates ("No More Bookings") and admin manual time blocks from the studio calendar. Use this to check which dates or windows cannot be booked at all, or when a client asks what days the studio is closed or unavailable.',
             parameters: {
                 type: 'object',
                 properties: {
@@ -335,24 +345,68 @@ async function toolGetServices(args: Record<string, unknown>): Promise<string> {
 }
 
 // ── check_availability ───────────────────────────────────────────────
+async function resolveActiveService(identifier: string) {
+    const key = identifier.trim();
+    if (!key) return null;
+    const direct = await prisma.service.findFirst({
+        where: { isActive: true, OR: [{ id: key }, { slug: key }] },
+    });
+    if (direct) return direct;
+    const exactName = await prisma.service.findFirst({
+        where: { isActive: true, name: { equals: key, mode: 'insensitive' } },
+    });
+    if (exactName) return exactName;
+    return prisma.service.findFirst({
+        where: { isActive: true, name: { contains: key, mode: 'insensitive' } },
+    });
+}
+
 async function toolCheckAvailability(
     args: Record<string, unknown>
 ): Promise<{ result: string; availabilityWidget?: AvailabilityWidgetData }> {
-    const date = typeof args.date === 'string' ? args.date.trim() : '';
-    if (!date.match(/^\d{4}-\d{2}-\d{2}$/)) {
+    const rawDate = typeof args.date === 'string' ? args.date : '';
+    const date = normalizeDateYmd(rawDate);
+    if (!date) {
         return { result: JSON.stringify({ error: 'Invalid date format. Use YYYY-MM-DD.' }) };
     }
 
+    const serviceArg = typeof args.serviceId === 'string' ? args.serviceId.trim() : '';
+    const matchedService = serviceArg ? await resolveActiveService(serviceArg) : null;
+    const durationMins = matchedService ? getServiceDurationMins(matchedService) : undefined;
+
     const { today } = getPacificNow();
     if (date < today) {
-        return { result: JSON.stringify({ error: 'Cannot check availability for past dates.' }) };
+        const nextOpen = await findNextOpenDateAvailability(today, 30, durationMins);
+        return {
+            result: JSON.stringify({
+                error: `Cannot check availability for past dates (${date}). Today is ${today}.`,
+                nextAvailableDate: nextOpen
+                    ? {
+                        date: nextOpen.date,
+                        formattedDate: nextOpen.formattedDate,
+                        freeWindows: nextOpen.freeWindows,
+                        occupiedWindows: nextOpen.occupiedWindows,
+                        availableSlots: nextOpen.availableSlots,
+                    }
+                    : undefined,
+            }),
+            availabilityWidget: nextOpen
+                ? {
+                    date: nextOpen.date,
+                    formattedDate: nextOpen.formattedDate,
+                    available: true,
+                    blocked: false,
+                    slots: nextOpen.chatSlots,
+                }
+                : undefined,
+        };
     }
 
-    const avail = await getDayAvailability(date);
+    const avail = await getDayAvailability(date, { durationMins });
 
     // If this date is blocked or fully booked, also look up the next open date
     if (!avail.available) {
-        const nextOpen = await findNextOpenDateAvailability(date);
+        const nextOpen = await findNextOpenDateAvailability(date, 30, durationMins);
         const widget: AvailabilityWidgetData | undefined = nextOpen
             ? {
                 date: nextOpen.date,
@@ -369,9 +423,12 @@ async function toolCheckAvailability(
                 formattedDate: avail.formattedDate,
                 available: false,
                 blocked: avail.blocked,
+                occupiedWindows: avail.occupiedWindows,
                 freeWindows: [],
                 availableSlots: [],
                 bookedSlots: avail.bookedSlots,
+                existingBookings: avail.existingBookings,
+                manualBlocks: avail.manualBlocks,
                 note: 'This date is unavailable. Please choose another date.',
                 message: 'This date is unavailable. Please choose another date.',
                 reason: avail.blockReason || undefined,
@@ -380,6 +437,7 @@ async function toolCheckAvailability(
                         date: nextOpen.date,
                         formattedDate: nextOpen.formattedDate,
                         freeWindows: nextOpen.freeWindows,
+                        occupiedWindows: nextOpen.occupiedWindows,
                         availableSlots: nextOpen.availableSlots,
                         bookedSlots: nextOpen.bookedSlots,
                     }
@@ -394,6 +452,9 @@ async function toolCheckAvailability(
             date: avail.date,
             formattedDate: avail.formattedDate,
             available: avail.available,
+            blocked: avail.blocked,
+            serviceChecked: matchedService ? { id: matchedService.id, name: matchedService.name, durationMins } : undefined,
+            occupiedWindows: avail.occupiedWindows,
             freeWindows: avail.freeWindows,
             freeWindowCount: avail.freeWindowCount,
             totalFreeMinutes: avail.totalFreeMinutes,
@@ -401,9 +462,9 @@ async function toolCheckAvailability(
             bookedSlots: avail.bookedSlots,
             existingBookings: avail.existingBookings,
             manualBlocks: avail.manualBlocks,
-            note: avail.bookedSlots.length > 0
-                ? `${avail.availableSlots.length} open time slots available. Already booked times (${avail.bookedSlots.join(', ')}) are marked "Already Booked" in the interactive selector below.`
-                : `${avail.availableSlots.length} open time slots available from 9:00 AM to 7:00 PM in the interactive selector below.`,
+            note: avail.occupiedWindows.length > 0
+                ? `${avail.availableSlots.length} open time slots (${avail.freeWindows.join(', ')}). OCCUPIED/UNAVAILABLE windows that MUST NOT be offered: ${avail.occupiedWindows.join(', ')}.`
+                : `${avail.availableSlots.length} open time slots available (${avail.freeWindows.join(', ')}) in the interactive selector below.`,
         }),
         availabilityWidget: {
             date: avail.date,
@@ -420,7 +481,7 @@ async function toolCreateBooking(
     args: Record<string, unknown>,
     context: { userId?: string | null; ip?: string; conversationId?: string; conversationInspoUrls?: string[] }
 ): Promise<{ result: string; bookingCard?: BookingCardData; availabilityWidget?: AvailabilityWidgetData }> {
-    const { serviceId, date, time, guestName, guestPhone, guestEmail, notes, inspoImageUrls } = args as {
+    const { serviceId, date: rawDate, time, guestName, guestPhone, guestEmail, notes, inspoImageUrls } = args as {
         serviceId: string;
         date: string;
         time: string;
@@ -431,57 +492,76 @@ async function toolCreateBooking(
         inspoImageUrls?: unknown;
     };
 
-    if (!serviceId || !date || !time || !guestName || !guestPhone) {
+    if (!serviceId || !rawDate || !time || !guestName || !guestPhone) {
         return { result: JSON.stringify({ error: 'Missing required fields: serviceId, date, time, guestName, guestPhone' }) };
     }
 
-    // Verify both full-day blocks AND time-slot conflicts before creating booking
-    const slotCheck = await checkSlotAvailable(date, time);
+    const normalizedDate = normalizeDateYmd(rawDate);
+    if (!normalizedDate) {
+        return { result: JSON.stringify({ error: 'Invalid date format. Use YYYY-MM-DD.' }) };
+    }
+
+    // Resolve active service first so slot check verifies full service duration overlap
+    const service = await resolveActiveService(String(serviceId));
+    if (!service) {
+        return { result: JSON.stringify({ error: `Active service "${serviceId}" not found. Use get_services to find valid service IDs.` }) };
+    }
+    const durationMins = getServiceDurationMins(service);
+
+    // Verify full-day blocks, past dates/times, manual blocks, and existing booking duration overlaps
+    const slotCheck = await checkSlotAvailable(normalizedDate, time, durationMins);
     if (!slotCheck.ok) {
-        if (slotCheck.dayAvailability.blocked) {
+        if (slotCheck.dayAvailability.blocked || !slotCheck.dayAvailability.available) {
+            const nextOpen = await findNextOpenDateAvailability(normalizedDate, 30, durationMins);
             return {
                 result: JSON.stringify({
-                    error: 'This date is unavailable. Please choose another date.',
-                    blocked: true,
-                    date,
+                    error: slotCheck.reason || 'This date is unavailable. Please choose another date.',
+                    blocked: slotCheck.dayAvailability.blocked,
+                    fullyUnavailable: true,
+                    date: normalizedDate,
+                    occupiedWindows: slotCheck.dayAvailability.occupiedWindows,
                     reason: slotCheck.dayAvailability.blockReason || undefined,
+                    nextAvailableDate: nextOpen
+                        ? {
+                            date: nextOpen.date,
+                            formattedDate: nextOpen.formattedDate,
+                            freeWindows: nextOpen.freeWindows,
+                            availableSlots: nextOpen.availableSlots,
+                        }
+                        : undefined,
                 }),
+                availabilityWidget: nextOpen
+                    ? {
+                        date: nextOpen.date,
+                        formattedDate: nextOpen.formattedDate,
+                        available: true,
+                        blocked: false,
+                        slots: nextOpen.chatSlots,
+                    }
+                    : undefined,
             };
         }
         return {
             result: JSON.stringify({
                 error: slotCheck.reason,
                 conflict: true,
-                date,
+                date: normalizedDate,
                 requestedTime: time,
+                occupiedWindows: slotCheck.dayAvailability.occupiedWindows,
+                freeWindows: slotCheck.dayAvailability.freeWindows,
                 availableSlots: slotCheck.dayAvailability.availableSlots,
                 bookedSlots: slotCheck.dayAvailability.bookedSlots,
             }),
-            availabilityWidget: slotCheck.dayAvailability.available
-                ? {
-                    date: slotCheck.dayAvailability.date,
-                    formattedDate: slotCheck.dayAvailability.formattedDate,
-                    available: true,
-                    blocked: false,
-                    slots: slotCheck.dayAvailability.chatSlots,
-                }
-                : undefined,
+            availabilityWidget: {
+                date: slotCheck.dayAvailability.date,
+                formattedDate: slotCheck.dayAvailability.formattedDate,
+                available: true,
+                blocked: false,
+                slots: slotCheck.dayAvailability.chatSlots,
+            },
         };
     }
     const normalizedTime = slotCheck.normalizedTime;
-
-    // Look up service
-    const service = await prisma.service.findUnique({ where: { id: serviceId } });
-    if (!service) {
-        // Try matching by name
-        const byName = await prisma.service.findFirst({
-            where: { name: { contains: serviceId, mode: 'insensitive' }, isActive: true },
-        });
-        if (!byName) {
-            return { result: JSON.stringify({ error: `Service "${serviceId}" not found. Use get_services to find valid service IDs.` }) };
-        }
-        return toolCreateBooking({ ...args, serviceId: byName.id }, context);
-    }
 
     // Auto-link if email matches existing user
     let userId: string | null = context.userId || null;
@@ -516,7 +596,7 @@ async function toolCreateBooking(
             guestEmail: userId ? null : (guestEmail || null),
             guestPhone: userId ? null : guestPhone,
             serviceId: service.id,
-            preferredDate: date,
+            preferredDate: normalizedDate,
             preferredTime: normalizedTime,
             notes: cleanNotes,
             inspoImageUrls: mergedInspoUrls,
@@ -541,18 +621,18 @@ async function toolCreateBooking(
     // Fire notifications (same flow as regular bookings)
     const name = guestName || 'Customer';
     if (guestEmail) {
-        sendBookingReceived(booking.id, guestEmail, name, service.name, date, normalizedTime).catch(console.error);
+        sendBookingReceived(booking.id, guestEmail, name, service.name, normalizedDate, normalizedTime).catch(console.error);
     }
     const smsNotes = cleanNotes
         ? `[Kitty AI] ${cleanNotes}${mergedInspoUrls.length ? ` (+${mergedInspoUrls.length} inspo photo${mergedInspoUrls.length > 1 ? 's' : ''})` : ''}`
         : `[Kitty AI] No requirements noted${mergedInspoUrls.length ? ` (+${mergedInspoUrls.length} inspo photo${mergedInspoUrls.length > 1 ? 's' : ''})` : ''}`;
-    sendBookingSMS(booking.id, name, service.name, date, normalizedTime, smsNotes, guestPhone).catch(console.error);
+    sendBookingSMS(booking.id, name, service.name, normalizedDate, normalizedTime, smsNotes, guestPhone).catch(console.error);
 
     const card: BookingCardData = {
         bookingId: booking.id,
         service: service.name,
         priceLabel: service.priceLabel,
-        date,
+        date: normalizedDate,
         time: normalizedTime,
         guestName: name,
         status: 'pending',
@@ -565,7 +645,7 @@ async function toolCreateBooking(
             success: true,
             bookingId: booking.id,
             inspoCount: mergedInspoUrls.length,
-            message: `Booking request submitted! ${service.name} on ${date} at ${normalizedTime} for ${name}. This is a PENDING request — our team will reach out to finalize pricing and collect a retainer to fully confirm the appointment. Now celebrate warmly and ask the client one quick question: how they found Glitz & Glamour Studio (e.g., Google, Instagram, Facebook, TikTok, Yelp, or a friend).`,
+            message: `Booking request submitted! ${service.name} on ${normalizedDate} at ${normalizedTime} for ${name}. This is a PENDING request — our team will reach out to finalize pricing and collect a retainer to fully confirm the appointment. Now celebrate warmly and ask the client one quick question: how they found Glitz & Glamour Studio (e.g., Google, Instagram, Facebook, TikTok, Yelp, or a friend).`,
         }),
         bookingCard: card,
     };
@@ -573,25 +653,49 @@ async function toolCreateBooking(
 
 // ── get_blocked_dates ───────────────────────────────────────────────
 async function toolGetBlockedDates(args: Record<string, unknown>): Promise<string> {
-    const today = new Date().toISOString().split('T')[0];
-    const from = typeof args.from === 'string' && args.from.match(/^\d{4}-\d{2}-\d{2}$/) ? args.from : today;
+    const { today } = getPacificNow();
+    const parsedFrom = typeof args.from === 'string' ? normalizeDateYmd(args.from) : null;
+    const from = parsedFrom && parsedFrom >= today ? parsedFrom : today;
     try {
-        const blocked = await prisma.blockedDate.findMany({
-            where: { date: { gte: from } },
-            orderBy: { date: 'asc' },
-            select: { date: true, reason: true },
+        const [blocked, manualBlocks] = await Promise.all([
+            prisma.blockedDate.findMany({
+                where: { date: { gte: from } },
+                orderBy: { date: 'asc' },
+                select: { date: true, reason: true },
+            }),
+            prisma.manualBlock.findMany({
+                where: { date: { gte: from } },
+                orderBy: [{ date: 'asc' }, { startTime: 'asc' }],
+                select: { date: true, startTime: true, endTime: true, reason: true },
+            }),
+        ]);
+
+        const formattedManualBlocks = (manualBlocks as { date: string; startTime: string; endTime: string; reason: string | null }[]).map(b => {
+            const s = timeToMinutes(b.startTime);
+            const e = timeToMinutes(b.endTime);
+            const windowLabel = s >= 0 && e > s ? `${minutesToTime12(s)} – ${minutesToTime12(e)}` : `${b.startTime} – ${b.endTime}`;
+            return {
+                date: b.date,
+                window: windowLabel,
+                isFullDay: s >= 0 && s <= DAY_START && e >= DAY_END,
+                reason: b.reason || 'Admin time block',
+            };
         });
+
         return JSON.stringify({
+            from,
             count: blocked.length,
             blockedDates: blocked.map(b => ({
                 date: b.date,
                 reason: b.reason || 'No More Bookings / Studio Closed',
                 message: 'This date is unavailable. Please choose another date.',
             })),
-            note: 'All these dates have full-day blocks preventing all bookings across all time slots. If a client attempts to book or asks about any of these dates, immediately inform them: "This date is unavailable. Please choose another date."',
+            manualBlockCount: formattedManualBlocks.length,
+            manualBlocks: formattedManualBlocks,
+            note: 'blockedDates (and any manualBlock marked isFullDay: true) prevent ALL bookings on those dates. Partial manualBlocks disable those time windows. NEVER call create_booking on blocked dates or inside blocked windows.',
         });
     } catch {
-        return JSON.stringify({ count: 0, blockedDates: [], error: 'Failed to retrieve blocked dates' });
+        return JSON.stringify({ count: 0, blockedDates: [], manualBlockCount: 0, manualBlocks: [], error: 'Failed to retrieve blocked dates' });
     }
 }
 
@@ -647,13 +751,9 @@ async function toolGetSpecialEvents(args: Record<string, unknown> = {}): Promise
                 requested.includes(e.slug.toLowerCase()) ||
                 ((requested.includes('wedding') || requested.includes('bride') || requested.includes('bridal')) && e.slug === 'weddings-bridal') ||
                 ((requested.includes('quince') || requested.includes('xv')) && e.slug === 'quinceaneras') ||
-                ((requested.includes('prom') || requested.includes('homecoming') || requested.includes('dance')) && e.slug === 'prom-homecoming') ||
-                ((requested.includes('location') || requested.includes('mobile') || requested.includes('travel')) && e.slug === 'on-location-hair-makeup') ||
-                ((requested.includes('bachelorette') || (requested.includes('shower') && !requested.includes('baby'))) && e.slug === 'bridal-showers-bachelorettes') ||
-                (requested.includes('baby') && e.slug === 'baby-showers') ||
-                ((requested.includes('sweet') || requested.includes('birthday') || requested.includes('16')) && e.slug === 'sweet-16-birthdays') ||
-                ((requested.includes('corporate') || requested.includes('gala') || requested.includes('headshot')) && e.slug === 'corporate-gala') ||
-                ((requested.includes('shoot') || requested.includes('photo') || requested.includes('model') || requested.includes('video')) && e.slug === 'photo-video-shoots')
+                ((requested.includes('marine') || requested.includes('prom') || requested.includes('homecoming') || requested.includes('gala')) && e.slug === 'marine-ball') ||
+                ((requested.includes('location') || requested.includes('mobile') || requested.includes('travel') || requested.includes('bachelorette') || requested.includes('shower') || requested.includes('shoot') || requested.includes('photo')) && e.slug === 'on-location-hair-makeup') ||
+                ((requested.includes('sweet') || requested.includes('birthday') || requested.includes('16')) && e.slug === 'sweet-16-birthdays')
             );
 
             if (found) {
@@ -715,7 +815,7 @@ async function toolGetSpecialEvents(args: Record<string, unknown> = {}): Promise
         return JSON.stringify({
             headline: 'Special Events at Glitz & Glamour',
             eventTypes: ['Weddings & Bridal', 'Quinceañeras', 'Prom & Homecoming', 'On-Location Mobile Glam', 'Bridal Showers', 'Baby Showers', 'Sweet 16 & Birthdays', 'Corporate Galas', 'Photoshoots'],
-            howToBook: 'Visit glitzandglamours.com/special-events or call/text Jojo at (760) 290-5910',
+            howToBook: 'Visit https://www.glitzandglamours.com/special-events or call/text Jojo at (760) 290-5910',
             location: '935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078',
         });
     }

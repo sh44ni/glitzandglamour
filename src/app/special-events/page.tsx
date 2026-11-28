@@ -2,29 +2,14 @@
 
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
-import {
-  ChevronRight,
-  Sparkles,
-  MapPin,
-  Phone,
-  Mail,
-  Instagram,
-  Heart,
-  Star,
-  Clock,
-  Users,
-  Car,
-  Crown,
-  ChevronDown,
-  HelpCircle,
-} from 'lucide-react';
 import InquiryForm from './InquiryForm';
-import SpecialEventPopup, { EventCountdownStrip } from '@/components/SpecialEventPopup';
+import { EventCountdownStrip } from '@/components/SpecialEventPopup';
 import SpecialEventsLightbox from '@/components/SpecialEventsLightbox';
+import { CONSOLIDATED_EVENT_SLUGS } from '@/data/excludedSlugs';
+import '@/styles/special-events.css';
 
 type GalleryPhoto = { id: string; url: string; title: string; description: string; order: number };
 
-/* ─── Hero showcase slides (optimized local WebP) ─── */
 const HERO_SLIDES = [
   { src: '/special-events/photo_5.webp', label: 'Bridal & Wedding Glam' },
   { src: '/special-events/photo_17.webp', label: 'Quinceañera & Tiara Styling' },
@@ -70,6 +55,15 @@ const EVENTS = [
     desc: 'Hollywood-ready glam for prom night, homecoming, and every formal occasion that calls for perfection.',
     img: '/special-events/ev-prom.webp',
     pills: ['Hair', 'Makeup', 'Styling'],
+  },
+  {
+    slug: 'marine-ball',
+    tag: 'Oct–Dec Season',
+    tone: 'gold' as const,
+    name: 'Marine Corps Ball',
+    desc: 'Flash-proof HD makeup & structured updos near Camp Pendleton. Dedicated Hair + Makeup starting at $200.',
+    img: '/special-events/ev-prom.webp',
+    pills: ['From $200', 'Camp Pendleton', 'Updos', 'Glam'],
   },
   {
     slug: 'on-location-hair-makeup',
@@ -128,10 +122,10 @@ const EVENTS = [
 ];
 
 const SERVICES = [
-  { icon: <Star size={20} />, title: 'Full Glam Makeup', desc: 'HD, natural, and editorial — every finish, every skin tone, every occasion.', href: '/special-events/weddings-bridal' },
-  { icon: <Crown size={20} />, title: 'Hair Styling', desc: 'Updos, blowouts, braids, curls, and extensions. Precision work that lasts all night.', href: '/special-events/quinceaneras' },
-  { icon: <Car size={20} />, title: 'On-Location Service', desc: 'We come to your venue, hotel, or home — no travel stress on your big day.', href: '/special-events/on-location-hair-makeup' },
-  { icon: <Users size={20} />, title: 'Group Packages', desc: 'Coordinated timelines for bridal parties, courts, and groups of any size.', href: '/special-events/bridal-showers-bachelorettes' },
+  { num: '01', title: 'Full Glam Makeup', desc: 'HD, natural, and editorial — every finish, every skin tone, every occasion.', href: '/special-events/weddings-bridal' },
+  { num: '02', title: 'Hair Styling', desc: 'Updos, blowouts, braids, curls, and extensions. Precision work that lasts all night.', href: '/special-events/quinceaneras' },
+  { num: '03', title: 'On-Location Service', desc: 'We come to your venue, hotel, or home — no travel stress on your big day.', href: '/special-events/on-location-hair-makeup' },
+  { num: '04', title: 'Group Packages', desc: 'Coordinated timelines for bridal parties, courts, and groups of any size.', href: '/special-events/weddings-bridal' },
 ];
 
 const STEPS = [
@@ -141,7 +135,6 @@ const STEPS = [
   { n: '04', t: 'Look Stunning', d: 'Our team arrives ready. You relax and let the magic happen.' },
 ];
 
-/* ─── FAQ data for SEO ─── */
 const FAQS = [
   { q: 'Where are you located and did you move from Vista?', a: 'Yes! Glitz & Glamour Studio recently moved from our previous Vista location to our expanded flagship salon at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078 (just 7 minutes from our former Vista studio). We continue to welcome our beloved Vista clients in-studio, and our on-location mobile glam team travels throughout Vista, San Marcos, Carlsbad, Escondido, Oceanside, Encinitas, and all of San Diego County.' },
   { q: 'What determines hair and makeup prices for special events and weddings across San Diego?', a: 'At Glitz & Glamour Studio, we do not believe in rigid, one-size-fits-all pricing packages with hidden fees. Hair and makeup prices are custom-quoted based on your exact event needs: guest headcount, desired styling finishes (such as airbrush makeup, Hollywood glam waves, or extension work), preview trials, and whether services are hosted in our San Marcos flagship salon or on-location across San Diego County. Every quote is fully itemized so you only invest in what you need.' },
@@ -156,12 +149,24 @@ const FAQS = [
   { q: 'Can you work with specific themes or color palettes?', a: 'Of course! We love collaborating on themed events. Share your mood board, color palette, or Pinterest inspiration and we will tailor every look to match your vision perfectly.' },
 ];
 
-const breadcrumbJsonLd = {
+const jsonLdGraph = {
   '@context': 'https://schema.org',
-  '@type': 'BreadcrumbList',
-  itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.glitzandglamours.com' },
-    { '@type': 'ListItem', position: 2, name: 'Special Events', item: 'https://www.glitzandglamours.com/special-events' },
+  '@graph': [
+    {
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.glitzandglamours.com' },
+        { '@type': 'ListItem', position: 2, name: 'Special Events', item: 'https://www.glitzandglamours.com/special-events' },
+      ],
+    },
+    {
+      '@type': 'FAQPage',
+      mainEntity: FAQS.map(f => ({
+        '@type': 'Question',
+        name: f.q,
+        acceptedAnswer: { '@type': 'Answer', text: f.a },
+      })),
+    },
   ],
 };
 
@@ -169,7 +174,6 @@ export default function SpecialEventsPage() {
   const [sliderIdx, setSliderIdx] = useState(0);
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
-  const [showOffer, setShowOffer] = useState(false);
 
   useEffect(() => {
     const id = setInterval(() => setSliderIdx(i => (i + 1) % HERO_SLIDES.length), 5000);
@@ -179,426 +183,18 @@ export default function SpecialEventsPage() {
   const scrollTo = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
 
   return (
-    <div style={{ position: 'relative', zIndex: 1 }}>
-      <style>{`
-        .se-shell {
-          width: min(1160px, calc(100% - 2rem));
-          margin: 0 auto;
-          padding: 20px 0 110px;
-          font-family: 'Poppins', sans-serif;
-        }
-        .se-hero-card {
-          position: relative;
-          overflow: hidden;
-          border-radius: 30px;
-          padding: clamp(24px, 4vw, 44px);
-          background:
-            radial-gradient(circle at 18% 18%, rgba(255, 45, 120, 0.24), transparent 55%),
-            radial-gradient(circle at 86% 20%, rgba(226, 194, 134, 0.16), transparent 50%),
-            linear-gradient(155deg, rgba(32, 15, 26, 0.94), rgba(14, 7, 12, 0.98));
-          border: 1px solid rgba(255, 255, 255, 0.12);
-          box-shadow: 0 28px 70px rgba(0, 0, 0, 0.55);
-        }
-        .se-hero-card::before {
-          content: '';
-          position: absolute;
-          top: 0;
-          left: 8%;
-          right: 8%;
-          height: 1px;
-          background: linear-gradient(90deg, transparent, rgba(255, 143, 188, 0.7), rgba(226, 194, 134, 0.6), transparent);
-        }
-        .se-hero-layout {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 32px;
-        }
-        .se-hero-copy {
-          flex: 1;
-          min-width: 0;
-          max-width: 720px;
-        }
-        .se-loc-pill {
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          background: rgba(255, 45, 120, 0.14);
-          border: 1px solid rgba(255, 130, 180, 0.36);
-          border-radius: 999px;
-          padding: 7px 16px;
-          margin-bottom: 16px;
-          font-size: 12.5px;
-          color: #f6edf2;
-          font-weight: 600;
-        }
-        .se-hero-title {
-          font-weight: 800;
-          font-size: clamp(1.85rem, 4.4vw, 3.05rem);
-          line-height: 1.12;
-          letter-spacing: -0.03em;
-          margin: 0 0 12px;
-          color: #fff;
-        }
-        .se-hero-tagline {
-          font-size: 15px;
-          font-weight: 700;
-          color: #ff8ab8;
-          margin: 0 0 10px;
-          letter-spacing: 0.2px;
-        }
-        .se-hero-desc {
-          font-size: clamp(14px, 1.8vw, 15.5px);
-          color: #e2d6dc;
-          margin: 0 0 24px;
-          line-height: 1.7;
-        }
-        .se-hero-actions {
-          display: flex;
-          gap: 12px;
-          flex-wrap: wrap;
-        }
-        .se-hero-showcase {
-          width: 240px;
-          flex-shrink: 0;
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 10px;
-        }
-        .se-hero-frame {
-          width: 240px;
-          height: 260px;
-          border-radius: 24px;
-          overflow: hidden;
-          position: relative;
-          border: 1px solid rgba(255, 143, 188, 0.34);
-          background: rgba(255, 255, 255, 0.04);
-          box-shadow: 0 20px 44px rgba(0, 0, 0, 0.5);
-        }
-        .se-hero-frame-cap {
-          position: absolute;
-          left: 10px;
-          right: 10px;
-          bottom: 10px;
-          padding: 7px 12px;
-          border-radius: 12px;
-          background: rgba(14, 7, 12, 0.86);
-          border: 1px solid rgba(255, 255, 255, 0.14);
-          color: #fff;
-          font-size: 11.5px;
-          font-weight: 700;
-          text-align: center;
-        }
-        .se-dots {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 4px;
-        }
-        .se-dot-btn {
-          width: 32px;
-          height: 32px;
-          border: none;
-          background: transparent;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          padding: 0;
-        }
-        .se-dot-indicator {
-          height: 7px;
-          border-radius: 999px;
-          transition: all 0.25s ease;
-        }
-
-        .se-section {
-          margin-top: 48px;
-          content-visibility: auto;
-          contain-intrinsic-size: 1px 520px;
-        }
-        .se-section-header {
-          text-align: center;
-          margin-bottom: 34px;
-        }
-        .se-eyebrow {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          color: #ff8ab8;
-          font-weight: 700;
-          font-size: 11px;
-          text-transform: uppercase;
-          letter-spacing: 2.6px;
-          margin: 0 0 10px;
-        }
-        .se-h2 {
-          font-weight: 800;
-          font-size: clamp(1.6rem, 3.6vw, 2.35rem);
-          letter-spacing: -0.025em;
-          margin: 0 0 10px;
-          color: #fff;
-        }
-        .se-sub {
-          color: #dfd2d9;
-          font-size: 14.5px;
-          max-width: 560px;
-          margin: 0 auto;
-          line-height: 1.65;
-        }
-
-        .se-events-grid {
-          display: grid;
-          grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 18px;
-        }
-        .se-event-card {
-          display: flex;
-          flex-direction: column;
-          border-radius: 22px;
-          overflow: hidden;
-          background: linear-gradient(155deg, rgba(32, 15, 26, 0.86), rgba(14, 7, 12, 0.95));
-          border: 1px solid rgba(255, 255, 255, 0.09);
-          box-shadow: 0 16px 38px rgba(0, 0, 0, 0.35);
-          text-decoration: none;
-          transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
-        }
-        .se-event-card:hover {
-          transform: translateY(-4px);
-          border-color: rgba(255, 130, 180, 0.44);
-          box-shadow: 0 22px 48px rgba(0, 0, 0, 0.5), 0 0 24px rgba(255, 45, 120, 0.14);
-        }
-        .se-event-img-wrap {
-          position: relative;
-          height: 184px;
-          overflow: hidden;
-          background: #170b13;
-          border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        .se-event-badge {
-          position: absolute;
-          top: 12px;
-          left: 12px;
-          z-index: 2;
-          font-size: 10px;
-          font-weight: 800;
-          letter-spacing: 1.4px;
-          text-transform: uppercase;
-          padding: 5px 12px;
-          border-radius: 999px;
-        }
-        .se-event-badge.pink {
-          background: rgba(20, 8, 15, 0.88);
-          border: 1px solid rgba(255, 130, 180, 0.55);
-          color: #ff8ab8;
-        }
-        .se-event-badge.gold {
-          background: rgba(20, 12, 8, 0.88);
-          border: 1px solid rgba(226, 194, 134, 0.55);
-          color: #f3d9a4;
-        }
-        .se-event-body {
-          padding: 20px;
-          display: flex;
-          flex-direction: column;
-          flex: 1;
-        }
-        .se-event-title {
-          font-weight: 800;
-          color: #fff;
-          font-size: 18px;
-          margin: 0 0 8px;
-          letter-spacing: -0.015em;
-        }
-        .se-event-desc {
-          color: #e2d6dc;
-          font-size: 13.5px;
-          line-height: 1.6;
-          margin: 0 0 14px;
-          flex: 1;
-        }
-        .se-event-pills {
-          display: flex;
-          gap: 6px;
-          flex-wrap: wrap;
-          margin-bottom: 16px;
-        }
-        .se-event-pill {
-          font-size: 10.5px;
-          font-weight: 600;
-          letter-spacing: 0.4px;
-          text-transform: uppercase;
-          border: 1px solid rgba(255, 255, 255, 0.14);
-          color: #f0e4ea;
-          padding: 3px 10px;
-          border-radius: 999px;
-          background: rgba(255, 255, 255, 0.04);
-        }
-        .se-event-cta {
-          display: inline-flex;
-          align-items: center;
-          gap: 5px;
-          color: #ff7aae;
-          font-size: 13px;
-          font-weight: 700;
-        }
-
-        .se-services-grid {
-          display: grid;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          gap: 14px;
-          margin-top: 24px;
-        }
-        .se-service-card {
-          padding: 24px 20px;
-          border-radius: 22px;
-          background: linear-gradient(155deg, rgba(32, 15, 26, 0.82), rgba(14, 7, 12, 0.92));
-          border: 1px solid rgba(255, 255, 255, 0.09);
-          text-decoration: none;
-          display: flex;
-          flex-direction: column;
-          transition: all 0.25s ease;
-        }
-        .se-service-card:hover {
-          border-color: rgba(255, 130, 180, 0.4);
-          transform: translateY(-2px);
-        }
-        .se-service-icon {
-          width: 44px;
-          height: 44px;
-          border-radius: 13px;
-          background: rgba(255, 45, 120, 0.14);
-          border: 1px solid rgba(255, 130, 180, 0.32);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          color: #ff7aae;
-          margin-bottom: 14px;
-        }
-
-        .se-gallery-grid {
-          display: grid;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          gap: 14px;
-        }
-        .se-gallery-cell {
-          position: relative;
-          aspect-ratio: 4 / 3;
-          border-radius: 18px;
-          overflow: hidden;
-          border: 1px solid rgba(255, 255, 255, 0.1);
-          background: #160a12;
-          cursor: pointer;
-          padding: 0;
-          transition: transform 0.25s ease, border-color 0.25s ease;
-        }
-        .se-gallery-cell:hover {
-          transform: translateY(-3px);
-          border-color: rgba(255, 130, 180, 0.45);
-        }
-        .se-gallery-cap {
-          position: absolute;
-          inset: auto 0 0 0;
-          padding: 26px 14px 12px;
-          background: linear-gradient(to top, rgba(10, 5, 9, 0.92) 0%, rgba(10, 5, 9, 0.55) 65%, transparent 100%);
-          text-align: left;
-        }
-
-        .se-steps-grid {
-          display: grid;
-          grid-template-columns: repeat(4, minmax(0, 1fr));
-          gap: 16px;
-        }
-        .se-step-card {
-          padding: 28px 20px;
-          border-radius: 22px;
-          background: linear-gradient(155deg, rgba(32, 15, 26, 0.82), rgba(14, 7, 12, 0.92));
-          border: 1px solid rgba(255, 255, 255, 0.09);
-          text-align: center;
-        }
-        .se-step-num {
-          width: 48px;
-          height: 48px;
-          border-radius: 999px;
-          border: 1.5px solid rgba(255, 130, 180, 0.5);
-          background: rgba(255, 45, 120, 0.14);
-          color: #ff8ab8;
-          font-weight: 800;
-          font-size: 15px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          margin: 0 auto 14px;
-        }
-
-        .se-faq-item {
-          border-radius: 18px;
-          background: linear-gradient(155deg, rgba(32, 15, 26, 0.82), rgba(14, 7, 12, 0.92));
-          border: 1px solid rgba(255, 255, 255, 0.09);
-          overflow: hidden;
-        }
-        .se-faq-summary {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          padding: 18px 22px;
-          font-size: 15px;
-          font-weight: 700;
-          color: #fff;
-          list-style: none;
-          cursor: pointer;
-          gap: 12px;
-        }
-        .se-faq-summary::-webkit-details-marker { display: none; }
-
-        @media (max-width: 980px) {
-          .se-events-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-          .se-services-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-          .se-gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-          .se-steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        }
-        @media (max-width: 768px) {
-          .se-hero-layout {
-            flex-direction: column-reverse;
-            align-items: flex-start;
-            gap: 16px;
-          }
-          .se-hero-showcase {
-            width: 100%;
-            flex-direction: row;
-            justify-content: space-between;
-            align-items: center;
-          }
-          .se-hero-frame {
-            width: 88px;
-            height: 88px;
-            border-radius: 18px;
-          }
-          .se-hero-frame-cap { display: none; }
-        }
-        @media (max-width: 600px) {
-          .se-events-grid { grid-template-columns: minmax(0, 1fr); }
-          .se-services-grid { grid-template-columns: minmax(0, 1fr); }
-          .se-steps-grid { grid-template-columns: minmax(0, 1fr); }
-        }
-      `}</style>
-
+    <div className="se-page-root">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdGraph) }}
       />
 
-      {/* Special Event Popup — only on this page, once per session */}
-      <SpecialEventPopup forceOpen={showOffer} onClose={() => setShowOffer(false)} />
-
       <div className="se-shell">
-        {/* ══════════════ HERO ══════════════ */}
         <section className="se-hero-card">
           <div className="se-hero-layout">
             <div className="se-hero-copy">
               <div className="se-loc-pill">
-                <MapPin size={14} color="#ff7aae" strokeWidth={2.4} aria-hidden="true" />
+                <span aria-hidden="true">✦</span>
                 <span>935 W San Marcos Blvd, Suite 101, San Marcos, CA · Serving Vista &amp; All North County</span>
               </div>
               <h1 className="se-hero-title">
@@ -615,17 +211,15 @@ export default function SpecialEventsPage() {
                 <button
                   type="button"
                   data-open-quote="true"
-                  className="btn-primary btn-pulse"
-                  style={{ fontSize: '14px', padding: '13px 26px', cursor: 'pointer', display: 'inline-flex', alignItems: 'center', gap: '6px' }}
+                  className="btn-primary btn-pulse se-hero-inquiry-btn"
                 >
                   <span>Start Your Inquiry</span>
-                  <ChevronRight size={16} aria-hidden="true" />
+                  <span aria-hidden="true">›</span>
                 </button>
                 <button
                   type="button"
-                  className="btn-outline"
+                  className="btn-outline se-hero-explore-btn"
                   onClick={() => scrollTo('events')}
-                  style={{ fontSize: '14px', padding: '13px 24px', background: 'rgba(255,255,255,0.05)', color: '#fff', borderColor: 'rgba(255,255,255,0.26)', cursor: 'pointer' }}
                 >
                   Explore Event Services
                 </button>
@@ -670,16 +264,14 @@ export default function SpecialEventsPage() {
           </div>
         </section>
 
-        {/* ══════════════ URGENCY COUNTDOWN STRIP ══════════════ */}
-        <div style={{ paddingTop: '24px' }}>
-          <EventCountdownStrip onLearnMore={() => setShowOffer(true)} />
+        <div className="se-countdown-wrap">
+          <EventCountdownStrip />
         </div>
 
-        {/* ══════════════ EVENTS ══════════════ */}
         <section id="events" className="se-section">
           <div className="se-section-header">
             <p className="se-eyebrow">
-              <Sparkles size={13} aria-hidden="true" />
+              <span aria-hidden="true">✦</span>
               <span>What We Celebrate</span>
             </p>
             <h2 className="se-h2">
@@ -691,63 +283,95 @@ export default function SpecialEventsPage() {
           </div>
 
           <div className="se-events-grid">
-            {EVENTS.map((ev) => (
-              <Link
-                key={ev.slug}
-                href={`/special-events/${ev.slug}`}
-                className="se-event-card"
-              >
-                <div className="se-event-img-wrap">
-                  <img
-                    src={ev.img}
-                    alt={`${ev.name} in San Marcos, CA`}
-                    width={360}
-                    height={184}
-                    loading="lazy"
-                    fetchPriority="low"
-                    decoding="async"
-                    style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 22%', display: 'block' }}
-                  />
-                  <span className={`se-event-badge ${ev.tone}`}>{ev.tag}</span>
-                </div>
-                <div className="se-event-body">
-                  <h3 className="se-event-title">{ev.name}</h3>
-                  <p className="se-event-desc">{ev.desc}</p>
-                  <div className="se-event-pills">
-                    {ev.pills.map((p) => (
-                      <span key={p} className="se-event-pill">{p}</span>
-                    ))}
+            {EVENTS.map((ev) => {
+              const isConsolidated = CONSOLIDATED_EVENT_SLUGS.has(ev.slug);
+              const href = isConsolidated ? '#inquire' : `/special-events/${ev.slug}`;
+              return (
+                <Link key={ev.slug} href={href} className="se-event-card">
+                  <div className="se-event-img-wrap">
+                    <img
+                      src={ev.img}
+                      alt={`${ev.name} in San Marcos, CA`}
+                      width={360}
+                      height={184}
+                      loading="lazy"
+                      fetchPriority="low"
+                      decoding="async"
+                      className="se-card-img"
+                    />
+                    <span className={`se-event-badge ${ev.tone}`}>{ev.tag}</span>
                   </div>
-                  <div className="se-event-cta">
-                    <span>View Packages &amp; Details</span>
-                    <ChevronRight size={14} aria-hidden="true" />
+                  <div className="se-event-body">
+                    <h3 className="se-event-title">{ev.name}</h3>
+                    <p className="se-event-desc">{ev.desc}</p>
+                    <div className="se-event-pills">
+                      {ev.pills.map((p) => (
+                        <span key={p} className="se-event-pill">{p}</span>
+                      ))}
+                    </div>
+                    <div className="se-event-cta">
+                      <span>{isConsolidated ? 'Request Custom Quote' : 'View Packages & Details'}</span>
+                      <span aria-hidden="true">›</span>
+                    </div>
                   </div>
-                </div>
-              </Link>
-            ))}
+                </Link>
+              );
+            })}
           </div>
 
-          {/* ══════════════ SERVICES BAR ══════════════ */}
           <div className="se-services-grid">
-            {SERVICES.map((s, i) => (
-              <Link key={i} href={s.href} className="se-service-card">
-                <div className="se-service-icon" aria-hidden="true">{s.icon}</div>
-                <h3 style={{ fontWeight: 700, color: '#fff', fontSize: '15.5px', margin: '0 0 6px' }}>{s.title}</h3>
-                <p style={{ color: '#e2d6dc', fontSize: '13.5px', lineHeight: 1.6, margin: '0 0 12px', flex: 1 }}>{s.desc}</p>
-                <span style={{ color: '#ff7aae', fontSize: '12.5px', fontWeight: 700, display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                  <span>Explore Details</span>
-                  <ChevronRight size={13} aria-hidden="true" />
+            {SERVICES.map((s) => (
+              <Link key={s.num} href={s.href} className="se-service-card">
+                <div className="se-service-icon se-svc-num" aria-hidden="true">{s.num}</div>
+                <h3 className="sed-card-h3 se-svc-h3">{s.title}</h3>
+                <p className="sed-card-p se-svc-p">{s.desc}</p>
+                <span className="sed-more-cta se-svc-cta">
+                  <span>Explore Details ›</span>
                 </span>
               </Link>
             ))}
           </div>
         </section>
 
-        {/* ══════════════ GALLERY — BENTO SHOWCASE ══════════════ */}
+        <section className="se-section" aria-label="Event Beauty Planning Guides">
+          <div className="se-section-header">
+            <p className="se-eyebrow">Local Planning Guides</p>
+            <h2 className="se-h2">
+              Bridal &amp; Quinceañera <span className="text-gradient">Preparation Guides</span>
+            </h2>
+            <p className="se-sub">
+              Detailed venue timelines, hairstyle inspiration, and group beauty planning tips for North County San Diego events.
+            </p>
+          </div>
+          <div className="sed-more-grid">
+            <Link href="/blogs/wedding-hairstyles-guide-san-diego-bridal-inspiration" className="sed-more-link">
+              <div className="sed-card sed-more-body">
+                <h3 className="sed-card-h3">San Diego Wedding Hairstyles &amp; Bridal Inspiration</h3>
+                <p className="sed-step-desc">Compare Hollywood waves, romantic chignons, and half-up bridal silhouettes suited for coastal breezes.</p>
+                <span className="sed-more-cta">Read Bridal Guide →</span>
+              </div>
+            </Link>
+            <Link href="/blogs/twin-oaks-lakehouse-vistonian-wedding-hair-makeup-guide" className="sed-more-link">
+              <div className="sed-card sed-more-body">
+                <h3 className="sed-card-h3">Twin Oaks, Lakehouse &amp; Vistonian Bridal Guide</h3>
+                <p className="sed-step-desc">Venue-specific ready schedules, lighting tips, and on-location bridal suite prep in San Marcos &amp; Vista.</p>
+                <span className="sed-more-cta">Read Venue Guide →</span>
+              </div>
+            </Link>
+            <Link href="/blogs/quinceanera-hair-and-makeup-packages-north-county-san-diego" className="sed-more-link">
+              <div className="sed-card sed-more-body">
+                <h3 className="sed-card-h3">Quinceañera Hair, Makeup &amp; Court Packages</h3>
+                <p className="sed-step-desc">Zero-slip tiara anchoring, damas court group coordination, and full-day wear in North County.</p>
+                <span className="sed-more-cta">Read Quince Guide →</span>
+              </div>
+            </Link>
+          </div>
+        </section>
+
         <section className="se-section" aria-label="Special Events Gallery">
           <div className="se-section-header">
             <p className="se-eyebrow">
-              <Heart size={13} aria-hidden="true" />
+              <span aria-hidden="true">✦</span>
               <span>Our Work</span>
             </p>
             <h2 className="se-h2">
@@ -769,47 +393,34 @@ export default function SpecialEventsPage() {
               >
                 <img
                   src={g.url}
-                  alt=""
+                  alt={`${g.title} — Glitz & Glamour Studio in San Marcos, CA`}
                   width={280}
                   height={210}
                   loading="lazy"
                   fetchPriority="low"
                   decoding="async"
-                  style={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 20%', display: 'block' }}
+                  className="se-gal-img"
                 />
                 <div className="se-gallery-cap">
-                  <p style={{ color: '#fff', fontWeight: 700, fontSize: '13px', margin: 0 }}>{g.title}</p>
+                  <p className="se-gal-cap-title">{g.title}</p>
                 </div>
               </button>
             ))}
           </div>
 
-          <div style={{ textAlign: 'center', marginTop: '28px' }}>
+          <div className="se-ig-wrap">
             <a
               href="https://www.instagram.com/glitzandglamourstudio/"
               target="_blank"
               rel="noopener noreferrer"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '8px',
-                background: 'rgba(255, 45, 120, 0.12)',
-                border: '1px solid rgba(255, 130, 180, 0.34)',
-                borderRadius: '999px',
-                padding: '10px 24px',
-                color: '#ff8ab8',
-                fontWeight: 700,
-                fontSize: '13px',
-                textDecoration: 'none',
-              }}
+              className="se-ig-btn"
             >
-              <Instagram size={16} aria-hidden="true" />
               <span>See More on Instagram</span>
+              <span aria-hidden="true">›</span>
             </a>
           </div>
         </section>
 
-        {/* ── Special Events Lightbox Viewer ── */}
         {lightboxIndex !== null && (
           <SpecialEventsLightbox
             photos={DEFAULT_GALLERY_PHOTOS}
@@ -826,11 +437,10 @@ export default function SpecialEventsPage() {
           />
         )}
 
-        {/* ══════════════ HOW IT WORKS ══════════════ */}
         <section className="se-section">
           <div className="se-section-header">
             <p className="se-eyebrow">
-              <Clock size={13} aria-hidden="true" />
+              <span aria-hidden="true">✦</span>
               <span>How It Works</span>
             </p>
             <h2 className="se-h2">
@@ -844,21 +454,17 @@ export default function SpecialEventsPage() {
             {STEPS.map((s, i) => (
               <div key={i} className="se-step-card">
                 <div className="se-step-num">{s.n}</div>
-                <h3 style={{ fontWeight: 700, color: '#fff', fontSize: '15.5px', margin: '0 0 8px' }}>{s.t}</h3>
-                <p style={{ color: '#e2d6dc', fontSize: '13.5px', lineHeight: 1.65, margin: 0 }}>{s.d}</p>
+                <h3 className="se-step-h3">{s.t}</h3>
+                <p className="se-step-p">{s.d}</p>
               </div>
             ))}
           </div>
         </section>
 
-        {/* ══════════════ FAQ ══════════════ */}
         <section id="faq" className="se-section" aria-label="Frequently Asked Questions">
-          <div style={{ maxWidth: '820px', margin: '0 auto' }}>
+          <div className="se-narrow">
             <div className="se-section-header">
-              <p className="se-eyebrow">
-                <HelpCircle size={13} aria-hidden="true" />
-                <span>FAQ</span>
-              </p>
+              <p className="se-eyebrow">FAQ</p>
               <h2 className="se-h2">
                 Frequently Asked <span className="text-gradient">Questions</span>
               </h2>
@@ -867,7 +473,7 @@ export default function SpecialEventsPage() {
               </p>
             </div>
 
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <div className="se-faq-list">
               {FAQS.map((faq, i) => (
                 <details
                   key={i}
@@ -879,98 +485,46 @@ export default function SpecialEventsPage() {
                   className="se-faq-item"
                 >
                   <summary className="se-faq-summary">
-                    <span style={{ flex: 1 }}>{faq.q}</span>
-                    <ChevronDown
-                      size={18}
-                      aria-hidden="true"
-                      style={{
-                        color: '#ff7aae',
-                        transform: openFaq === i ? 'rotate(180deg)' : 'rotate(0)',
-                        transition: 'transform 0.25s',
-                        flexShrink: 0,
-                      }}
-                    />
+                    <span className="se-faq-q">{faq.q}</span>
+                    <span className="se-faq-chevron" aria-hidden="true">▾</span>
                   </summary>
-                  <div style={{ padding: '0 22px 20px', color: '#e2d6dc', fontSize: '14px', lineHeight: 1.8 }}>
-                    {faq.a}
-                  </div>
+                  <div className="se-faq-a">{faq.a}</div>
                 </details>
               ))}
             </div>
           </div>
-
-          <script
-            type="application/ld+json"
-            dangerouslySetInnerHTML={{
-              __html: JSON.stringify({
-                '@context': 'https://schema.org',
-                '@type': 'FAQPage',
-                mainEntity: FAQS.map(f => ({
-                  '@type': 'Question',
-                  name: f.q,
-                  acceptedAnswer: { '@type': 'Answer', text: f.a },
-                })),
-              }),
-            }}
-          />
         </section>
 
-        {/* ══════════════ INQUIRY FORM ══════════════ */}
         <section id="inquire" className="se-section">
-          <div style={{ maxWidth: '820px', margin: '0 auto' }}>
-            <div className="se-section-header" style={{ marginBottom: '26px' }}>
+          <div className="se-narrow">
+            <div className="se-section-header se-inq-header">
               <p className="se-eyebrow">Get Started</p>
               <h2 className="se-h2">
                 Tell Us About Your <span className="text-gradient">Event</span>
               </h2>
-              <p className="se-sub" style={{ marginBottom: '16px' }}>
+              <p className="se-sub se-inq-sub">
                 Fill out this short questionnaire and we&apos;ll reach out within 48 hours. No commitment required.
               </p>
-              <div
-                style={{
-                  padding: '9px 18px',
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  gap: '8px',
-                  fontSize: '13px',
-                  color: '#f0e4ea',
-                  borderRadius: '999px',
-                  background: 'rgba(255, 45, 120, 0.12)',
-                  border: '1px solid rgba(255, 130, 180, 0.3)',
-                }}
-              >
-                <Sparkles size={14} color="#ff7aae" aria-hidden="true" />
+              <div className="se-inq-note">
+                <span aria-hidden="true">✦</span>
                 <span>This is an inquiry, not a booking.</span>
               </div>
             </div>
 
-            {/* Contact pills */}
-            <div style={{ display: 'flex', gap: '10px', flexWrap: 'wrap', justifyContent: 'center', marginBottom: '28px' }}>
+            <div className="se-contact-row">
               {[
-                { icon: <Phone size={13} aria-hidden="true" />, text: '(760) 290-5910', href: 'tel:+17602905910' },
-                { icon: <Mail size={13} aria-hidden="true" />, text: 'info@glitzandglamours.com', href: 'mailto:info@glitzandglamours.com' },
-                { icon: <Instagram size={13} aria-hidden="true" />, text: '@glitzandglamourstudio', href: 'https://www.instagram.com/glitzandglamourstudio/' },
+                { tag: 'TEL', text: '(760) 290-5910', href: 'tel:+17602905910' },
+                { tag: 'MAIL', text: 'info@glitzandglamours.com', href: 'mailto:info@glitzandglamours.com' },
+                { tag: 'IG', text: '@glitzandglamourstudio', href: 'https://www.instagram.com/glitzandglamourstudio/' },
               ].map((c, i) => (
                 <a
                   key={i}
                   href={c.href}
                   target="_blank"
                   rel="noopener noreferrer"
-                  style={{
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    gap: '7px',
-                    background: 'rgba(255, 255, 255, 0.05)',
-                    border: '1px solid rgba(255, 255, 255, 0.12)',
-                    borderRadius: '999px',
-                    padding: '8px 16px',
-                    fontSize: '12.5px',
-                    color: '#f0e4ea',
-                    fontWeight: 600,
-                    textDecoration: 'none',
-                  }}
+                  className="se-contact-pill"
                 >
-                  <span style={{ color: '#ff7aae', display: 'inline-flex' }}>{c.icon}</span>
+                  <span className="se-contact-tag" aria-hidden="true">{c.tag}</span>
                   <span>{c.text}</span>
                 </a>
               ))}

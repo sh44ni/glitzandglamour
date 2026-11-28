@@ -2,6 +2,7 @@ import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import { SERVICE_AREAS, ALL_SERVICE_AREA_SLUGS } from '@/data/serviceAreas';
 import { getDynamicRealReviews, getFilteredRealReviews } from '@/lib/realReviews';
+import { SALON_PROVIDER } from '@/lib/schema';
 import ServiceAreaDetailClient from './ServiceAreaDetailClient';
 
 interface PageProps {
@@ -85,7 +86,7 @@ export default async function ServiceAreaPage({ params }: PageProps) {
     name: `Nail, Hair, Facial & Event Beauty Services in ${area.city}, CA`,
     url: `https://www.glitzandglamours.com/service-areas/${area.slug}`,
     image: `https://www.glitzandglamours.com${area.heroImage}`,
-    provider: { '@type': 'BeautySalon', '@id': 'https://www.glitzandglamours.com', name: 'Glitz & Glamour Studio' },
+    provider: SALON_PROVIDER,
     areaServed: {
       '@type': 'City',
       name: `${area.city}, CA`,

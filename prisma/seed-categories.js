@@ -7,7 +7,8 @@ const CATEGORIES = [
   { key: 'haircolor', label: 'Hair Color',    emoji: '🎨', imageUrl: '/services/categories/haircolor.png', order: 2 },
   { key: 'haircuts',  label: 'Haircuts',      emoji: '✂️', imageUrl: '/services/categories/haircuts.png',  order: 3 },
   { key: 'waxing',    label: 'Waxing',        emoji: '✨', imageUrl: '/services/categories/waxing.png',    order: 4 },
-  { key: 'facials',   label: 'Facials',        emoji: '🧖‍♀️', imageUrl: '/services/categories/facials.png',  order: 5 },
+  { key: 'facials',        label: 'Facials',        emoji: '🧖‍♀️', imageUrl: '/services/categories/facials.png',  order: 5 },
+  { key: 'special-events', label: 'Special Events', emoji: '🎖️', imageUrl: '/special-events/ev-prom.webp',       order: 6 },
 ];
 
 async function main() {

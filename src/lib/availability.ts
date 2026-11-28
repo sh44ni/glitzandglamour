@@ -1,3 +1,4 @@
+import { Prisma } from '@prisma/client';
 import { prisma } from './prisma';
 import { SERVICES_DETAILED } from '@/data/servicesDetailed';
 
@@ -49,6 +50,7 @@ export function timeToMinutes(timeStr?: string | null): number {
     if (match12) {
         let h = parseInt(match12[1], 10);
         const m = parseInt(match12[2], 10);
+        if (h < 1 || h > 12 || m > 59) return -1;
         if (match12[3] === 'PM' && h !== 12) h += 12;
         if (match12[3] === 'AM' && h === 12) h = 0;
         return h * 60 + m;
@@ -56,7 +58,10 @@ export function timeToMinutes(timeStr?: string | null): number {
     // 24h format: "14:00", "09:30"
     const match24 = cleaned.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
     if (match24) {
-        return parseInt(match24[1], 10) * 60 + parseInt(match24[2], 10);
+        const h = parseInt(match24[1], 10);
+        const m = parseInt(match24[2], 10);
+        if (h > 23 || m > 59) return -1;
+        return h * 60 + m;
     }
     return -1;
 }
@@ -67,6 +72,40 @@ export function minutesToTime12(mins: number): string {
     const ampm = h24 >= 12 ? 'PM' : 'AM';
     const h12 = h24 % 12 || 12;
     return `${h12}:${String(m).padStart(2, '0')} ${ampm}`;
+}
+
+export function normalizeDateYmd(raw?: string | null): string | null {
+    if (!raw) return null;
+    const s = String(raw).trim();
+    let y: number;
+    let m: number;
+    let d: number;
+
+    const ymd = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+    if (ymd) {
+        y = parseInt(ymd[1], 10);
+        m = parseInt(ymd[2], 10);
+        d = parseInt(ymd[3], 10);
+    } else {
+        const mdy = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+        if (!mdy) return null;
+        m = parseInt(mdy[1], 10);
+        d = parseInt(mdy[2], 10);
+        y = parseInt(mdy[3], 10);
+    }
+
+    if (m < 1 || m > 12 || d < 1 || d > 31 || y < 2020 || y > 2100) return null;
+    const dt = new Date(Date.UTC(y, m - 1, d));
+    if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) {
+        return null;
+    }
+    return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+
+export function addDaysYmd(ymd: string, deltaDays: number): string {
+    const [y, m, d] = ymd.split('-').map(Number);
+    const dt = new Date(Date.UTC(y, m - 1, d + deltaDays));
+    return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
 }
 
 export function getPacificNow(): { today: string; currentMinutes: number } {
@@ -114,6 +153,7 @@ export type DayAvailability = {
     blocked: boolean;
     blockReason?: string;
     available: boolean;
+    occupiedWindows: string[];
     freeWindows: string[];
     freeWindowCount: number;
     totalFreeMinutes: number;
@@ -145,8 +185,10 @@ function mergeWindows(windows: { start: number; end: number }[]): { start: numbe
 
 function formatReadableDate(date: string): string {
     try {
-        const d = new Date(`${date}T00:00:00`);
+        const d = new Date(`${date}T12:00:00Z`);
+        if (isNaN(d.getTime())) return date;
         return d.toLocaleDateString('en-US', {
+            timeZone: 'America/Los_Angeles',
             weekday: 'short',
             month: 'short',
             day: 'numeric',
@@ -156,8 +198,81 @@ function formatReadableDate(date: string): string {
     }
 }
 
-export async function getDayAvailability(date: string): Promise<DayAvailability> {
+function findOccupiedConflict(
+    startMin: number,
+    spanMins: number,
+    mergedOccupied: { start: number; end: number }[]
+): { start: number; end: number } | undefined {
+    return mergedOccupied.find(
+        w =>
+            (startMin < w.end && startMin + spanMins > w.start) ||
+            (w.end >= DAY_END && w.start < DAY_END && startMin >= DAY_END)
+    );
+}
+
+function addScheduleWindows(
+    schedObj: Record<string, { date?: string; time?: string }> | null | undefined,
+    targetDate: string,
+    occupiedWindows: OccupiedWindow[]
+): boolean {
+    if (!schedObj || typeof schedObj !== 'object') return false;
+    let matchedAny = false;
+    for (const [svcKey, sched] of Object.entries(schedObj)) {
+        if (normalizeDateYmd(sched?.date) === targetDate && sched?.time) {
+            const startMin = timeToMinutes(sched.time);
+            if (startMin >= 0) {
+                const dur = DURATION_BY_KEY.get(svcKey.toLowerCase()) || DEFAULT_BOOKING_DURATION_MINS;
+                occupiedWindows.push({
+                    start: startMin,
+                    end: startMin + dur,
+                    source: 'booking',
+                    label: 'Already Booked',
+                });
+                matchedAny = true;
+            }
+        }
+    }
+    return matchedAny;
+}
+
+type ComputedDayAvailability = {
+    normalizedDate: string | null;
+    mergedOccupied: { start: number; end: number }[];
+    availability: DayAvailability;
+};
+
+async function computeDayAvailability(
+    rawDate: string,
+    opts?: { durationMins?: number }
+): Promise<ComputedDayAvailability> {
+    const date = normalizeDateYmd(rawDate);
+    if (!date) {
+        return {
+            normalizedDate: null,
+            mergedOccupied: [],
+            availability: {
+                date: String(rawDate || ''),
+                formattedDate: String(rawDate || ''),
+                blocked: true,
+                blockReason: 'Invalid date format. Please use YYYY-MM-DD.',
+                available: false,
+                occupiedWindows: [],
+                freeWindows: [],
+                freeWindowCount: 0,
+                totalFreeMinutes: 0,
+                existingBookings: 0,
+                manualBlocks: 0,
+                slots: [],
+                chatSlots: [],
+                availableSlots: [],
+                bookedSlots: [],
+                note: 'Invalid date format. Please provide a valid date in YYYY-MM-DD.',
+            },
+        };
+    }
+
     const formattedDate = formatReadableDate(date);
+    const durationMins = opts?.durationMins && opts.durationMins > 0 ? opts.durationMins : undefined;
 
     // 1. Check full-day block ("No More Bookings")
     const blocked = await prisma.blockedDate.findUnique({ where: { date } });
@@ -188,39 +303,22 @@ export async function getDayAvailability(date: string): Promise<DayAvailability>
         where: {
             preferredDate: { not: date },
             status: { not: 'CANCELLED' },
-            NOT: { serviceSchedules: { equals: null as any } },
+            NOT: { serviceSchedules: { equals: Prisma.AnyNull } },
         },
         select: {
             id: true,
             serviceSchedules: true,
         },
-    }).catch(() => []);
+    });
 
     const occupiedWindows: OccupiedWindow[] = [];
 
     for (const b of directBookings) {
-        // Check if this booking uses per-service schedules
         const schedObj = b.serviceSchedules && typeof b.serviceSchedules === 'object'
             ? (b.serviceSchedules as Record<string, { date?: string; time?: string }>)
             : null;
         if (schedObj && Object.keys(schedObj).length > 0) {
-            let matchedAny = false;
-            for (const [svcKey, sched] of Object.entries(schedObj)) {
-                if (sched?.date === date && sched?.time) {
-                    const startMin = timeToMinutes(sched.time);
-                    if (startMin >= 0) {
-                        const dur = DURATION_BY_KEY.get(svcKey.toLowerCase()) || DEFAULT_BOOKING_DURATION_MINS;
-                        occupiedWindows.push({
-                            start: startMin,
-                            end: startMin + dur,
-                            source: 'booking',
-                            label: 'Already Booked',
-                        });
-                        matchedAny = true;
-                    }
-                }
-            }
-            if (matchedAny) continue;
+            if (addScheduleWindows(schedObj, date, occupiedWindows)) continue;
         }
 
         const startMin = timeToMinutes(b.preferredTime);
@@ -239,25 +337,11 @@ export async function getDayAvailability(date: string): Promise<DayAvailability>
         const schedObj = mb.serviceSchedules && typeof mb.serviceSchedules === 'object'
             ? (mb.serviceSchedules as Record<string, { date?: string; time?: string }>)
             : null;
-        if (!schedObj) continue;
-        for (const [svcKey, sched] of Object.entries(schedObj)) {
-            if (sched?.date === date && sched?.time) {
-                const startMin = timeToMinutes(sched.time);
-                if (startMin >= 0) {
-                    const dur = DURATION_BY_KEY.get(svcKey.toLowerCase()) || DEFAULT_BOOKING_DURATION_MINS;
-                    occupiedWindows.push({
-                        start: startMin,
-                        end: startMin + dur,
-                        source: 'booking',
-                        label: 'Already Booked',
-                    });
-                }
-            }
-        }
+        addScheduleWindows(schedObj, date, occupiedWindows);
     }
 
     // 3. Manual time blocks set by the owner in Admin Calendar
-    const manualBlocks = await (prisma as any).manualBlock.findMany({
+    const manualBlocks = await prisma.manualBlock.findMany({
         where: { date },
         select: { startTime: true, endTime: true, reason: true },
     });
@@ -276,12 +360,15 @@ export async function getDayAvailability(date: string): Promise<DayAvailability>
     }
 
     const mergedOccupied = mergeWindows(occupiedWindows.map(w => ({ start: w.start, end: w.end })));
-    const { today } = getPacificNow();
+    const occupiedLabels = mergedOccupied.map(w => `${minutesToTime12(w.start)} – ${minutesToTime12(w.end)}`);
+    const { today, currentMinutes } = getPacificNow();
     const isPastDate = date < today;
+    const isToday = date === today;
 
     // Build discrete slot list helper
     const buildSlots = (stepMins: number): TimeSlotItem[] => {
         const items: TimeSlotItem[] = [];
+        const checkSpan = durationMins ?? stepMins;
         for (let mins = DAY_START; mins <= DAY_END; mins += stepMins) {
             const timeLabel = minutesToTime12(mins);
             if (blocked) {
@@ -294,24 +381,26 @@ export async function getDayAvailability(date: string): Promise<DayAvailability>
                 });
                 continue;
             }
-            const isBooked = mergedOccupied.some(w => mins < w.end && (mins + stepMins) > w.start);
-            if (isBooked) {
-                items.push({
-                    time: timeLabel,
-                    minutes: mins,
-                    available: false,
-                    reason: 'booked',
-                    label: 'Already Booked',
-                });
-                continue;
-            }
-            if (isPastDate) {
+            if (isPastDate || (isToday && mins <= currentMinutes)) {
                 items.push({
                     time: timeLabel,
                     minutes: mins,
                     available: false,
                     reason: 'past',
                     label: 'Passed',
+                });
+                continue;
+            }
+            const directOverlap = Boolean(findOccupiedConflict(mins, stepMins, mergedOccupied));
+            const durationOverlap = !directOverlap && checkSpan > stepMins
+                && Boolean(findOccupiedConflict(mins, checkSpan, mergedOccupied));
+            if (directOverlap || durationOverlap) {
+                items.push({
+                    time: timeLabel,
+                    minutes: mins,
+                    available: false,
+                    reason: 'booked',
+                    label: directOverlap ? 'Already Booked' : 'Not enough time',
                 });
                 continue;
             }
@@ -329,29 +418,40 @@ export async function getDayAvailability(date: string): Promise<DayAvailability>
 
     if (blocked) {
         return {
-            date,
-            formattedDate,
-            blocked: true,
-            blockReason: blocked.reason || undefined,
-            available: false,
-            freeWindows: [],
-            freeWindowCount: 0,
-            totalFreeMinutes: 0,
-            existingBookings: directBookings.length,
-            manualBlocks: manualBlocks.length,
-            slots: slots15,
-            chatSlots: slots30,
-            availableSlots: [],
-            bookedSlots: slots30.map(s => s.time),
-            note: 'This date is unavailable. Please choose another date.',
+            normalizedDate: date,
+            mergedOccupied,
+            availability: {
+                date,
+                formattedDate,
+                blocked: true,
+                blockReason: blocked.reason || undefined,
+                available: false,
+                occupiedWindows: occupiedLabels,
+                freeWindows: [],
+                freeWindowCount: 0,
+                totalFreeMinutes: 0,
+                existingBookings: directBookings.length,
+                manualBlocks: manualBlocks.length,
+                slots: slots15,
+                chatSlots: slots30,
+                availableSlots: [],
+                bookedSlots: slots30.map(s => s.time),
+                note: 'This date is unavailable. Please choose another date.',
+            },
         };
     }
 
-    // 4. Compute continuous free windows within studio hours
+    // 4. Compute continuous free windows within remaining studio hours
+    const effectiveStart = isPastDate
+        ? DAY_END
+        : isToday
+            ? Math.max(DAY_START, Math.min(DAY_END, Math.ceil((currentMinutes + 1) / 15) * 15))
+            : DAY_START;
+
     const freeWindows: { start: number; end: number }[] = [];
-    let cursor = DAY_START;
+    let cursor = effectiveStart;
     for (const occ of mergedOccupied) {
-        const occStart = Math.max(occ.start, DAY_START);
+        const occStart = Math.max(occ.start, effectiveStart);
         const occEnd = Math.min(occ.end, DAY_END);
         if (cursor < occStart) {
             freeWindows.push({ start: cursor, end: occStart });
@@ -364,46 +464,67 @@ export async function getDayAvailability(date: string): Promise<DayAvailability>
 
     const freeLabels = freeWindows.map(w => `${minutesToTime12(w.start)} – ${minutesToTime12(w.end)}`);
     const totalFreeMinutes = freeWindows.reduce((sum, w) => sum + (w.end - w.start), 0);
-    const availableSlots = slots30.filter(s => s.available).map(s => s.time);
+    const slots30Open = slots30.filter(s => s.available).map(s => s.time);
+    const slots15Open = slots15.filter(s => s.available).map(s => s.time);
+    const availableSlots = slots30Open.length > 0
+        ? slots30Open
+        : (durationMins || totalFreeMinutes >= 30 ? slots15Open : []);
     const bookedSlots = slots15.filter(s => s.reason === 'booked').map(s => s.time);
-    const hasOpenSlots = availableSlots.length > 0 && !isPastDate;
+    const hasOpenSlots = !isPastDate && availableSlots.length > 0;
 
     return {
-        date,
-        formattedDate,
-        blocked: false,
-        available: hasOpenSlots,
-        freeWindows: freeLabels,
-        freeWindowCount: freeWindows.length,
-        totalFreeMinutes,
-        existingBookings: directBookings.length,
-        manualBlocks: manualBlocks.length,
-        slots: slots15,
-        chatSlots: slots30,
-        availableSlots,
-        bookedSlots,
-        note: !hasOpenSlots
-            ? 'This day is fully booked. Suggest another date.'
-            : totalFreeMinutes <= 60
-                ? 'Very limited availability — book soon!'
-                : `${availableSlots.length} time slots open (${freeLabels.join(', ')}).`,
+        normalizedDate: date,
+        mergedOccupied,
+        availability: {
+            date,
+            formattedDate,
+            blocked: false,
+            available: hasOpenSlots,
+            occupiedWindows: occupiedLabels,
+            freeWindows: freeLabels,
+            freeWindowCount: freeWindows.length,
+            totalFreeMinutes,
+            existingBookings: directBookings.length,
+            manualBlocks: manualBlocks.length,
+            slots: slots15,
+            chatSlots: slots30,
+            availableSlots,
+            bookedSlots,
+            note: isPastDate
+                ? 'This date has already passed. Please choose today or a future date.'
+                : !hasOpenSlots
+                    ? 'This day is fully booked or blocked. Suggest another date.'
+                    : totalFreeMinutes <= 60
+                        ? 'Very limited availability — book soon!'
+                        : `${availableSlots.length} time slots open (${freeLabels.join(', ')}).`,
+        },
     };
+}
+
+export async function getDayAvailability(
+    date: string,
+    opts?: { durationMins?: number }
+): Promise<DayAvailability> {
+    const { availability } = await computeDayAvailability(date, opts);
+    return availability;
 }
 
 /**
  * Find the next date after `fromDate` that has open availability.
  */
-export async function findNextOpenDateAvailability(fromDate: string, maxDays = 14): Promise<DayAvailability | null> {
-    const base = new Date(`${fromDate}T00:00:00`);
-    if (isNaN(base.getTime())) return null;
-    for (let i = 1; i <= maxDays; i++) {
-        const d = new Date(base);
-        d.setDate(base.getDate() + i);
-        const yyyy = d.getFullYear();
-        const mm = String(d.getMonth() + 1).padStart(2, '0');
-        const dd = String(d.getDate()).padStart(2, '0');
-        const candidate = `${yyyy}-${mm}-${dd}`;
-        const avail = await getDayAvailability(candidate);
+export async function findNextOpenDateAvailability(
+    fromDate: string,
+    maxDays = 30,
+    durationMins?: number
+): Promise<DayAvailability | null> {
+    const { today } = getPacificNow();
+    const normalized = normalizeDateYmd(fromDate);
+    const startFrom = normalized && normalized >= today ? normalized : today;
+    const startOffset = normalized && normalized < today ? 0 : 1;
+
+    for (let i = startOffset; i <= maxDays; i++) {
+        const candidate = addDaysYmd(startFrom, i);
+        const avail = await getDayAvailability(candidate, { durationMins });
         if (avail.available && avail.availableSlots.length > 0) {
             return avail;
         }
@@ -416,19 +537,41 @@ export async function findNextOpenDateAvailability(fromDate: string, maxDays = 1
  */
 export async function checkSlotAvailable(
     date: string,
-    timeStr: string
+    timeStr: string,
+    durationMins?: number
 ): Promise<{
     ok: boolean;
     normalizedTime: string;
     reason?: string;
     dayAvailability: DayAvailability;
 }> {
-    const dayAvailability = await getDayAvailability(date);
+    const { normalizedDate, mergedOccupied, availability: dayAvailability } =
+        await computeDayAvailability(date, { durationMins });
+
+    if (!normalizedDate) {
+        return {
+            ok: false,
+            normalizedTime: timeStr,
+            reason: dayAvailability.blockReason || 'Invalid date format. Please use YYYY-MM-DD.',
+            dayAvailability,
+        };
+    }
+
     if (dayAvailability.blocked) {
         return {
             ok: false,
             normalizedTime: timeStr,
             reason: 'This date is unavailable. Please choose another date.',
+            dayAvailability,
+        };
+    }
+
+    const { today, currentMinutes } = getPacificNow();
+    if (normalizedDate < today) {
+        return {
+            ok: false,
+            normalizedTime: timeStr,
+            reason: `Date ${normalizedDate} has already passed (today is ${today}). Please choose today or a future date.`,
             dayAvailability,
         };
     }
@@ -444,17 +587,25 @@ export async function checkSlotAvailable(
     }
 
     const normalizedTime = minutesToTime12(reqMins);
-    const matchingSlot = dayAvailability.slots.find(s => s.minutes === reqMins);
-    const isBooked = matchingSlot
-        ? !matchingSlot.available
-        : dayAvailability.bookedSlots.includes(normalizedTime);
-
-    if (isBooked) {
+    if (normalizedDate === today && reqMins <= currentMinutes) {
         const nearby = dayAvailability.availableSlots.slice(0, 6).join(', ');
         return {
             ok: false,
             normalizedTime,
-            reason: `${normalizedTime} on ${date} is already booked. Available times on ${date}: ${nearby || 'None (fully booked)'}.`,
+            reason: `${normalizedTime} today (${normalizedDate}) has already passed. Available times today: ${nearby || 'None remaining today'}.`,
+            dayAvailability,
+        };
+    }
+
+    const checkSpan = durationMins && durationMins > 0 ? durationMins : 30;
+    const conflict = findOccupiedConflict(reqMins, checkSpan, mergedOccupied);
+    if (conflict) {
+        const conflictWindow = `${minutesToTime12(conflict.start)} – ${minutesToTime12(conflict.end)}`;
+        const nearby = dayAvailability.availableSlots.slice(0, 6).join(', ');
+        return {
+            ok: false,
+            normalizedTime,
+            reason: `${normalizedTime} on ${normalizedDate} conflicts with an occupied window (${conflictWindow}). Available times on ${normalizedDate}: ${nearby || 'None (fully booked or blocked)'}.`,
             dayAvailability,
         };
     }

@@ -91,65 +91,7 @@ export default function CommentsSection({ slug, userId: propUserId, userName: pr
     const callbackUrl = encodeURIComponent(`/blogs/${slug}`);
 
     return (
-        <section style={{ marginTop: '64px', paddingTop: '48px', borderTop: '1px solid rgba(255, 255, 255, 0.1)', fontFamily: "'Poppins', sans-serif" }}>
-            <style>{`
-                .comment-textarea {
-                    width: 100%; min-height: 88px; max-height: 240px; resize: none; overflow-y: auto;
-                    background: linear-gradient(155deg, rgba(32, 15, 26, 0.92), rgba(14, 7, 12, 0.96));
-                    border: 1px solid rgba(255, 255, 255, 0.14);
-                    border-radius: 16px; padding: 14px 16px; color: #fff;
-                    font-family: 'Poppins', sans-serif; font-size: 14px; line-height: 1.6;
-                    outline: none; transition: border-color 0.2s, box-shadow 0.2s;
-                    box-sizing: border-box;
-                }
-                .comment-textarea:focus { border-color: rgba(255, 138, 184, 0.6); box-shadow: 0 0 0 3px rgba(255, 45, 120, 0.12); }
-                .comment-textarea::placeholder { color: #c8b8c2; }
-                .comment-card { 
-                    display: flex; gap: 14px; padding: 18px 0;
-                    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-                    animation: commentIn 0.3s ease both;
-                }
-                @keyframes commentIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
-                .auth-prompt-card {
-                    position: relative;
-                    margin-top: 24px;
-                    margin-bottom: 36px;
-                    background: linear-gradient(155deg, rgba(32, 15, 26, 0.92), rgba(14, 7, 12, 0.96));
-                    border: 1px solid rgba(255, 255, 255, 0.1);
-                    border-radius: 24px;
-                    padding: 32px 24px;
-                    text-align: center;
-                    overflow: hidden;
-                }
-                .auth-prompt-card::before {
-                    content: '';
-                    position: absolute;
-                    top: 0;
-                    left: 10%;
-                    right: 10%;
-                    height: 1px;
-                    background: linear-gradient(90deg, transparent, rgba(255, 138, 184, 0.6), rgba(226, 194, 134, 0.45), transparent);
-                    pointer-events: none;
-                }
-                .auth-prompt-icon-badge {
-                    width: 52px;
-                    height: 52px;
-                    border-radius: 50%;
-                    margin: 0 auto 14px;
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    background: rgba(255, 45, 120, 0.14);
-                    border: 1px solid rgba(255, 138, 184, 0.35);
-                }
-                .auth-prompt-btn {
-                    display: inline-flex; align-items: center; gap: 8px;
-                    padding: 11px 22px; border-radius: 50px; font-family: 'Poppins', sans-serif;
-                    font-size: 14px; font-weight: 600; text-decoration: none; cursor: pointer;
-                    transition: all 0.2s;
-                }
-                .auth-prompt-btn:hover { transform: translateY(-1px); }
-            `}</style>
+        <section className="comments-section">
 
             <h2 style={{ fontSize: '22px', fontWeight: 800, color: '#fff', margin: '0 0 8px', display: 'flex', alignItems: 'center', gap: '10px' }}>
                 <MessageCircle size={20} color="#ff8ab8" />

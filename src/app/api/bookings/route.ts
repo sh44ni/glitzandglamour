@@ -6,7 +6,8 @@ import { sendBookingSMS } from '@/lib/sms';
 import { rateLimit, getClientIp } from '@/lib/rateLimit';
 import { getBookingOrigin } from '@/lib/bookingOrigin';
 import { getMobileOrWebUser } from '@/lib/mobileAuth';
-import { checkSlotAvailable } from '@/lib/availability';
+import { checkSlotAvailable, getServiceDurationMins, normalizeDateYmd } from '@/lib/availability';
+import { isMarineBallBooking } from '@/lib/marineBall';
 
 
 export async function POST(req: NextRequest) {
@@ -42,52 +43,11 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
         }
 
-        // ── Enforce full-day block ("No More Bookings") on the preferred date ──
-        const fullDayBlock = await prisma.blockedDate.findUnique({
-            where: { date: preferredDate },
-        });
-        if (fullDayBlock) {
-            return NextResponse.json(
-                { error: 'This date is unavailable. Please choose another date.' },
-                { status: 409 }
-            );
+        const normalizedPreferredDate = normalizeDateYmd(preferredDate);
+        if (!normalizedPreferredDate) {
+            return NextResponse.json({ error: 'Invalid preferred date format. Use YYYY-MM-DD.' }, { status: 400 });
         }
 
-        // Check per-service schedule dates if present
-        if (body.serviceSchedules && typeof body.serviceSchedules === 'object') {
-            const scheduledDates: string[] = Object.values(body.serviceSchedules)
-                .map((s: any) => s?.date)
-                .filter((d): d is string => typeof d === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(d));
-
-            if (scheduledDates.length > 0) {
-                const blockedAny = await prisma.blockedDate.findFirst({
-                    where: { date: { in: scheduledDates } },
-                });
-                if (blockedAny) {
-                    return NextResponse.json(
-                        { error: 'This date is unavailable. Please choose another date.' },
-                        { status: 409 }
-                    );
-                }
-            }
-        }
-
-        // Validate required consents — waiver and policy MUST be granted
-        if (body.serviceSchedules && typeof body.serviceSchedules === 'object') {
-            for (const entry of Object.values(body.serviceSchedules) as { date?: string; time?: string }[]) {
-                if (entry?.date && entry?.time) {
-                    const slotCheck = await checkSlotAvailable(entry.date, entry.time);
-                    if (!slotCheck.ok) {
-                        return NextResponse.json({ error: slotCheck.reason || 'That time slot is already booked.' }, { status: 409 });
-                    }
-                }
-            }
-        } else {
-            const slotCheck = await checkSlotAvailable(preferredDate, preferredTime);
-            if (!slotCheck.ok) {
-                return NextResponse.json({ error: slotCheck.reason || 'That time slot is already booked.' }, { status: 409 });
-            }
-        }
         if (!waiverConsent || !policyConsent) {
             return NextResponse.json({ error: 'You must agree to the liability waiver and studio policies to book.' }, { status: 400 });
         }
@@ -97,11 +57,74 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: 'Service not found' }, { status: 404 });
         }
 
-        // Fetch extra service names for notification text
         const extraServices = extraIds.length
-            ? await prisma.service.findMany({ where: { id: { in: extraIds } }, select: { name: true } })
+            ? await prisma.service.findMany({
+                where: { id: { in: extraIds } },
+                select: { id: true, slug: true, name: true, durationMins: true },
+            })
             : [];
         const allServiceNames = [service.name, ...extraServices.map(s => s.name)].join(', ');
+        const extraDurationById = new Map(extraServices.map(s => [s.id, s]));
+
+        let normalizedPreferredTime = String(preferredTime).trim();
+        let normalizedSchedules: Record<string, { date: string; time: string }> | null = null;
+
+        const hasServiceSchedules =
+            body.serviceSchedules &&
+            typeof body.serviceSchedules === 'object' &&
+            Object.keys(body.serviceSchedules).length > 0;
+        let checkedAnySchedule = false;
+
+        if (hasServiceSchedules) {
+            // Check primary date isn't full-day blocked even if sub-services split across dates
+            const fullDayBlock = await prisma.blockedDate.findUnique({
+                where: { date: normalizedPreferredDate },
+            });
+            if (fullDayBlock) {
+                return NextResponse.json(
+                    { error: 'This date is unavailable. Please choose another date.' },
+                    { status: 409 }
+                );
+            }
+
+            normalizedSchedules = {};
+            for (const [svcKey, entry] of Object.entries(body.serviceSchedules) as [string, { date?: string; time?: string }][]) {
+                if (!entry?.date || !entry?.time) continue;
+                const normDate = normalizeDateYmd(entry.date);
+                if (!normDate) {
+                    return NextResponse.json({ error: 'Invalid date format in schedule. Use YYYY-MM-DD.' }, { status: 400 });
+                }
+                const svcMeta = svcKey === service.id ? service : extraDurationById.get(svcKey) || { id: svcKey };
+                const svcDur = getServiceDurationMins(svcMeta);
+                const slotCheck = await checkSlotAvailable(normDate, entry.time, svcDur);
+                if (!slotCheck.ok) {
+                    return NextResponse.json(
+                        { error: slotCheck.reason || 'That time slot is already booked.' },
+                        { status: 409 }
+                    );
+                }
+                normalizedSchedules[svcKey] = { date: normDate, time: slotCheck.normalizedTime };
+                checkedAnySchedule = true;
+                if (svcKey === service.id || normDate === normalizedPreferredDate) {
+                    normalizedPreferredTime = slotCheck.normalizedTime;
+                }
+            }
+        }
+
+        if (!checkedAnySchedule) {
+            normalizedSchedules = null;
+            const totalDurationMins = extraServices.length > 0
+                ? getServiceDurationMins(service) + extraServices.reduce((sum, s) => sum + getServiceDurationMins(s), 0)
+                : getServiceDurationMins(service);
+            const slotCheck = await checkSlotAvailable(normalizedPreferredDate, preferredTime, totalDurationMins);
+            if (!slotCheck.ok) {
+                return NextResponse.json(
+                    { error: slotCheck.reason || 'That time slot is already booked.' },
+                    { status: 409 }
+                );
+            }
+            normalizedPreferredTime = slotCheck.normalizedTime;
+        }
 
         let userId: string | null = null;
         let customerName = guestName;
@@ -180,12 +203,12 @@ export async function POST(req: NextRequest) {
                 guestPhone: userId ? null : guestPhone,
                 serviceId: primaryServiceId,
                 additionalServiceIds: extraIds.length ? extraIds.join(',') : null,
-                preferredDate,
-                preferredTime,
+                preferredDate: normalizedPreferredDate,
+                preferredTime: normalizedPreferredTime,
                 notes: notes || null,
                 inspoImageUrls: inspoImageUrls || [],
                 healthIntake: healthIntake || null,
-                serviceSchedules: body.serviceSchedules || null,
+                serviceSchedules: normalizedSchedules,
                 status: 'PENDING',
                 isPromoBooking: !!isPromoBooking,
                 promoPrice: isPromoBooking && promoPrice ? Number(promoPrice) : null,
@@ -252,9 +275,10 @@ export async function POST(req: NextRequest) {
         const promoNote = isPromoBooking && promoPrice ? ` 🌸 APRIL PROMO — Client expects fixed $${promoPrice} price.` : '';
 
         if (email) {
-            sendBookingReceived(booking.id, email, name, allServiceNames, preferredDate, preferredTime).catch(console.error);
+            sendBookingReceived(booking.id, email, name, allServiceNames, normalizedPreferredDate, normalizedPreferredTime).catch(console.error);
         }
-        sendBookingSMS(booking.id, name, allServiceNames, preferredDate, preferredTime, (notes ? notes + promoNote : promoNote) || undefined, customerPhone).catch(console.error);
+        const marineBallNote = isMarineBallBooking({ serviceId: primaryServiceId, service, additionalServiceIds: extraIds.join(',') }) ? ' 🎖️ MARINE BALL / FORMAL EVENT BOOKING.' : '';
+        sendBookingSMS(booking.id, name, allServiceNames, normalizedPreferredDate, normalizedPreferredTime, ((notes ? notes + promoNote : promoNote) + marineBallNote).trim() || undefined, customerPhone).catch(console.error);
 
         return NextResponse.json({ success: true, bookingId: booking.id }, { status: 201 });
     } catch (error) {

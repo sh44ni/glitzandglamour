@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Poppins } from 'next/font/google';
 import './globals.css';
+import '@/styles/shell.css';
 import { SessionProvider } from 'next-auth/react';
 import TopNav from '@/components/TopNav';
 import BottomNav from '@/components/BottomNav';
@@ -13,6 +14,7 @@ import SiteFooter from '@/components/SiteFooter';
 import { LanguageProvider } from '@/lib/i18n';
 import NavigationFeedback from '@/components/NavigationFeedback';
 import QuoteModalProvider from '@/components/QuoteModalProvider';
+import SpecialEventPopup from '@/components/SpecialEventPopup';
 
 const poppins = Poppins({
   subsets: ['latin'],
@@ -80,10 +82,15 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               "name": "Glitz & Glamour Studio",
               "image": "https://www.glitzandglamours.com/herobg.jpeg",
               "logo": "https://www.glitzandglamours.com/favicon-glitz.png",
-              "@id": "https://www.glitzandglamours.com",
+              "@id": "https://www.glitzandglamours.com/#salon",
               "url": "https://www.glitzandglamours.com",
               "telephone": "+1-760-290-5910",
               "email": "info@glitzandglamours.com",
+              "founder": {
+                "@type": "Person",
+                "name": "Jojany (Jojo)"
+              },
+              "hasMap": "https://www.google.com/maps/place/Glitz+%26+Glamour+Studio/data=!4m2!3m1!1s0x80dc77454a4e11dd:0x765cbef21b0c046e",
               "address": {
                 "@type": "PostalAddress",
                 "streetAddress": "935 W San Marcos Blvd, Suite 101",
@@ -97,12 +104,28 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
                 "latitude": 33.1434,
                 "longitude": -117.1856
               },
+              "areaServed": [
+                { "@type": "City", "name": "San Marcos, CA" },
+                { "@type": "City", "name": "Vista, CA" },
+                { "@type": "City", "name": "Escondido, CA" },
+                { "@type": "City", "name": "Carlsbad, CA" },
+                { "@type": "City", "name": "Oceanside, CA" }
+              ],
               "openingHoursSpecification": [
                 { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], "opens": "09:00", "closes": "19:00" }
               ],
+              "aggregateRating": {
+                "@type": "AggregateRating",
+                "ratingValue": "5.0",
+                "reviewCount": 167,
+                "bestRating": "5",
+                "worstRating": "1"
+              },
               "priceRange": "$$",
               "sameAs": [
-                "https://www.instagram.com/glitzandglamourstudio/"
+                "https://www.instagram.com/glitzandglamourstudio/",
+                "https://www.google.com/maps/place/Glitz+%26+Glamour+Studio/data=!4m2!3m1!1s0x80dc77454a4e11dd:0x765cbef21b0c046e",
+                "https://linktr.ee/glitzandglamours"
               ]
             })
           }}
@@ -141,6 +164,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 
               {/* Mobile bottom navigation */}
               <BottomNav />
+
+              {/* Automated seasonal event popup (Home & Special Events pages) */}
+              <SpecialEventPopup />
 
               {/* PWA install prompt */}
               <PWAInstallPrompt />

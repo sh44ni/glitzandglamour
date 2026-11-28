@@ -5,7 +5,7 @@ const config: CapacitorConfig = {
   appName: 'Glitz & Glamour',
   // Loads the live deployed website — updates to the site reflect instantly in the app
   server: {
-    url: 'https://glitzandglamours.com',
+    url: 'https://www.glitzandglamours.com',
     cleartext: false,
   },
   android: {

@@ -2,13 +2,14 @@ import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { resolveImageUrl } from '@/lib/imageUrl';
 
-const CATEGORY_META: Record<string, { label: string; emoji: string; order: number }> = {
-    nails:     { label: 'Nail Services', emoji: '💅', order: 0 },
-    pedicures: { label: 'Pedicures',     emoji: '🦶', order: 1 },
-    haircolor: { label: 'Hair Color',    emoji: '🎨', order: 2 },
-    haircuts:  { label: 'Haircuts',      emoji: '✂️', order: 3 },
-    waxing:    { label: 'Waxing',        emoji: '✨', order: 4 },
-    facials:   { label: 'Facials',       emoji: '🧖', order: 5 },
+const CATEGORY_META: Record<string, { label: string; emoji: string; order: number; imageUrl?: string }> = {
+    nails:            { label: 'Nail Services',  emoji: '💅', order: 0 },
+    pedicures:        { label: 'Pedicures',      emoji: '🦶', order: 1 },
+    haircolor:        { label: 'Hair Color',     emoji: '🎨', order: 2 },
+    haircuts:         { label: 'Haircuts',       emoji: '✂️', order: 3 },
+    waxing:           { label: 'Waxing',         emoji: '✨', order: 4 },
+    facials:          { label: 'Facials',        emoji: '🧖', order: 5 },
+    'special-events': { label: 'Special Events', emoji: '🎖️', order: 6, imageUrl: '/special-events/ev-prom.webp' },
 };
 
 export async function GET() {
@@ -38,7 +39,7 @@ export async function GET() {
                     key:      svc.category,
                     label:    meta?.label  ?? svc.category,
                     emoji:    meta?.emoji  ?? '✨',
-                    imageUrl: null,
+                    imageUrl: meta?.imageUrl ?? null,
                     order:    meta?.order  ?? derived.length,
                 });
             }

@@ -3,12 +3,14 @@
 import { useEffect, useState, useMemo } from 'react';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, X, Clock, Edit2, Plus, Ban, UserPlus, Lock, Trash2 } from 'lucide-react';
 import { format12h } from '@/lib/formatTime';
+import MarineBallBadge from '@/components/admin/MarineBallBadge';
 
 type Booking = {
     id: string; guestName?: string; preferredDate: string; preferredTime: string; status: string;
     userId?: string | null;
     user?: { name: string; image?: string | null; };
-    service: { name: string; };
+    serviceId?: string;
+    service: { id?: string; name: string; category?: string; };
     additionalServiceIds?: string | null;
     inspoImageUrls?: string[];
     notes?: string | null;
@@ -612,9 +614,12 @@ function BookingRow({ booking, services, onRescheduled }: { booking: Booking, se
         <div style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: '12px', padding: '16px' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '12px' }}>
                 <div>
-                    <h4 style={{ fontFamily: 'Poppins, sans-serif', fontSize: '14px', fontWeight: 600, color: '#fff', marginBottom: '2px' }}>
-                        {customerName}
-                    </h4>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap', marginBottom: '2px' }}>
+                        <h4 style={{ fontFamily: 'Poppins, sans-serif', fontSize: '14px', fontWeight: 600, color: '#fff', margin: 0 }}>
+                            {customerName}
+                        </h4>
+                        <MarineBallBadge booking={booking} />
+                    </div>
                     <p style={{ fontFamily: 'Poppins, sans-serif', color: '#aaa', fontSize: '13px', marginBottom: '6px' }}>
                         {allServiceNames}
                     </p>

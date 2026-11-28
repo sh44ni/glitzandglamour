@@ -45,21 +45,21 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "seoTitle": "Acrylic Nails in San Marcos, CA | Full Sets from $65",
     "seoDescription": "Sculpted full-set acrylic nails in San Marcos, CA from $65. Custom shape, balanced apex & nail art at 935 W San Marcos Blvd, Suite 101. Book online!",
     "targetKeywords": [
+      "acrylic nails san marcos ca",
+      "acrylic set san marcos",
+      "full set nails san marcos ca",
+      "nail salon san marcos ca",
+      "nail extensions san marcos",
       "acrylic nails vista ca",
       "acrylic set vista",
       "full set nails vista ca",
-      "nail salon san marcos ca",
-      "nail salon vista ca",
-      "nail extensions san marcos",
-      "acrylic nails san marcos ca",
-      "acrylic set san marcos",
-      "full set nails san marcos ca"
+      "nail salon vista ca"
     ],
     "h1": "Full Set Acrylic Nails in San Marcos, CA",
     "overview": [
-      "If you are looking for gorgeous, durable acrylic nails in San Marcos, CA, Glitz & Glamour Studio delivers bespoke full sets tailored to your personal aesthetic. Whether you prefer clean square tips, soft almonds, sharp stilettos, or trendy coffins, every set is sculpted with precision using salon-grade polymers and monomer for exceptional strength without unnecessary bulk.",
-      "Each full set begins with in-depth nail plate preparation—gentle cuticle pushing, light buffing, and high-performance dehydration and priming to maximize adhesion and prevent premature lifting. Jojo works meticulously to ensure your nail apex is structurally balanced, protecting your natural nail beds while giving you the length and shape you desire.",
-      "From timeless French tips and nude ombré to hand-painted nail art, chrome accents, and Swarovski crystals, we turn your nail vision into reality. We invite clients across San Marcos, Vista, Oceanside, and Carlsbad to experience luxury nail craftsmanship in a private, unhurried studio setting. Located at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078, our private studio proudly serves clients from both San Marcos and Vista, as well as Carlsbad, Escondido, and across North County San Diego."
+      "If you are looking for gorgeous, durable acrylic nails in San Marcos, CA, Glitz & Glamour Studio delivers bespoke full sets starting at $65+ tailored to your personal aesthetic. Whether you prefer clean square tips, soft almonds, sharp stilettos, or sculpted coffins, every set is built with precision using salon-grade EMA polymers and monomer for high-impact strength without heavy bulk.",
+      "Each 90-minute full set begins with dry e-file cuticle refinement, gentle plate buffing, and pH dehydration plus acid-free priming to maximize adhesion and prevent lifting. Jojo sculpts your nail apex along the natural stress zone so extensions wear comfortably for 3 to 4 weeks before a 2-to-3-week fill ($35+) or structural rebalance ($55+).",
+      "From timeless French tips and nude ombré to chrome glazes, encapsulated designs, and hand-painted nail art, final pricing is always confirmed in person before we begin. Tucked inside Suite 101 at 935 W San Marcos Blvd just off CA-78 near CSUSM and Twin Oaks Valley, our private one-on-one suite welcomes appointment-only acrylic clients from San Marcos, Vista, Carlsbad, and Escondido with free front-door parking."
     ],
     "whoItsFor": [
       "Clients wanting instant length, strength, and customizable shapes that last 3–4 weeks",
@@ -97,7 +97,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
       },
       {
         "q": "What nail shapes can I choose for my acrylic set?",
-        "a": "We sculpt square, squoval, round, oval, almond, coffin (ballerina), and stiletto shapes tailored to flatter your hands and finger proportions. All appointments take place at our private studio at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078—minutes from Vista, Carlsbad, Escondido, and greater North County San Diego."
+        "a": "We sculpt square, squoval, round, oval, almond, coffin (ballerina), and stiletto shapes tailored to flatter your hand proportions. Appointments are by reservation only (24-hour notice to transfer your retainer; Cash, Cash App, and Apple Pay accepted) with complimentary 48-hour fixes for application issues."
       }
     ],
     "relatedSlugs": [
@@ -125,21 +125,22 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "seoTitle": "Gel-X Nail Extensions in San Marcos, CA | From $60",
     "seoDescription": "Apres Gel-X soft-gel nail extensions in San Marcos, CA from $60. Feather-light feel, damage-free soak-off & 3–4 week wear at Glitz. Book online today!",
     "targetKeywords": [
+      "gel x nails san marcos ca",
+      "gel x san marcos",
+      "gel x salon san marcos",
+      "gel extensions san marcos ca",
+      "apres gel x san marcos",
+      "soft gel extensions",
       "gel x nails vista ca",
       "gel x salon vista",
       "gel extensions vista ca",
-      "apres gel x vista",
-      "soft gel extensions",
-      "gel x nails san marcos ca",
-      "gel x salon san marcos",
-      "gel extensions san marcos ca",
-      "apres gel x san marcos"
+      "apres gel x vista"
     ],
     "h1": "Gel-X Nail Extensions in San Marcos, CA",
     "overview": [
-      "Experience the future of nail enhancements with Gel-X in San Marcos, CA at Glitz & Glamour Studio. Gel-X is the world's premier soft-gel extension system, formulated from pure soak-off gel rather than plastic or harsh acrylic. It offers lightweight, natural-feeling length that moves with your natural nails while providing exceptional durability.",
-      "Unlike traditional acrylics that require extensive filing and potent monomer scents, Gel-X tips are applied with extend gel and cured directly under LED light. This creates an airtight seal that eliminates lifting and air bubbles, keeping your natural nail beds healthy underneath.",
-      "Gel-X is perfect for clients seeking long-lasting beauty without long-term commitment. Whenever you want to switch styles or take a break, Gel-X dissolves cleanly with acetone, leaving zero gouges or thinning. Discover why clients across North County San Diego prefer our boutique Gel-X services. Located at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078, our private studio proudly serves clients from both San Marcos and Vista, as well as Carlsbad, Escondido, and across North County San Diego."
+      "Experience feather-light length with Gel-X nail extensions in San Marcos, CA at Glitz & Glamour Studio, starting at $60+ for a 75-minute session. Formulated from pure soak-off soft gel rather than rigid plastic tips or strong-smelling monomer, Gel-X flexes naturally with your nail bed while giving crisp almond, coffin, square, or oval silhouettes.",
+      "Every Gel-X set begins with Russian-style dry e-file cuticle work and exact full-cover tip sizing across each C-curve. After pH dehydration and acid-free primer, extend gel is flash-cured and full-cured under LED light to create an airtight cuticle seal—preventing air pockets, lifting, and moisture trapping for 3 to 4 weeks of clean wear.",
+      "When you are ready for a fresh set or natural break, Gel-X dissolves gently via acetone wrap ($30+ for studio work; $50+ for foreign removals) with zero gouging. Minutes from Lake San Marcos, CSUSM, and Highway 78 at 935 W San Marcos Blvd, Suite 101, Jojo reserves one-on-one Gel-X appointments for San Marcos and Vista guests with Cash, Cash App, and Apple Pay accepted."
     ],
     "whoItsFor": [
       "Clients sensitive to acrylic odors, monomer fumes, or heavy drill work",
@@ -177,7 +178,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
       },
       {
         "q": "Are Gel-X extensions safe for thin, weak natural nails?",
-        "a": "Yes! Because there is minimal surface etching and no harsh chemicals, Gel-X protects thin nails and allows them to grow out underneath. All appointments take place at our private studio at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078—minutes from Vista, Carlsbad, Escondido, and greater North County San Diego."
+        "a": "Yes! Because there is minimal surface etching and zero harsh monomer fumes, Gel-X shields thin nails while they grow out underneath. Nail appointments require 24-hour notice to transfer your retainer and include a 48-hour fix window for application issues."
       }
     ],
     "relatedSlugs": [
@@ -205,20 +206,20 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "seoTitle": "Acrylic & Gel Nail Fill in San Marcos, CA | From $35",
     "seoDescription": "Precision acrylic & gel nail fills in San Marcos, CA from $35. Dry cuticle prep, apex balance & fresh gel polish at Glitz & Glamour. Book online!",
     "targetKeywords": [
-      "acrylic fill vista ca",
-      "nail fill vista",
-      "acrylic refill vista ca",
-      "nail maintenance vista",
       "acrylic fill san marcos ca",
       "nail fill san marcos",
       "acrylic refill san marcos ca",
-      "nail maintenance san marcos"
+      "nail maintenance san marcos",
+      "acrylic fill vista ca",
+      "nail fill vista",
+      "acrylic refill vista ca",
+      "nail maintenance vista"
     ],
     "h1": "Acrylic Nail Fill & Refresh in San Marcos, CA",
     "overview": [
       "Maintain the beauty, strength, and balance of your acrylic enhancements with a professional acrylic fill at Glitz & Glamour Studio in San Marcos, CA. As your natural nails grow, the acrylic overlay shifts forward, leaving new growth exposed at the cuticle line and displacing the structural apex. Our fill service restores this balance to keep your set secure and stunning.",
       "During your fill, we carefully inspect your nails for any lifting or moisture entrapment. Any compromised acrylic is gently removed, the regrowth area is prepped and primed, and fresh acrylic is applied to seamlessly bridge the gap. We re-shape your tips, adjust the length if desired, and finish with fresh gel color or intricate nail art.",
-      "Regular fills every 2 to 3 weeks are essential to prevent breakage, stress fractures, and natural nail tears. Trust Jojo for consistent, clean fill work that keeps your hands looking freshly pampered all month long. Located at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078, our private studio proudly serves clients from both San Marcos and Vista, as well as Carlsbad, Escondido, and across North County San Diego."
+      "Regular fills every 2 to 3 weeks starting at $35+ help prevent stress fractures and natural nail tears. Situated near Twin Oaks Valley and Rancho Santa Fe Rd at 935 W San Marcos Blvd, Suite 101, Jojo keeps San Marcos and North County clients on an easy maintenance schedule with unhurried 60-minute appointments."
     ],
     "whoItsFor": [
       "Existing acrylic clients with 2–3 weeks of new nail growth",
@@ -256,7 +257,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
       },
       {
         "q": "Can I get nail art added to my fill?",
-        "a": "Yes, from chrome powders and French tips to hand-painted designs and charms, you can customize your fill art. All appointments take place at our private studio at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078—minutes from Vista, Carlsbad, Escondido, and greater North County San Diego."
+        "a": "Yes, from chrome powders and French tips to hand-painted designs and charms, you can customize your fill art—just share reference photos ahead of time so we reserve enough creative detailing time."
       }
     ],
     "relatedSlugs": [
@@ -283,20 +284,20 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "seoTitle": "Acrylic Nail Rebalance in San Marcos, CA | From $55",
     "seoDescription": "Structural acrylic nail rebalance in San Marcos, CA from $55. Reposition grown-out apex, thin bulk & extend set life at Glitz Studio. Book online!",
     "targetKeywords": [
-      "nail rebalance vista ca",
-      "acrylic rebalance vista",
-      "nail structure balance vista",
-      "nail salon vista",
       "nail rebalance san marcos ca",
       "acrylic rebalance san marcos",
       "nail structure balance san marcos",
-      "nail salon san marcos"
+      "nail salon san marcos",
+      "nail rebalance vista ca",
+      "acrylic rebalance vista",
+      "nail structure balance vista",
+      "nail salon vista"
     ],
     "h1": "Acrylic Nail Rebalance & Structural Reset in San Marcos, CA",
     "overview": [
       "When acrylic enhancements have grown out significantly or are worn over multiple fill cycles, a standard fill is no longer sufficient. That is where an acrylic rebalance at Glitz & Glamour Studio in San Marcos, CA comes in. A rebalance is an architectural reset that repositions the apex, thins out heavy outgrown product, and re-sculpts the stress point of each nail.",
       "As natural nails extend, the thickest part of the acrylic enhancement moves down towards the center or tip, creating front-heavy levers that easily snap and tear your natural nail beds. During a rebalance, Jojo meticulously thins out the overgrown bulk with precision e-file techniques, cleans underneath the free edge, and reapplies fresh acrylic from cuticle to tip.",
-      "This service extends the life of your existing set for months while preserving your natural nail health. Enjoy pristine balance, razor-sharp side walls, and flawless aesthetics tailored for clients across Vista and North County San Diego. Located at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078, our private studio proudly serves clients from both San Marcos and Vista, as well as Carlsbad, Escondido, and across North County San Diego."
+      "Starting at $55+ for a 75-minute structural reset, this service extends the life of your set for months while protecting natural nail integrity. Easy to reach off CA-78 near Lake San Marcos and CSUSM at 935 W San Marcos Blvd, Suite 101, Jojo helps North County long-nail wearers keep crisp side walls and balanced weight distribution."
     ],
     "whoItsFor": [
       "Clients with 4+ weeks of outgrowth where a simple fill would leave the nail top-heavy",
@@ -334,7 +335,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
       },
       {
         "q": "Can I reshape my nails during a rebalance?",
-        "a": "Yes, transitioning from square to coffin or coffin to almond is ideal during a rebalance because the product is reshaped from the base. All appointments take place at our private studio at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078—minutes from Vista, Carlsbad, Escondido, and greater North County San Diego."
+        "a": "Yes, transitioning from square to coffin or coffin to almond is ideal during a rebalance because the product is thinned and reshaped from the base up."
       }
     ],
     "relatedSlugs": [
@@ -364,9 +365,11 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "priceLabel": "From $40",
     "startingAtPrice": 40,
     "durationMins": 45,
-    "seoTitle": "Structured Gel & BIAB Manicure in San Marcos, CA | $40+",
-    "seoDescription": "Structured gel (BIAB), rubber-base & classic manicures in San Marcos, CA from $40. Dry cuticle prep, natural nail strength & shine. Book online!",
+    "seoTitle": "Russian & BIAB Manicure in San Marcos, CA | From $40",
+    "seoDescription": "Russian dry-cuticle manicure & structured gel (BIAB) in San Marcos, CA from $40. Long-lasting natural nail strength & mirror shine. Book online!",
     "targetKeywords": [
+      "russian manicure san marcos",
+      "russian manicure san marcos ca",
       "structured gel manicure san marcos ca",
       "biab nails san marcos ca",
       "builder gel manicure san marcos",
@@ -376,25 +379,25 @@ export const SERVICES_DETAILED: DetailedService[] = [
       "natural nail care san marcos",
       "nail salon san marcos ca"
     ],
-    "h1": "Structured Gel (BIAB) & Classic Manicure in San Marcos, CA",
+    "h1": "Russian Manicure, Structured Gel (BIAB) & Classic Manicure in San Marcos, CA",
     "overview": [
-      "Strengthen and beautify your natural nails with a Structured Gel (BIAB / rubber-base) or Classic Gel Manicure in San Marcos, CA at Glitz & Glamour Studio. Starting at $40+, Jojo performs meticulous dry cuticle refinement and applies a flexible structured rubber-base or builder-in-a-bottle overlay that protects thin, peeling nails from bending or breaking—finished with mirror-gloss gel color that wears chip-free for 2 to 3+ weeks.",
-      "Our manicure begins with expert nail trimming and contouring tailored to the anatomy of your fingers. We perform thorough cuticle softening and gentle push-back, clearing dead pterygium tissue from the nail plate without painful nipping. This not only looks exceptionally clean but also encourages healthy natural nail growth.",
-      "We finish with hydrating hand creams, light circulation-boosting massage, and your choice of regular polish, gel polish, or high-gloss nail strengthener. Escape the rushed assembly-line environment of conventional salons and unwind in our calm, one-on-one San Marcos studio. Located at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078, our private studio proudly serves clients from both San Marcos and Vista, as well as Carlsbad, Escondido, and across North County San Diego."
+      "Elevate your natural nails with a Russian Manicure, Structured Gel (BIAB / rubber-base), or Classic Manicure in San Marcos, CA at Glitz & Glamour Studio. Starting at $40+ for a 45-minute appointment, Jojo pairs meticulous Russian-style dry e-file cuticle refinement with a flexible builder-in-a-bottle or rubber-base overlay that reinforces thin, peeling nails against everyday bends and breaks.",
+      "Unlike traditional water-soak manicures that cause nail plates to swell and shrink—leading to premature gel peeling—our dry Russian cuticle prep uses fine diamond flame and sphere e-file bits to gently lift and buff away non-living pterygium tissue without painful cutting. That clean, dry canvas allows BIAB and gel polish to sit flush against the proximal fold for 2 to 3+ weeks of chip-free growth.",
+      "Choose crisp sheer neutral BIAB, glossy gel color, classic lacquer, or minimalist nail art—finished with nourishing cuticle oil and hand hydration. Located inside Suite 101 at 935 W San Marcos Blvd near CSUSM and Lake San Marcos, our appointment-only suite offers private parking and accepts Cash, Cash App, and Apple Pay."
     ],
     "whoItsFor": [
-      "Clients wanting neat, healthy, beautifully groomed natural nails without artificial extensions",
-      "Professionals seeking pristine hands for meetings, presentations, and daily confidence",
-      "Anyone recovering their natural nails after enhancement removal",
-      "Clients seeking a clean, relaxing hand treatment with long-lasting polish"
+      "Clients wanting Russian dry cuticle precision and natural nail strength without extensions",
+      "Anyone recovering thin, brittle, or peeling natural nails with Structured Gel (BIAB) overlays",
+      "Professionals and CSUSM students seeking clean, low-maintenance hands that last 2–3+ weeks",
+      "Clients seeking a private, hygienic 1-on-1 nail studio with zero assembly-line rush"
     ],
     "whatsIncluded": [
-      "Nail assessment, length trimming, and precise symmetrical shaping (round, square, squoval)",
-      "Warm cuticle softening and meticulous dry/damp cuticle refinement",
-      "Gentle natural nail surface buffing to smooth ridges and imperfections",
-      "Light moisturizing hand cream application with soothing massage",
-      "Nail plate alcohol cleanse to ensure oil-free bonding",
-      "Application of protective base coat, rich color polish, and protective topcoat"
+      "Nail assessment, length trimming, and symmetrical shaping (round, oval, square, squoval)",
+      "Russian-style dry e-file cuticle prep using fine diamond bits to exfoliate dead cuticle tissue safely",
+      "Gentle nail plate buffing and pH alcohol cleanse for oil-free gel adhesion",
+      "Choice of Structured Gel (BIAB / rubber-base) overlay, classic gel polish, or natural strengthener",
+      "LED-cured high-shine topcoat tucked close to the cuticle line for seamless grow-out",
+      "Nourishing cuticle oil and hydrating hand cream massage"
     ],
     "aftercare": [
       "Apply hand cream after washing hands to lock in moisture",
@@ -405,20 +408,20 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "pricingDisclaimer": "Starting at $40+ for classic, gel, or structured rubber-base (BIAB) natural-nail manicure. French tips, chrome glazes, or custom nail art are confirmed transparently before we begin.",
     "faqs": [
       {
+        "q": "What makes a Russian manicure with BIAB different from a regular gel manicure?",
+        "a": "A Russian manicure skips water soaking and uses specialized dry e-file diamond bits to gently remove dead cuticle tissue from the nail plate, allowing Structured Gel (BIAB) and color to tuck cleanly near the cuticle with less lifting and a slower-looking grow-out for 2 to 3+ weeks."
+      },
+      {
         "q": "How long does a gel manicure last compared to regular polish?",
-        "a": "Regular polish typically stays intact for 5 to 7 days, whereas our cured gel polish manicures last 2 to 3 weeks without chipping or dulling."
+        "a": "Regular polish typically stays intact for 5 to 7 days, whereas our cured gel polish and structured BIAB manicures last 2 to 3+ weeks without chipping or dulling."
       },
       {
-        "q": "Do you cut cuticles during a manicure?",
-        "a": "We gently push back cuticles and only nip loose, dead skin or hangnails. We never cut live, healthy eponychium tissue to ensure safety and prevent infections."
+        "q": "Do you cut live cuticles during a Russian manicure?",
+        "a": "No—we gently lift and buff away non-living, dry cuticle skin with fine diamond bits and only trim loose dead hangnails. Live eponychium tissue is never cut, keeping your nail folds healthy and irritation-free."
       },
       {
-        "q": "Can I get nail art on my natural nails?",
-        "a": "Yes! We can create minimalist lines, dots, chrome powders, or french tips on natural nails coated with gel polish."
-      },
-      {
-        "q": "Is a natural manicure good for men too?",
-        "a": "Yes! Many men book our manicure for clean, neat, professional nail grooming and matte buffing. All appointments take place at our private studio at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078—minutes from Vista, Carlsbad, Escondido, and greater North County San Diego."
+        "q": "Can I get nail art or book a natural grooming manicure for men?",
+        "a": "Yes to both! We offer minimalist line art, chrome glazes, and French tips on BIAB or gel manicures, as well as clean matte-buffed natural nail grooming for men."
       }
     ],
     "relatedSlugs": [
@@ -446,20 +449,20 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "seoTitle": "Acrylic & Gel-X Soak-Off in San Marcos, CA | From $30",
     "seoDescription": "Damage-free acrylic and Gel-X soak-off in San Marcos, CA from $30. Gentle acetone wrap removal & nourishing cuticle oil at Glitz. Book online today!",
     "targetKeywords": [
-      "nail soak off vista ca",
-      "acrylic removal vista",
-      "safe nail removal vista ca",
-      "gel x removal vista",
       "nail soak off san marcos ca",
       "acrylic removal san marcos",
       "safe nail removal san marcos ca",
-      "gel x removal san marcos"
+      "gel x removal san marcos",
+      "nail soak off vista ca",
+      "acrylic removal vista",
+      "safe nail removal vista ca",
+      "gel x removal vista"
     ],
     "h1": "Safe Acrylic & Gel-X Soak-Off in San Marcos, CA",
     "overview": [
       "Never rip, pry, or force nail enhancements off your fingers. Protect your delicate natural nail beds with our professional soak-off service in San Marcos, CA at Glitz & Glamour Studio. Specially priced for sets previously applied in our studio, we know the exact high-grade, soakable polymers and gels used on your nails, guaranteeing an efficient and completely damage-free removal.",
       "Prying off acrylics or gel tips strips away up to 50% of your natural keratin layers, leaving nails paper-thin, red, and sensitive. Our gentle removal process uses safe e-file bulk reduction followed by warm acetone wraps that melt product down safely and effortlessly.",
-      "Once all residue is cleared, we treat your nails to essential hydration—shaping the natural free edge, applying nourishing keratin conditioners, and massaging organic cuticle oils deep into the eponychium. You leave with clean, smooth, healthy natural nails ready for their next look or a natural breather. Located at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078, our private studio proudly serves clients from both San Marcos and Vista, as well as Carlsbad, Escondido, and across North County San Diego."
+      "Once all residue is cleared, we shape your natural free edge, coat nails in a keratin strengthener, and massage organic oil into the eponychium—starting at $30+ for a 45-minute reset. Visit Suite 101 at 935 W San Marcos Blvd right off CA-78 for a calm soak-off or immediate transition into a fresh BIAB or Gel-X set."
     ],
     "whoItsFor": [
       "Clients who previously got acrylics or Gel-X done at Glitz & Glamour and wish to remove them",
@@ -497,7 +500,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
       },
       {
         "q": "Will my nails feel thin after removing enhancements?",
-        "a": "Nails may temporarily feel softer because they were shielded from air, but our gentle soak-off preserves your natural thickness. All appointments take place at our private studio at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078—minutes from Vista, Carlsbad, Escondido, and greater North County San Diego."
+        "a": "Nails may temporarily feel softer because they were shielded from air, but our gentle soak-off preserves your natural keratin thickness and finishes with a strengthening conditioner."
       }
     ],
     "relatedSlugs": [
@@ -524,20 +527,20 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "seoTitle": "Foreign Nail Removal in San Marcos, CA | From $50",
     "seoDescription": "Safe removal of foreign acrylics, dip powder, or hard gel in San Marcos, CA from $50. Protect natural nail beds at Glitz & Glamour. Book online!",
     "targetKeywords": [
-      "foreign nail removal vista ca",
-      "soak off other salon vista",
-      "acrylic removal vista ca",
-      "nail fix vista",
       "foreign nail removal san marcos ca",
       "soak off other salon san marcos",
       "acrylic removal san marcos ca",
-      "nail fix san marcos"
+      "nail fix san marcos",
+      "foreign nail removal vista ca",
+      "soak off other salon vista",
+      "acrylic removal vista ca",
+      "nail fix vista"
     ],
     "h1": "Foreign Nail Set Removal & Care in San Marcos, CA",
     "overview": [
       "If you have nail enhancements from another salon that are lifting, painful, or overdue for removal, come to Glitz & Glamour Studio in San Marcos, CA for our specialized foreign soak-off service. Many discount salons utilize stubborn dip powders, non-soakable hard builder gels, or hazardous MMA (methyl methacrylate) acrylics that take extra patience and care to remove safely.",
       "We treat every foreign set with diagnostic care. Jojo assesses the material, gently de-bulks the excess thickness with a professional e-file without touching your natural nail bed, and utilizes controlled soaking techniques to breakdown tough formulas without gouging your natural nails.",
-      "After complete removal, we rescue your nail beds with restorative botanical treatments, precision shaping, and conditioning oils. Whether you want to start fresh with our premium Gel-X system or give your hands a clean reset, you are in gentle, expert hands in San Marcos, CA. Located at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078, our private studio proudly serves clients from both San Marcos and Vista, as well as Carlsbad, Escondido, and across North County San Diego."
+      "Starting at $50+ for a dedicated 60-minute removal, we finish by smoothing, shaping, and rehydrating stressed nail plates so you can either rest naturally or start fresh with Gel-X ($60+) or BIAB ($40+). Our private suite near Twin Oaks Valley and Vista makes switching nail artists gentle and stress-free."
     ],
     "whoItsFor": [
       "Clients with acrylics, dip powder, or hard gel applied at another salon or nail bar",
@@ -575,7 +578,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
       },
       {
         "q": "What should I do if a foreign nail enhancement is painful or throbbing?",
-        "a": "Come in as soon as possible. Pain usually indicates mechanical lever stress, trapped moisture, or over-drilling from the previous salon. All appointments take place at our private studio at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078—minutes from Vista, Carlsbad, Escondido, and greater North County San Diego."
+        "a": "Book a removal promptly—throbbing usually signals mechanical lever stress, trapped moisture, or over-filing from a previous salon, and lifting the weight safely relieves pressure right away."
       }
     ],
     "relatedSlugs": [
@@ -603,20 +606,20 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "seoTitle": "Detox Spa Pedicure in San Marcos, CA | From $65 | Glitz",
     "seoDescription": "Private Classic Foot Soak Detox pedicure in San Marcos, CA from $65. Warm mineral soak, heel callus smoothing, sugar scrub & massage. Book online!",
     "targetKeywords": [
+      "foot soak detox san marcos ca",
+      "pedicure san marcos ca",
+      "detox pedicure san marcos",
+      "nail salon san marcos ca",
       "foot soak detox vista ca",
       "pedicure vista ca",
       "detox pedicure vista",
-      "nail salon san marcos ca",
-      "nail salon vista ca",
-      "foot soak detox san marcos ca",
-      "pedicure san marcos ca",
-      "detox pedicure san marcos"
+      "nail salon vista ca"
     ],
     "h1": "Classic Foot Soak Detox Pedicure in San Marcos, CA",
     "overview": [
-      "Give tired, stressed feet the revitalizing care they deserve with our Classic Foot Soak Detox pedicure in San Marcos, CA at Glitz & Glamour Studio. In our clean, serene private space, you will sink into a warm therapeutic bath infused with mineral-rich Epsom salts and botanical purifying agents that draw out impurities, soothe aching joints, and soften rough calluses.",
-      "Following your warm detox soak, Jojo meticulously shapes and trims each toenail, gently clears cuticles, and smooths the calluses on your heels and balls of the feet using hygienic, sanitizable tools. A stimulating exfoliating sugar scrub removes dead epidermal skin cells, restoring vibrant softness.",
-      "The treatment culminates in a relaxing foot massage with intensive moisture balm, followed by your choice of long-lasting nail lacquer or natural shine buff. It is equal parts therapeutic recovery and polished beauty for residents across San Marcos, Vista, and North County. Located at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078, our private studio proudly serves clients from both San Marcos and Vista, as well as Carlsbad, Escondido, and across North County San Diego."
+      "Give tired, stressed feet restorative care with our Classic Foot Soak Detox pedicure in San Marcos, CA at Glitz & Glamour Studio, starting at $65+ for a full 60-minute session. In our quiet, private suite—never a noisy row of shared massage chairs—you sink into a warm bath infused with mineral-rich Epsom salts and purifying botanicals that soften rough skin and soothe aching joints.",
+      "Following your warm detox soak, Jojo trims toenails straight across to prevent ingrowns, refines cuticles gently, and uses dual-grit smoothing files on heels and balls of the feet with hospital-grade disinfected tools and single-use buffers. A revitalizing sugar scrub removes dead skin cells before a hydrating balm massage and your choice of classic polish, high-shine buff, or optional gel polish / Acrylic Toes ($45+) pairing.",
+      "Reserved by appointment only (no walk-ins) with 24-hour notice to transfer your retainer and Cash, Cash App, or Apple Pay accepted, Suite 101 at 935 W San Marcos Blvd welcomes pedicure guests from CSUSM, Lake San Marcos, Vista, and Escondido with free front-door parking."
     ],
     "whoItsFor": [
       "Anyone standing on their feet all day, athletes, or busy professionals needing foot relief",
@@ -654,7 +657,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
       },
       {
         "q": "How do you treat ingrown toenails?",
-        "a": "We trim toenails straight across to prevent curved growth into sidewalls. For mild discomfort, we gently relieve sidewall pressure. All appointments take place at our private studio at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078—minutes from Vista, Carlsbad, Escondido, and greater North County San Diego."
+        "a": "We trim toenails straight across to prevent curved growth into sidewalls and gently relieve mild sidewall pressure during cuticle care. We recommend a maintenance pedicure every 4 to 6 weeks."
       }
     ],
     "relatedSlugs": [
@@ -681,20 +684,20 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "seoTitle": "Jelly Pedicure & Foot Detox in San Marcos, CA | $75+",
     "seoDescription": "Luxury Jelly Hydrating Foot Detox pedicure in San Marcos, CA from $75. Warm thermal gel bath softens dry heels & deeply hydrates feet. Book online!",
     "targetKeywords": [
-      "jelly pedicure vista ca",
-      "hydrating foot detox vista",
-      "spa pedicure vista ca",
-      "best pedicure vista",
       "jelly pedicure san marcos ca",
       "hydrating foot detox san marcos",
       "spa pedicure san marcos ca",
-      "best pedicure san marcos"
+      "best pedicure san marcos",
+      "jelly pedicure vista ca",
+      "hydrating foot detox vista",
+      "spa pedicure vista ca",
+      "best pedicure vista"
     ],
     "h1": "Jelly Hydrating Foot Detox Pedicure in San Marcos, CA",
     "overview": [
-      "Upgrade your pedicure to the ultimate sensory escape with our Jelly Hydrating Foot Detox in San Marcos, CA at Glitz & Glamour Studio. This extraordinary spa treatment turns ordinary water into a translucent, velvety gelatinous bath packed with natural plant extracts, essential oils, and deeply moisturizing humectants that hug your feet.",
-      "The dense jelly retains heat up to four times longer than regular water, relaxing tight tendons and opening pores to maximize nutrient absorption. It gently exfoliates calluses, locks in hydration, and relieves foot fatigue from running, hiking, or working on hard surfaces.",
-      "Once the jelly massage is complete, a mineral solution is added to dissolve the gel back into warm water for a soothing rinse. We follow with precision nail shaping, cuticle perfection, a sugar scrub, and a warm moisturizing massage. It is the premier foot spa experience in North County San Diego. Located at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078, our private studio proudly serves clients from both San Marcos and Vista, as well as Carlsbad, Escondido, and across North County San Diego."
+      "Upgrade your pedicure to an immersive thermal soak with our Jelly Hydrating Foot Detox in San Marcos, CA at Glitz & Glamour Studio, starting at $75+ for a 70-minute spa session. Warm water transforms into a translucent, cushioned gel infused with biodegradable plant extracts, essential oils, and concentrated humectants that hug every contour of your feet.",
+      "Because dense thermal jelly retains heat up to four times longer than plain water, tight muscles relax while deep moisture softens cracked heels and dry stratum corneum calluses before filing. Once the mineral dissolver clears the basin, Jojo completes straight-edge toenail shaping, cuticle refinement, heel callus smoothing, sugar scrub exfoliation, and a rich hydration massage.",
+      "Recommended every 4 to 6 weeks—especially after Twin Oaks Valley hikes or long shifts—you can pair your jelly soak with gel polish or Acrylic Toes ($45+) in one private visit off CA-78. Appointments require 24-hour notice for retainer transfers and accept Cash, Cash App, and Apple Pay."
     ],
     "whoItsFor": [
       "Clients with severely dry, cracked heels or dehydrated foot skin",
@@ -732,7 +735,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
       },
       {
         "q": "Is the jelly treatment safe for pregnant women?",
-        "a": "Yes! It is gentle, non-toxic, and provides wonderful soothing relief for swollen, tired pregnancy feet. All appointments take place at our private studio at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078—minutes from Vista, Carlsbad, Escondido, and greater North County San Diego."
+        "a": "Yes! It is gentle, non-toxic, and provides soothing warmth and cushion for swollen, tired feet without harsh chemicals."
       }
     ],
     "relatedSlugs": [
@@ -759,20 +762,20 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "seoTitle": "Acrylic Toenails in San Marcos, CA | From $45 | Glitz",
     "seoDescription": "Sculpted acrylic toenails in San Marcos, CA from $45. Clean square shaping, broken-nail repair & chip-free durability at Glitz Studio. Book online!",
     "targetKeywords": [
-      "acrylic toes vista ca",
-      "acrylic toenails vista",
-      "acrylic pedicure vista ca",
-      "toenail extensions vista",
       "acrylic toes san marcos ca",
       "acrylic toenails san marcos",
       "acrylic pedicure san marcos ca",
-      "toenail extensions san marcos"
+      "toenail extensions san marcos",
+      "acrylic toes vista ca",
+      "acrylic toenails vista",
+      "acrylic pedicure vista ca",
+      "toenail extensions vista"
     ],
     "h1": "Full Set Acrylic Toes in San Marcos, CA",
     "overview": [
       "Get ready for open-toe season with flawless acrylic toes in San Marcos, CA at Glitz & Glamour Studio. Whether you want to correct chipped, uneven, or damaged toenails, or you simply crave that pristine, squared-off French pedicure look that stays immaculate for weeks, acrylic toes provide unmatched beauty and symmetry.",
       "Jojo carefully cleanses and preps your toenails, then applies a thin, customized acrylic overlay across your big toes or all ten toes. The acrylic is sculpted to create a crisp, clean perimeter with balanced thickness, correcting crooked natural nail beds and eliminating ridge lines.",
-      "Because acrylic is impervious to beach sand, pool chlorine, and outdoor wear, your toes will look fresh and photo-ready through vacations and special events. Visit our San Marcos salon and experience why acrylic toes have become a top beauty favorite in North County San Diego. Located at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078, our private studio proudly serves clients from both San Marcos and Vista, as well as Carlsbad, Escondido, and across North County San Diego."
+      "Starting at $45+ for a 60-minute enhancement session, acrylic toes resist pool chlorine and beach sand for 5 to 6 weeks of crisp wear. Visit Suite 101 at 935 W San Marcos Blvd—just off CA-78 between Lake San Marcos and Vista—or combine acrylic toes with a Classic or Jelly Detox pedicure."
     ],
     "whoItsFor": [
       "Clients with chipped, cracked, or naturally uneven toenails seeking symmetry",
@@ -809,7 +812,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
       },
       {
         "q": "Can I get french tips or nail art on my acrylic toes?",
-        "a": "Yes, crisp white French tips, colored French tips, chrome glazes, and minimalist gems are very popular on acrylic toes. All appointments take place at our private studio at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078—minutes from Vista, Carlsbad, Escondido, and greater North County San Diego."
+        "a": "Yes, crisp white French tips, colored French tips, chrome glazes, and minimalist gems are very popular on acrylic toes and cure chip-free under LED gel topcoat."
       }
     ],
     "relatedSlugs": [
@@ -836,20 +839,20 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "seoTitle": "All-Over Hair Color & Roots in San Marcos, CA | $120+",
     "seoDescription": "Rich all-over solid hair color & gray-coverage root touch-ups in San Marcos, CA from $120. Custom gloss & blowout at Glitz & Glamour. Book online!",
     "targetKeywords": [
-      "hair color vista ca",
-      "solid hair color vista",
-      "single process color vista ca",
-      "root touch up vista",
       "hair color san marcos ca",
       "solid hair color san marcos",
       "single process color san marcos ca",
-      "root touch up san marcos"
+      "root touch up san marcos",
+      "hair color vista ca",
+      "solid hair color vista",
+      "single process color vista ca",
+      "root touch up vista"
     ],
     "h1": "Solid One-Tone Hair Color in San Marcos, CA",
     "overview": [
       "Elevate your look with rich, radiant, and even all-over color at Glitz & Glamour Studio in San Marcos, CA. Our Solid One Tone hair color service delivers seamless single-process color from roots to ends, whether you are refreshing your signature brunette, going for a fiery copper, covering stubborn gray roots, or deepening to a glossy jet black.",
       "Jojo custom-blends salon-exclusive, conditioning hair color formulas enriched with nourishing lipids that impart deep mirror shine while safeguarding hair fiber integrity. We analyze your hair porosity, natural undertones, and past color history to ensure your shade looks vibrant, multidimensional, and never flat or inky.",
-      "Following application and timed processing, your hair is treated to a color-locking shampoo, nourishing conditioning mask, and an effortless blowout. Step out with silky, luminous color that turns heads across San Marcos, Vista, and greater North County San Diego. Located at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078, our private studio proudly serves clients from both San Marcos and Vista, as well as Carlsbad, Escondido, and across North County San Diego."
+      "Starting at $120+ for a 120-minute appointment, your visit finishes with a color-locking wash, conditioning mask, and smooth blowout. Located at 935 W San Marcos Blvd, Suite 101 near Lake San Marcos and CA-78, our private one-chair studio serves guests across San Marcos, Vista, and Escondido with 48-hour retainer transfer notice on hair bookings."
     ],
     "whoItsFor": [
       "Clients seeking 100% gray coverage with natural, radiant blending",
@@ -886,7 +889,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
       },
       {
         "q": "Will coloring make my hair dry or brittle?",
-        "a": "No, our salon formulations contain conditioning conditioning agents, oils, and restorative lipids that leave hair softer and shinier than before. All appointments take place at our private studio at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078—minutes from Vista, Carlsbad, Escondido, and greater North County San Diego."
+        "a": "No, our salon formulations contain conditioning agents, oils, and restorative lipids that leave hair softer and shinier than before, and we ask guests to arrive with clean, dry hair for even saturation."
       }
     ],
     "relatedSlugs": [
@@ -914,20 +917,20 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "seoTitle": "Dimensional Hair Highlights in San Marcos, CA | Glitz",
     "seoDescription": "Custom full & partial foil hair highlights in San Marcos, CA with bond-building lightener, custom gloss toner & blowout at Glitz. Book online today!",
     "targetKeywords": [
-      "hair highlights vista ca",
-      "highlights vista",
-      "blonde highlights vista ca",
-      "foil highlights vista",
       "hair highlights san marcos ca",
       "highlights san marcos",
       "blonde highlights san marcos ca",
-      "foil highlights san marcos"
+      "foil highlights san marcos",
+      "hair highlights vista ca",
+      "highlights vista",
+      "blonde highlights vista ca",
+      "foil highlights vista"
     ],
     "h1": "Dimensional Hair Highlights in San Marcos, CA",
     "overview": [
-      "Bring luminous light, depth, and contrast to your hair with precision highlights at Glitz & Glamour Studio in San Marcos, CA. Whether you desire bright platinum foil ribbons, sun-kissed golden weaves, or subtle caramel dimension woven into dark brunette tresses, Jojo crafts bespoke placement tailored to your haircut and face shape.",
-      "We use gentle, bond-building lighteners that lift cleanly while preserving hair tensile strength and elasticity. By strategically varying foil density, weave width, and root feathering, we ensure your highlights grow out softly without harsh demarcation lines.",
-      "Every highlight appointment includes custom toning and glossing to neutralize brassiness and dial in the exact tonal temperature you desire—from cool icy ash to buttery beige or champagne. Discover the difference of boutique hair coloring in North County San Diego. Located at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078, our private studio proudly serves clients from both San Marcos and Vista, as well as Carlsbad, Escondido, and across North County San Diego."
+      "Bring luminous brightness and contrast to your hair with custom Highlights at Glitz & Glamour Studio in San Marcos, CA, starting at $380+ for a 3.5-to-4-hour private session. Whether you want bright platinum ribbons, delicate babylights, or honey-caramel dimension woven through brunette hair, Jojo maps foil density, weave width, and root feathering around your cut and face shape.",
+      "Every highlight appointment uses bond-building lightener to protect cuticle elasticity during lift, followed by an acidic demi-permanent gloss and toner to neutralize brassiness into your exact target tone—from cool icy ash to champagne beige. Please arrive with clean, dry hair free of heavy oils or root sprays (strand tests are performed when prior box dye is present).",
+      "With proper sulfate-free home care and a quick 6-to-8-week Gloss refresh ($65+), highlights stay bright without harsh grow-out lines. Hair bookings at 935 W San Marcos Blvd, Suite 101 (near CSUSM and CA-78) require 48-hour notice for retainer transfers and accept Cash, Cash App, and Apple Pay."
     ],
     "whoItsFor": [
       "Clients wanting brightness concentrated from the root down to the ends",
@@ -964,7 +967,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
       },
       {
         "q": "Can I get highlights if I previously colored my hair with box dye?",
-        "a": "Yes, but please let us know in advance. Box dyes require careful strand testing to predict how artificial pigments will lift. All appointments take place at our private studio at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078—minutes from Vista, Carlsbad, Escondido, and greater North County San Diego."
+        "a": "Yes, just mention any box dye history in advance so we can perform a careful strand test first. Hair appointments require 48-hour notice to transfer your retainer and accept Cash, Cash App, and Apple Pay."
       }
     ],
     "relatedSlugs": [
@@ -991,19 +994,19 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "seoTitle": "Custom Lived-In Balayage in San Marcos, CA | Glitz",
     "seoDescription": "Hand-painted lived-in balayage in San Marcos, CA with seamless root melt, custom gloss toner & signature blowout at Glitz & Glamour. Book online!",
     "targetKeywords": [
-      "balayage vista ca",
-      "lived in hair color vista",
-      "balayage specialist vista",
-      "san diego balayage",
       "balayage san marcos ca",
       "lived in hair color san marcos",
-      "balayage specialist san marcos"
+      "balayage specialist san marcos",
+      "san diego balayage",
+      "balayage vista ca",
+      "lived in hair color vista",
+      "balayage specialist vista"
     ],
     "h1": "Custom Lived-In Balayage in San Marcos, CA",
     "overview": [
-      "Attain the effortlessly chic, lived-in color of your dreams with bespoke balayage at Glitz & Glamour Studio in San Marcos, CA. Derived from the French word meaning 'to sweep,' balayage is a freehand hair painting technique that deposits lightener onto strategic ribbons of hair, resulting in natural, sun-drenched graduation from deep roots to bright ends.",
-      "Jojo specializes in custom balayage placement designed around your hair's natural movement. Because the color is feathered softly at the root zone, there are zero harsh lines of demarcation as your hair grows. Clients enjoy low-maintenance luxury that looks gorgeous for 4 to 6 months between touch-ups.",
-      "Each balayage package includes root shadow blending, custom multi-tonal glossing, bond-repair conditioning, and a signature blowout. Serving clients seeking the premier San Diego balayage experience right here in San Marcos and North County. Located at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078, our private studio proudly serves clients from both San Marcos and Vista, as well as Carlsbad, Escondido, and across North County San Diego."
+      "Attain effortless, lived-in dimension with bespoke hand-painted Balayage at Glitz & Glamour Studio in San Marcos, CA, starting at $380+ for a 4-hour one-on-one session. Using open-air clay painting and teasy-light hybrid placement, Jojo sweeps bond-protected lightener through strategic ribbons so brightness melts naturally from a soft root shadow to sunlit ends.",
+      "Because the transition is feathered smoothly below the root zone, clients enjoy 4 to 6 months of low-maintenance grow-out with zero harsh lines—refreshing shine at the 8-to-10-week mark with a quick 60-minute Gloss ($65+). Every package includes custom root melt, multi-tonal glossing, bond-repair conditioning, and a signature round-brush blowout.",
+      "Please arrive with clean, dry hair free of heavy styling oils or root-concealer sprays so lightener lifts evenly. Situated off Highway 78 near Twin Oaks Valley and CSUSM at 935 W San Marcos Blvd, Suite 101, hair reservations require 48-hour notice to transfer your retainer and accept Cash, Cash App, and Apple Pay."
     ],
     "whoItsFor": [
       "Clients seeking low-maintenance luxury that only needs refreshing 2–3 times a year",
@@ -1040,7 +1043,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
       },
       {
         "q": "What is a root melt or root shadow in balayage?",
-        "a": "A root melt feathers a demi-permanent tone matching your natural root over the lightened transition area, eliminating any harsh stripes and guaranteeing a soft grow-out. All appointments take place at our private studio at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078—minutes from Vista, Carlsbad, Escondido, and greater North County San Diego."
+        "a": "A root melt feathers a demi-permanent tone matching your natural root over the lightened transition area, eliminating harsh stripes and guaranteeing a soft grow-out for 4 to 6 months."
       }
     ],
     "relatedSlugs": [
@@ -1068,20 +1071,20 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "seoTitle": "Hair Gloss & Toner Refresh in San Marcos, CA | From $65",
     "seoDescription": "Acidic hair gloss & brass-neutralizing toner in San Marcos, CA from $65. Restore mirror shine, seal cuticles & refresh blonde or brunette color!",
     "targetKeywords": [
-      "hair gloss vista ca",
-      "hair toner vista",
-      "shine treatment vista ca",
-      "brassiness fix vista",
       "hair gloss san marcos ca",
       "hair toner san marcos",
       "shine treatment san marcos ca",
-      "brassiness fix san marcos"
+      "brassiness fix san marcos",
+      "hair gloss vista ca",
+      "hair toner vista",
+      "shine treatment vista ca",
+      "brassiness fix vista"
     ],
     "h1": "Hair Gloss, Toner & Radiance Treatment in San Marcos, CA",
     "overview": [
       "Restore brilliant mirror-like shine, neutralize unwanted yellow or orange tones, and seal your hair cuticles with a professional hair gloss at Glitz & Glamour Studio in San Marcos, CA. An acidic demi-permanent gloss is the ultimate secret weapon for vibrant, expensive-looking hair without committing to permanent color change.",
       "Over time, sun exposure, hard tap water, and heat styling strip your hair of shine and reveal underlying warm brassiness in lightened or natural hair. Our gloss treatment deposits sheer, translucent pigments that tone blonde, brunette, or red hair back to perfection while lowering hair pH to lock cuticles tight.",
-      "Even if you don't color your hair, a clear or sheer gloss works wonders as a deep conditioning laminate that eliminates frizz and enhances natural dimension. Book your gloss refresh in San Marcos and see your hair instantly transformed. Located at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078, our private studio proudly serves clients from both San Marcos and Vista, as well as Carlsbad, Escondido, and across North County San Diego."
+      "Even if you don't color your hair, a clear gloss works as a smoothing laminate that tames frizz and boosts reflectivity for 4 to 6 weeks, starting at $65+ for a 60-minute refresh. Many San Marcos, CSUSM, and Vista guests add a gloss to a Women's Haircut ($65+) inside our calm Suite 101 salon on West San Marcos Blvd."
     ],
     "whoItsFor": [
       "Blondes dealing with brassy, yellow, or dull highlights between color sessions",
@@ -1118,7 +1121,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
       },
       {
         "q": "Can a gloss be added to a haircut appointment?",
-        "a": "Yes, pairing a 30-minute gloss with a haircut is one of our most popular appointment combos for instant hair revival. All appointments take place at our private studio at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078—minutes from Vista, Carlsbad, Escondido, and greater North County San Diego."
+        "a": "Yes, pairing a gloss refresh with a Women's Haircut is one of our most popular combos for instant shine and brass control."
       }
     ],
     "relatedSlugs": [
@@ -1145,20 +1148,20 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "seoTitle": "Vivid & Fashion Hair Color in San Marcos, CA | Glitz",
     "seoDescription": "Custom vivid & fantasy hair color in San Marcos, CA. Bond-protected pre-lightening, vibrant pinks, blues, purples & color-lock care. Book online!",
     "targetKeywords": [
-      "vivid hair color vista ca",
-      "fashion hair color vista",
-      "colorful hair vista ca",
-      "hair dye specialist vista",
       "vivid hair color san marcos ca",
       "fashion hair color san marcos",
       "colorful hair san marcos ca",
-      "hair dye specialist san marcos"
+      "hair dye specialist san marcos",
+      "vivid hair color vista ca",
+      "fashion hair color vista",
+      "colorful hair vista ca",
+      "hair dye specialist vista"
     ],
     "h1": "Vivid & Creative Fashion Hair Color in San Marcos, CA",
     "overview": [
       "Express your individuality with statement-making vivid hair color in San Marcos, CA at Glitz & Glamour Studio. From pastel blush pink, lilac, and lavender to neon green, electric cobalt blue, and rich emerald, Jojo crafts head-turning fantasy colors that maintain their vibrancy and leave your hair feeling soft and resilient.",
       "Achieving high-impact vivid colors is a meticulous two-step process: first, the hair is pre-lightened to a pale, clean blonde canvas using protective bond-builders. Next, highly concentrated direct dye pigments are saturated into the hair shaft and sealed to create rich, saturated, long-lasting hue saturation.",
-      "We provide full education on at-home cold-water maintenance, color-safe shampoos, and UV protectors so your vivid color stays brilliant for weeks. Unleash your creativity in our private boutique studio in North County San Diego. Located at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078, our private studio proudly serves clients from both San Marcos and Vista, as well as Carlsbad, Escondido, and across North County San Diego."
+      "Starting at $380+ for a 4-hour double-process transformation, every session includes cold-water maintenance education so bright pigments stay saturated for 4 to 8 weeks. Visit our private Suite 101 studio off CA-78 in San Marcos (48-hour retainer transfer notice applies to hair appointments)."
     ],
     "whoItsFor": [
       "Clients seeking bold fantasy shades like rose gold, violet, magenta, teal, or rainbow",
@@ -1195,7 +1198,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
       },
       {
         "q": "Will vivid dye stain my pillowcases or clothes?",
-        "a": "For the first 2–3 washes, slight color transfer can occur if hair is wet. Always dry hair thoroughly before bed or use a dark towel. All appointments take place at our private studio at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078—minutes from Vista, Carlsbad, Escondido, and greater North County San Diego."
+        "a": "For the first 2–3 washes, slight color transfer can occur if hair is wet, so always dry hair thoroughly before bed and use a dark towel."
       }
     ],
     "relatedSlugs": [
@@ -1222,20 +1225,20 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "seoTitle": "Creative Hair Color & Melts in San Marcos, CA | $150+",
     "seoDescription": "Custom creative hair color, color melting & split dye in San Marcos, CA from $150. Multi-tonal placement & blowout at Glitz & Glamour. Book online!",
     "targetKeywords": [
-      "creative hair color vista ca",
-      "color melt vista",
-      "split dye vista ca",
-      "hair color specialist vista",
       "creative hair color san marcos ca",
       "color melt san marcos",
       "split dye san marcos ca",
-      "hair color specialist san marcos"
+      "hair color specialist san marcos",
+      "creative hair color vista ca",
+      "color melt vista",
+      "split dye vista ca",
+      "hair color specialist vista"
     ],
     "h1": "Creative Hair Color & Color Melting in San Marcos, CA",
     "overview": [
       "If you are looking for custom hair color that breaks the mold, our Creative Color service in San Marcos, CA at Glitz & Glamour Studio is designed for you. This service encompasses bespoke artistic techniques including color melting, split dye, halo color, money-piece color contrasts, and multi-shade gradient blends.",
       "Color melting seamlessly blurs two, three, or more tones together so that no visible starting or stopping line can be detected. You get liquid dimension that transitions naturally from dark roots through rich mids into contrasting vibrant or golden ends.",
-      "Jojo combines technical precision with an eye for color theory to design a signature look that flatters your personal style, skin tone, and haircut. Step into our San Marcos salon for an inspiring color transformation. Located at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078, our private studio proudly serves clients from both San Marcos and Vista, as well as Carlsbad, Escondido, and across North County San Diego."
+      "Starting at $150+ for targeted melts and accent placement (with pre-lightening quoted before mixing if needed), Jojo tailors each multi-tonal design to your haircut and undertone. Our quiet Suite 101 salon near Lake San Marcos and Twin Oaks Valley gives creative color clients unhurried one-on-one attention."
     ],
     "whoItsFor": [
       "Clients wanting color melting, split dye, neon money pieces, or prism color placement",
@@ -1272,7 +1275,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
       },
       {
         "q": "How do you prevent contrasting colors from bleeding together?",
-        "a": "We use specialized color viscosity controllers, targeted foil barriers, and rapid cool-water rinse techniques to preserve crisp tonal boundaries. All appointments take place at our private studio at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078—minutes from Vista, Carlsbad, Escondido, and greater North County San Diego."
+        "a": "We use specialized color viscosity controllers, targeted foil barriers, and rapid cool-water rinse techniques to preserve crisp tonal boundaries."
       }
     ],
     "relatedSlugs": [
@@ -1299,20 +1302,20 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "seoTitle": "Women's Haircut & Blowout in San Marcos, CA | From $65",
     "seoDescription": "Precision women's haircut, shampoo & signature blowout in San Marcos, CA from $65. Layers, curtain bangs & textured bobs at Glitz. Book online!",
     "targetKeywords": [
-      "womens haircut vista ca",
-      "women haircut vista",
-      "haircut vista ca",
-      "best hair stylist vista",
       "womens haircut san marcos ca",
       "women haircut san marcos",
       "haircut san marcos ca",
-      "best hair stylist san marcos"
+      "best hair stylist san marcos",
+      "womens haircut vista ca",
+      "women haircut vista",
+      "haircut vista ca",
+      "best hair stylist vista"
     ],
     "h1": "Precision Women's Haircut & Blowout in San Marcos, CA",
     "overview": [
-      "Discover the difference a truly customized women's haircut makes at Glitz & Glamour Studio in San Marcos, CA. Whether you need a fresh micro-trim to maintain long layers, a textured French bob, a trendy butterfly cut, curtain bangs, or a complete transformational restyle, Jojo crafts cuts that flatter your facial bone structure and work effortlessly with your morning routine.",
-      "Every appointment starts with a thorough consultation assessing your hair texture, growth whorls, daily styling habits, and personal aesthetic. We combine precision wet-cutting with dry texturizing techniques to ensure clean lines, weightless bounce, and seamless movement.",
-      "Your service includes an indulgent scalp massage at the shampoo basin with professional salon products, followed by an all-star round-brush blowout and hot-tool finish. Experience personalized, unhurried salon luxury in North County San Diego. Located at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078, our private studio proudly serves clients from both San Marcos and Vista, as well as Carlsbad, Escondido, and across North County San Diego."
+      "Discover the difference a truly customized women's haircut makes at Glitz & Glamour Studio in San Marcos, CA, starting at $65+ for a full 60-minute session. Whether you want a crisp split-end trim, butterfly layers, curtain bangs, a French bob, or a full restyle, Jojo shapes every cut around your bone structure, hair density, and natural growth whorls.",
+      "Your appointment begins with a consultation and relaxing shampoo plus conditioning scalp massage, followed by precision wet cutting for structural symmetry. After a signature round-brush blowout, Jojo finishes with dry texturizing and weight debulking so layers fall seamlessly without fighting your daily styling routine.",
+      "Recommended every 6 to 8 weeks for short bobs or 8 to 12 weeks for longer lengths—and easily paired with a 60-minute Gloss ($65+)—haircuts take place inside Suite 101 at 935 W San Marcos Blvd near CSUSM and CA-78. Hair bookings require 48-hour notice for retainer transfers and accept Cash, Cash App, and Apple Pay."
     ],
     "whoItsFor": [
       "Women seeking precision cuts that grow out beautifully and style easily at home",
@@ -1349,7 +1352,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
       },
       {
         "q": "Can I bring inspiration photos for my haircut?",
-        "a": "Yes! Photos help us understand what length, texture, and fullness you like, which we then adapt to your face shape. All appointments take place at our private studio at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078—minutes from Vista, Carlsbad, Escondido, and greater North County San Diego."
+        "a": "Yes! Photos help us understand the length, fringe, and volume you love, which Jojo adapts to your hair texture and growth pattern before cutting."
       }
     ],
     "relatedSlugs": [
@@ -1377,20 +1380,20 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "seoTitle": "Girls' Haircut in San Marcos, CA | Gentle Cuts $35+",
     "seoDescription": "Patient, tear-free girls' haircuts (12 & under) in San Marcos, CA from $35. Gentle detangling, trims, bangs & light styling at Glitz. Book online!",
     "targetKeywords": [
-      "kids haircut girls vista ca",
-      "girls haircut vista",
-      "children haircut vista ca",
-      "kids salon vista",
       "kids haircut girls san marcos ca",
       "girls haircut san marcos",
       "children haircut san marcos ca",
-      "kids salon san marcos"
+      "kids salon san marcos",
+      "kids haircut girls vista ca",
+      "girls haircut vista",
+      "children haircut vista ca",
+      "kids salon vista"
     ],
     "h1": "Girls' Haircut & Gentle Styling in San Marcos, CA",
     "overview": [
       "Make haircut day a fun, gentle, and tear-free experience with our Girls' Haircut service at Glitz & Glamour Studio in San Marcos, CA. We specialize in creating a calm, encouraging environment where children feel relaxed, comfortable, and excited to get their hair styled.",
       "Whether your daughter needs a seasonal split-end trim, cute bangs, an adorable bob, or long textured layers, Jojo works with gentle patience. We take extra care with detangling, using kid-safe detangling sprays and wide-tooth brushes to ensure zero pain.",
-      "Each haircut is finished with a light blowout, cute braids, or soft curls that make little ones feel like princesses. Parents throughout Vista, Oceanside, and San Marcos trust our private studio for stress-free children's haircuts. Located at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078, our private studio proudly serves clients from both San Marcos and Vista, as well as Carlsbad, Escondido, and across North County San Diego."
+      "Starting at $35+ for ages 12 and under, every 40-minute visit ends with a light blowdry, braid, or soft curls in a quiet, distraction-free room. San Marcos, Twin Oaks Valley, and Vista families appreciate our easy front-door parking at 935 W San Marcos Blvd, Suite 101."
     ],
     "whoItsFor": [
       "Young girls and pre-teens needing gentle, patient trims or stylish school cuts",
@@ -1427,7 +1430,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
       },
       {
         "q": "Can parents sit right beside their child?",
-        "a": "Yes, parents are right in the room next to the styling chair throughout the appointment. All appointments take place at our private studio at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078—minutes from Vista, Carlsbad, Escondido, and greater North County San Diego."
+        "a": "Yes, parents sit comfortably right beside the styling chair throughout the entire 40-minute appointment in our private suite."
       }
     ],
     "relatedSlugs": [
@@ -1454,20 +1457,20 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "seoTitle": "Boys' Haircut in San Marcos, CA | Kids' Cuts $35+",
     "seoDescription": "Calm, patient boys' haircuts (12 & under) in San Marcos, CA from $35. Quiet clippers, scissor trims & clean tapers in a private San Marcos suite!",
     "targetKeywords": [
-      "kids haircut boys vista ca",
-      "boys haircut vista",
-      "toddler haircut vista ca",
-      "kids barber vista",
       "kids haircut boys san marcos ca",
       "boys haircut san marcos",
       "toddler haircut san marcos ca",
-      "kids barber san marcos"
+      "kids barber san marcos",
+      "kids haircut boys vista ca",
+      "boys haircut vista",
+      "toddler haircut vista ca",
+      "kids barber vista"
     ],
     "h1": "Boys' Haircut & Precision Grooming in San Marcos, CA",
     "overview": [
       "Keep your boy looking handsome, tidy, and stylish with our specialized Boys' Haircut service at Glitz & Glamour Studio in San Marcos, CA. From classic crew cuts and side parts to trendy fades, textured crops, and surfer scissor trims, we deliver clean cuts with genuine warmth and patience.",
       "Many young boys dislike clippers because of noise or ticklish vibrations. Jojo uses quiet, kid-friendly clippers and gentle scissor techniques, moving at a pace that keeps young clients at ease throughout the appointment.",
-      "Our private studio means zero distractions, zero waiting in line with strangers, and personalized care from start to finish. We finish each cut with a dab of light styling cream so your young man walks out looking sharp and feeling proud. Located at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078, our private studio proudly serves clients from both San Marcos and Vista, as well as Carlsbad, Escondido, and across North County San Diego."
+      "Starting at $35+ for ages 12 and under, our crowd-free Suite 101 studio off CA-78 lets boys enjoy calm, one-on-one grooming with zero noisy barbershop distractions—finished with a light styling cream for school or family photos."
     ],
     "whoItsFor": [
       "Toddlers, young boys, and pre-teens (aged 12 and under) needing school or picture-day haircuts",
@@ -1503,7 +1506,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
       },
       {
         "q": "Do you do scissor-only cuts if my child hates clippers?",
-        "a": "Yes! We can do 100% scissor cuts for children sensitive to clipper vibrations or motor sounds. All appointments take place at our private studio at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078—minutes from Vista, Carlsbad, Escondido, and greater North County San Diego."
+        "a": "Yes! We gladly perform 100% scissor cuts for children sensitive to clipper vibrations or motor sounds."
       }
     ],
     "relatedSlugs": [
@@ -1532,6 +1535,9 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "seoTitle": "Female Brazilian & Bikini Wax in San Marcos, CA | Glitz",
     "seoDescription": "Private female Brazilian & bikini waxing in San Marcos, CA from $60, plus underarm & facial hard-wax care at 935 W San Marcos Blvd. Book online!",
     "targetKeywords": [
+      "waxing san marcos ca",
+      "brazilian wax san marcos ca",
+      "bikini wax san marcos",
       "waxing services",
       "waxing services near me",
       "waxing services for women",
@@ -1542,20 +1548,17 @@ export const SERVICES_DETAILED: DetailedService[] = [
       "waxing studio near me",
       "face waxing near me",
       "places that do brazilian waxing near me",
-      "brazilian wax vista ca",
-      "brazilian wax san marcos ca",
-      "bikini wax san marcos",
       "bikini wax services",
       "waxing near me prices",
       "book wax appointment",
-      "waxing san marcos ca",
+      "brazilian wax vista ca",
       "waxing vista ca"
     ],
     "h1": "Female Brazilian, Bikini & Body Waxing in San Marcos, CA",
     "overview": [
-      "Looking for waxing services near you? Glitz & Glamour Studio in San Marcos, CA offers professional waxing hair removal for women in a completely private, one-on-one studio: Brazilian and bikini waxing, underarm waxing, and gentle face waxing for brows, upper lip, and sideburns. Every appointment is with Jojo, never rushed and never handed off.",
-      "We use premium elastic hard wax that grips hair rather than skin, skin-prep and soothing aftercare on every service, and strict hygiene: gloves at all times, single-use spatulas with zero double-dipping, and disposable table barriers. Whether you are a first-timer searching for the best place for a Brazilian wax near me or a regular who wants a reliable waxing studio, you get a calm, respectful, and professional experience.",
-      "Waxing prices are clear and posted: face waxing starts at $10, underarm at $20, and Brazilian at $60. We are open Monday through Sunday from 9:00 AM to 7:00 PM by appointment, so booking a waxing appointment is easy on weekdays, evenings, and weekends. Located at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078, our private studio proudly serves clients from both San Marcos and Vista, as well as Carlsbad, Escondido, Oceanside, and across North County San Diego."
+      "Looking for private waxing services in San Marcos, CA? Glitz & Glamour Studio offers discreet hair removal for women in a calm, one-on-one suite: Female Brazilian and Bikini waxing ($60+), Underarm waxing ($20+), Sideburns ($15+), Eyebrow Wax & Shaping ($12+), and Upper Lip waxing ($10+). Every visit is performed privately by Jojo—never rushed and never handed off.",
+      "We use low-temperature elastic hard wax that shrink-wraps coarse and fine hair cleanly from the root without tugging delicate skin, paired with antibacterial pre-wax cleansing, soothing post-wax balm, medical gloves, disposable table barriers, and strict single-use spatulas (zero double-dipping). For cleanest grip, let hair grow to 1/4 inch (about 2–3 weeks after shaving), and note we cannot wax clients using Accutane or Retin-A.",
+      "Rebooking every 4 to 5 weeks keeps regrowth noticeably finer and softer. Open Monday–Sunday from 9:00 AM to 7:00 PM by appointment only (no walk-ins) at 935 W San Marcos Blvd, Suite 101 near CSUSM and CA-78, waxing bookings require 24-hour notice for retainer transfers and accept Cash, Cash App, and Apple Pay."
     ],
     "whoItsFor": [
       "Women looking for a professional, private waxing salon near San Marcos and Vista",
@@ -1608,8 +1611,8 @@ export const SERVICES_DETAILED: DetailedService[] = [
       }
     ],
     "relatedSlugs": [
-      "underarm",
       "eyebrow-wax",
+      "underarm",
       "upper-lip",
       "sideburns"
     ],
@@ -1631,20 +1634,20 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "seoTitle": "Upper Lip Waxing in San Marcos, CA | From $10 | Glitz",
     "seoDescription": "Quick, gentle upper lip waxing in San Marcos, CA from $10. Sensitive-skin hard wax & soothing aloe care at Glitz & Glamour Studio. Book online!",
     "targetKeywords": [
-      "upper lip wax vista ca",
-      "lip waxing vista",
-      "facial waxing vista ca",
-      "waxing salon vista",
       "upper lip wax san marcos ca",
       "lip waxing san marcos",
       "facial waxing san marcos ca",
-      "waxing salon san marcos"
+      "waxing salon san marcos",
+      "upper lip wax vista ca",
+      "lip waxing vista",
+      "facial waxing vista ca",
+      "waxing salon vista"
     ],
     "h1": "Gentle Upper Lip Waxing in San Marcos, CA",
     "overview": [
       "Achieve smooth, silky, peach-fuzz-free skin with gentle upper lip waxing at Glitz & Glamour Studio in San Marcos, CA. Unwanted hair on the upper lip can cause makeup to cake and create shadows in bright light. Our quick, hygienic waxing service removes fine vellus hairs and coarser strands directly from the root for weeks of flawless smoothness.",
       "We use premium, low-temperature hard and soft waxes formulated specifically for sensitive facial skin. The wax adheres strictly to hair shafts rather than pulling on delicate skin layers, dramatically reducing redness, irritation, and discomfort.",
-      "Every session begins with pre-wax antiseptic cleansing and finishes with a cooling botanical aloe and chamomile lotion to calm the skin instantly. Enjoy silky smooth skin that makes lip gloss and foundation apply effortlessly. Located at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078, our private studio proudly serves clients from both San Marcos and Vista, as well as Carlsbad, Escondido, and across North County San Diego."
+      "Starting at $10+ for a 15-minute visit, every session begins with antiseptic cleansing and finishes with cooling botanical aloe and chamomile lotion—making it easy to bundle with Eyebrow Wax ($12+) or Sideburns ($15+) at Suite 101 on West San Marcos Blvd."
     ],
     "whoItsFor": [
       "Anyone wanting to remove fine peach fuzz or dark hair from the upper lip area",
@@ -1708,33 +1711,33 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "seoTitle": "Eyebrow Wax & Shaping in San Marcos, CA | From $12",
     "seoDescription": "Precision eyebrow waxing & custom arch mapping in San Marcos, CA from $12. Gentle sensitive-skin wax & tweezing at Glitz & Glamour. Book online!",
     "targetKeywords": [
-      "eyebrow wax vista ca",
-      "eyebrow shaping vista",
-      "brow waxing vista ca",
-      "waxing vista",
       "eyebrow wax san marcos ca",
       "eyebrow shaping san marcos",
       "brow waxing san marcos ca",
-      "waxing san marcos"
+      "waxing san marcos",
+      "eyebrow wax vista ca",
+      "eyebrow shaping vista",
+      "brow waxing vista ca",
+      "waxing vista"
     ],
     "h1": "Precision Eyebrow Waxing & Shaping in San Marcos, CA",
     "overview": [
-      "Book precision eyebrow waxing and shaping at Glitz & Glamour Studio in San Marcos, CA when you want to tidy stray hairs or discuss a more defined brow shape. Your appointment starts with a conversation about the shape you want to keep, the areas you want cleaned up, and any brows you are growing back in.",
-      "Jojo checks your natural brow starting points, arch and tail before waxing, then refines the shape with tweezing and trimming where needed. Bring a reference photo if it helps explain your preference, and say whether you want a light clean-up or a change in shape before hair removal begins.",
-      "The eyebrow service starts at $12 and is listed as a 20-minute appointment, with both brows, shaping, tweezing and soothing finishing care included. Upper lip and sideburn waxing are separate services; include any additional areas when booking. Our private studio at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078 welcomes eyebrow-waxing clients from Vista, Carlsbad, Escondido and across North County San Diego. Share any skin sensitivities or relevant skincare use with Jojo before your visit."
+      "Frame your eyes cleanly with precision eyebrow waxing and custom brow mapping at Glitz & Glamour Studio in San Marcos, CA, starting at $12+ for a dedicated 20-minute session. Every brow appointment starts with a face-to-face chat about whether you want a subtle tidy-up, balanced symmetry, or an arch-regrowth plan.",
+      "Jojo maps your natural brow architecture—aligning the inner start point with your nasal bridge, positioning the arch peak over the outer iris, and tapering the tail cleanly—before applying sensitive-skin, low-temperature elastic hard wax with single-use applicators. Precision hand tweezing and micro-scissor trimming refine every stray hair so arches look natural, never over-thinned.",
+      "Add Upper Lip ($10+) or Sideburns ($15+) in the same private visit at 935 W San Marcos Blvd, Suite 101 near CSUSM, Lake San Marcos, and CA-78. Please inform Jojo of any Retin-A, Accutane, or prescription retinoid use beforehand (tweezing is offered when wax is contraindicated); bookings require 24-hour notice for retainer transfers and accept Cash, Cash App, and Apple Pay."
     ],
     "whoItsFor": [
       "Anyone needing clean-up of stray hairs and definition of their natural eyebrow arch",
-      "Clients wanting symmetry correction and expert shaping tailored to their eye shape",
-      "Men and women seeking neat, professional brow grooming in North County",
-      "Clients wanting defined brows that make morning makeup effortless"
+      "Clients wanting facial brow-mapping symmetry tailored to their bone structure",
+      "CSUSM students, locals, and North County guests seeking neat brow grooming in a private room",
+      "Clients recovering over-plucked brows who want a guided regrowth outline"
     ],
     "whatsIncluded": [
-      "Brow consultation and facial symmetry mapping",
-      "Gentle low-temperature wax application around the brow perimeter and middle unibrow",
-      "Precise hair removal with minimal skin tugging",
-      "Hand tweezing and careful trimming to refine the agreed brow shape",
-      "Calming post-wax lotion and brow brush-through"
+      "Brow consultation and 3-point facial symmetry mapping (start, arch peak, and tail taper)",
+      "Pre-wax skin cleanse and protective oil barrier for sensitive brow-bone skin",
+      "Gentle low-temperature elastic hard wax along upper/lower perimeters and center bridge",
+      "Fine-point hand tweezing and micro-scissor trimming to refine the agreed brow shape",
+      "Cooling aloe/rosewater post-wax balm and brow brush-through finish"
     ],
     "aftercare": [
       "Avoid touching or scratching newly waxed brow skin for 12 hours",
@@ -1742,23 +1745,23 @@ export const SERVICES_DETAILED: DetailedService[] = [
       "Refrain from sunbathing, tanning beds, or saunas for 24 hours",
       "Re-book your shaping appointment every 3 to 4 weeks to maintain clean contours"
     ],
-    "pricingDisclaimer": "Price covers both eyebrows, shaping, tweezing, and soothing post-care.",
+    "pricingDisclaimer": "Price covers both eyebrows, brow mapping, shaping, tweezing, trimming, and soothing post-care.",
     "faqs": [
       {
+        "q": "How does brow mapping work during my eyebrow wax?",
+        "a": "Jojo measures your natural inner bridge start, outer-iris arch peak, and outer-corner tail angle before placing a drop of wax, ensuring both brows stay balanced without over-thinning."
+      },
+      {
         "q": "How often should I get my eyebrows waxed?",
-        "a": "Every 3 to 4 weeks is the ideal interval to maintain your shape without losing the defined outline."
+        "a": "Every 3 to 4 weeks is the ideal interval to maintain clean contours without losing your defined arch."
       },
       {
-        "q": "Can I get my eyebrows waxed if I use Retin-A or retinol?",
-        "a": "We cannot wax clients using Accutane, Retin-A, or other skin-thinning medications; please tell Jojo about any prescription skincare beforehand so we can safely shape your brows with precision tweezing instead."
+        "q": "Can I get my eyebrows waxed if I use Retin-A or Accutane?",
+        "a": "We cannot wax clients using Accutane, Retin-A, or other skin-thinning medications; tell Jojo beforehand so we can safely shape your brows with precision tweezing and trimming instead."
       },
       {
-        "q": "Do you trim long brow hairs?",
-        "a": "Yes, we gently comb and trim excess length with micro-scissors so brows lie flat and neat."
-      },
-      {
-        "q": "Can you fix uneven or over-plucked eyebrows?",
-        "a": "Yes, we create a brow growth roadmap, only clearing stray hairs while letting thin areas grow back into balanced symmetry. All appointments take place at our private studio at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078—minutes from Vista, Carlsbad, Escondido, and greater North County San Diego."
+        "q": "Can I bundle eyebrow waxing with upper lip or facial appointments?",
+        "a": "Yes! Eyebrow Wax ($12+) pairs easily with Upper Lip ($10+), Sideburns ($15+), or a Mini/Basic Facial. Appointments require 24-hour notice to transfer your retainer and accept Cash, Cash App, and Apple Pay."
       }
     ],
     "relatedSlugs": [
@@ -1785,20 +1788,20 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "seoTitle": "Underarm Waxing in San Marcos, CA | From $20 | Glitz",
     "seoDescription": "Gentle hard-wax underarm waxing in San Marcos, CA from $20. Ditch razor bumps & dark shadow for 3–4 weeks of smooth skin at Glitz. Book online!",
     "targetKeywords": [
-      "underarm wax vista ca",
-      "armpit waxing vista",
-      "body waxing vista ca",
-      "waxing salon vista",
       "underarm wax san marcos ca",
       "armpit waxing san marcos",
       "body waxing san marcos ca",
-      "waxing salon san marcos"
+      "waxing salon san marcos",
+      "underarm wax vista ca",
+      "armpit waxing vista",
+      "body waxing vista ca",
+      "waxing salon vista"
     ],
     "h1": "Gentle Underarm Waxing in San Marcos, CA",
     "overview": [
       "Ditch the daily razor burn, dark stubble shadows, and painful ingrown hairs with professional underarm waxing at Glitz & Glamour Studio in San Marcos, CA. Shaving cuts hair blunt at the surface, creating prickly regrowth within twenty-four hours. Waxing pulls the hair completely from the follicle, providing up to four weeks of silky smoothness.",
       "Because underarm hair grows in multiple swirling directions, shaving often causes irritation. Jojo uses premium blue hard wax that shrink-wraps the hairs without sticking to the delicate underarm skin, ensuring maximum comfort and 100% hair clearance.",
-      "Over consistent waxing sessions, underarm hair grows back substantially thinner, softer, and sparser, and dark underarm shadow diminishes. Walk out feeling fresh and sleeveless-ready in San Marcos, CA. Located at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078, our private studio proudly serves clients from both San Marcos and Vista, as well as Carlsbad, Escondido, and across North County San Diego."
+      "Starting at $20+ for a quick 20-minute visit, consistent waxing makes underarm regrowth noticeably finer while fading dark razor shadow. Easy to add onto a Brazilian or brow appointment inside Suite 101 at 935 W San Marcos Blvd near CSUSM and Lake San Marcos."
     ],
     "whoItsFor": [
       "Anyone frustrated by daily razor stubble, razor bumps, and underarm hyperpigmentation",
@@ -1835,7 +1838,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
       },
       {
         "q": "Does waxing lighten dark underarms?",
-        "a": "Yes! Waxing removes dead skin build-up and eliminates the subsurface dark stubble shadow caused by shaving. All appointments take place at our private studio at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078—minutes from Vista, Carlsbad, Escondido, and greater North County San Diego."
+        "a": "Yes! Waxing removes dead surface skin and eliminates the dark subsurface stubble shadow left behind by daily shaving."
       }
     ],
     "relatedSlugs": [
@@ -1861,20 +1864,20 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "seoTitle": "Sideburn Facial Waxing in San Marcos, CA | From $15",
     "seoDescription": "Clean, gentle sideburn waxing in San Marcos, CA from $15. Smooth facial contours & soothing post-wax balm in a private San Marcos suite. Book now!",
     "targetKeywords": [
-      "sideburns wax vista ca",
-      "facial hair waxing vista",
-      "hairline wax vista ca",
-      "waxing vista",
       "sideburns wax san marcos ca",
       "facial hair waxing san marcos",
       "hairline wax san marcos ca",
-      "waxing san marcos"
+      "waxing san marcos",
+      "sideburns wax vista ca",
+      "facial hair waxing vista",
+      "hairline wax vista ca",
+      "waxing vista"
     ],
     "h1": "Clean Sideburns Waxing in San Marcos, CA",
     "overview": [
       "Define your facial profile and enjoy silky, hair-free skin with professional sideburn waxing at Glitz & Glamour Studio in San Marcos, CA. Coarse or dark sideburn hair can detract from updos, ponytails, and makeup application. Our quick waxing treatment creates a clean, natural contour along the jaw and hairline.",
       "Jojo customizes the wax application to blend seamlessly with your natural hairline, avoiding an artificial or sharp cut-off look. We use soothing, low-temperature strip or hard wax enriched with calming botanical agents to protect delicate facial skin.",
-      "You will love the smooth canvas it creates for blushes, contour creams, and skincare products. Quick, discrete, and gentle in our private San Marcos studio. Located at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078, our private studio proudly serves clients from both San Marcos and Vista, as well as Carlsbad, Escondido, and across North County San Diego."
+      "Starting at $15+ for a discreet 15-minute session, sideburn waxing leaves cheeks silky for blush and contour application—and pairs seamlessly with Eyebrow Wax ($12+) or Upper Lip ($10+) at our private West San Marcos Blvd studio."
     ],
     "whoItsFor": [
       "Clients with dark or noticeable sideburn hair wishing for a sleeker facial profile",
@@ -1910,7 +1913,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
       },
       {
         "q": "Will sideburn hair grow back prickly like shaving?",
-        "a": "No, waxing pulls hair from the root, so it grows back with a soft, tapered tip rather than blunt stubble. All appointments take place at our private studio at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078—minutes from Vista, Carlsbad, Escondido, and greater North County San Diego."
+        "a": "No, waxing pulls hair from the root, so regrowth emerges with a soft, tapered tip rather than blunt razor stubble."
       }
     ],
     "relatedSlugs": [
@@ -1937,20 +1940,20 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "seoTitle": "Express Mini Facial in San Marcos, CA | From $30 | Glitz",
     "seoDescription": "Refreshing 30-minute Express Mini Facial in San Marcos, CA from $30. Double cleanse, enzyme polish, custom mask & instant glow. Book online today!",
     "targetKeywords": [
-      "mini facial vista ca",
-      "express facial vista",
-      "quick facial vista ca",
-      "skin glow vista",
       "mini facial san marcos ca",
       "express facial san marcos",
       "quick facial san marcos ca",
-      "skin glow san marcos"
+      "skin glow san marcos",
+      "mini facial vista ca",
+      "express facial vista",
+      "quick facial vista ca",
+      "skin glow vista"
     ],
     "h1": "Express Mini Facial & Skin Refresh in San Marcos, CA",
     "overview": [
       "Pressed for time but craving radiant, glowing skin? Our 30-minute Express Mini Facial at Glitz & Glamour Studio in San Marcos, CA is the perfect lunch-break skin reset. Designed to refresh dull, fatigued skin without downtime or post-treatment redness, this targeted facial delivers immediate hydration and luminosity.",
       "The session begins with a double cleanse to melt away makeup, SPF, and surface pollutants, followed by a gentle enzymatic or botanical scrub that buffs away flaky dead cells. A customized soothing treatment mask infuses active vitamins and hyaluronic acid deep into the epidermis.",
-      "Finished with an antioxidant serum, targeted eye cream, barrier-repair moisturizer, and broad-spectrum SPF, you walk out with dewy, revived skin that glows all week. Ideal before date nights, interviews, or as an introduction to professional skincare in North County San Diego. Located at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078, our private studio proudly serves clients from both San Marcos and Vista, as well as Carlsbad, Escondido, and across North County San Diego."
+      "Starting at $30+ for a 30-minute refresh, we finish with antioxidant serum, eye cream, barrier moisturizer, and broad-spectrum SPF—ideal for CSUSM students and busy San Marcos commuters right off Highway 78 before dinner or events."
     ],
     "whoItsFor": [
       "Busy professionals needing quick, impactful skincare during lunch or between errands",
@@ -1987,13 +1990,14 @@ export const SERVICES_DETAILED: DetailedService[] = [
       },
       {
         "q": "Is the mini facial good for all skin types?",
-        "a": "Yes, we tailor the cleansers, scrubs, and masks whether your skin is dry, oily, sensitive, or combination. All appointments take place at our private studio at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078—minutes from Vista, Carlsbad, Escondido, and greater North County San Diego."
+        "a": "Yes, we tailor the cleansers, scrubs, and masks whether your skin is dry, oily, sensitive, or combination, with zero downtime."
       }
     ],
     "relatedSlugs": [
       "basic-facial",
       "deep-cleansing-extraction-facial",
-      "anti-aging-and-enzyme-facial"
+      "anti-aging-and-enzyme-facial",
+      "eyebrow-wax"
     ],
     "imageUrl": "/services/catalog/mini-facial.webp"
   },
@@ -2013,20 +2017,20 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "seoTitle": "Custom Classic Facial in San Marcos, CA | From $75",
     "seoDescription": "Personalized 60-minute Basic Facial in San Marcos, CA from $75. Warm steam, gentle exfoliation, lymphatic massage & custom mask. Book online today!",
     "targetKeywords": [
-      "basic facial vista ca",
-      "custom facial vista",
-      "facial spa vista ca",
-      "skincare vista ca",
       "basic facial san marcos ca",
       "custom facial san marcos",
       "facial spa san marcos ca",
-      "skincare san marcos ca"
+      "skincare san marcos ca",
+      "basic facial vista ca",
+      "custom facial vista",
+      "facial spa vista ca",
+      "skincare vista ca"
     ],
     "h1": "Custom Nourishing Facial in San Marcos, CA",
     "overview": [
       "Nourish your skin and melt away tension with our signature Custom Basic Facial at Glitz & Glamour Studio in San Marcos, CA. This comprehensive 60-minute facial is personalized to your skin's unique condition—whether you are dealing with dehydration, uneven texture, environmental sensitivity, or early fatigue.",
       "Jojo performs a comprehensive skin diagnostic, selecting tailored serums and botanicals. Warm facial steam softens the skin and opens pores while a gentle enzymatic exfoliation sweeps away dead keratin. A relaxing lymphatic facial massage stimulates circulation, drains puffiness, and oxygenates facial muscles.",
-      "While your customized treatment mask nourishes your skin barrier, enjoy a relaxing neck and shoulder massage. You will emerge deeply relaxed with plump, soft, radiant skin. Serving clients throughout San Marcos, Vista, Carlsbad, and North County. Located at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078, our private studio proudly serves clients from both San Marcos and Vista, as well as Carlsbad, Escondido, and across North County San Diego."
+      "Starting at $75+ for 60 minutes of restorative care, your treatment mask pairs with a soothing neck and shoulder massage inside our peaceful Suite 101 treatment room near Lake San Marcos and Twin Oaks Valley—leaving you calm, hydrated, and glowing."
     ],
     "whoItsFor": [
       "Anyone wanting deep relaxation combined with clinical-level skin nourishment",
@@ -2064,13 +2068,14 @@ export const SERVICES_DETAILED: DetailedService[] = [
       },
       {
         "q": "Does the basic facial include a massage?",
-        "a": "Yes! It includes an indulgent lymphatic drainage massage of the face, neck, and décolleté. All appointments take place at our private studio at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078—minutes from Vista, Carlsbad, Escondido, and greater North County San Diego."
+        "a": "Yes! It includes a relaxing lymphatic drainage massage across the face, neck, and décolleté while your custom mask works."
       }
     ],
     "relatedSlugs": [
       "mini-facial",
       "deep-cleansing-extraction-facial",
-      "anti-aging-and-enzyme-facial"
+      "anti-aging-and-enzyme-facial",
+      "eyebrow-wax"
     ],
     "imageUrl": "/services/catalog/basic-facial.webp"
   },
@@ -2091,20 +2096,20 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "seoTitle": "Deep Cleansing Extraction Facial San Marcos, CA | $85+",
     "seoDescription": "75-minute Deep Cleansing + Extraction Facial in San Marcos, CA from $85. Clear blackheads & clogged pores with ultrasonic & high-frequency care!",
     "targetKeywords": [
-      "deep cleansing facial vista ca",
-      "facial extractions vista",
-      "acne facial vista ca",
-      "pore cleansing vista",
       "deep cleansing facial san marcos ca",
       "facial extractions san marcos",
       "acne facial san marcos ca",
-      "pore cleansing san marcos"
+      "pore cleansing san marcos",
+      "deep cleansing facial vista ca",
+      "facial extractions vista",
+      "acne facial vista ca",
+      "pore cleansing vista"
     ],
     "h1": "Deep Cleansing & Extraction Facial in San Marcos, CA",
     "overview": [
-      "Purify congested skin, eliminate stubborn blackheads, and prevent future breakouts with our Deep Cleansing + Extraction Facial at Glitz & Glamour Studio in San Marcos, CA. Everyday buildup of sebum, makeup, and dead cellular debris can clog pores, leading to blackheads, whiteheads, texture roughness, and inflammation.",
-      "This intensive medical-grade treatment combines deep enzymatic exfoliation with ultrasonic skin scrubbing and warm herbal steam to soften stubborn impactions. Jojo performs hygienic, gentle manual extractions using sterile tools and proper skin-tautening angles to safely clear clogged pores without scarring or bruising.",
-      "Following extractions, we apply high-frequency antibacterial therapy to kill acne-causing bacteria deep in the follicles and calm inflammation. We finish with a purifying clay or zinc mask that tightens pores and balances oil production. Discover true skin clarity in North County San Diego. Located at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078, our private studio proudly serves clients from both San Marcos and Vista, as well as Carlsbad, Escondido, and across North County San Diego."
+      "Purify congested skin and clear stubborn blackheads with our 75-minute Deep Cleansing + Extraction Facial at Glitz & Glamour Studio in San Marcos, CA, starting at $85+. Designed for breakout-prone, oily, and congested skin, this corrective facial combines a salicylic/glycolic double cleanse, warm herbal ozone steam, and ultrasonic skin scrubbing to loosen deep sebum impactions before extractions.",
+      "Jojo performs careful, hygienic manual extractions using sterile tools and proper skin-tautening angles to clear clogged pores without bruising or scarring, followed immediately by antibacterial high-frequency ozone wand therapy to neutralize P. acnes bacteria and calm redness. A purifying clay or zinc mask and oil-free barrier serum finish the reset.",
+      "For optimal clearing, pause Retin-A/retinoids, AHAs, and BHAs 3–5 days beforehand (certain active peels cannot be performed while taking Accutane) and rebook every 3 to 4 weeks until pores stay clear. Facial reservations at 935 W San Marcos Blvd, Suite 101 (near CSUSM and CA-78) are appointment-only, require 24-hour notice for retainer transfers, and accept Cash, Cash App, and Apple Pay."
     ],
     "whoItsFor": [
       "Clients struggling with blackheads, clogged pores, acne congestion, or milia",
@@ -2142,7 +2147,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
       },
       {
         "q": "What is high-frequency wand therapy?",
-        "a": "High-frequency utilizes a gentle electrical current to oxygenate the skin, instantly destroying P. acnes bacteria and accelerating blemish healing. All appointments take place at our private studio at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078—minutes from Vista, Carlsbad, Escondido, and greater North County San Diego."
+        "a": "High-frequency utilizes a gentle electrical current to oxygenate the skin, destroying acne-causing bacteria and accelerating post-extraction healing."
       }
     ],
     "relatedSlugs": [
@@ -2169,20 +2174,20 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "seoTitle": "Anti-Aging & Enzyme Facial in San Marcos, CA | $100+",
     "seoDescription": "75-minute Anti-Aging & Enzyme Facial in San Marcos, CA from $100. Fruit enzyme resurfacing, firming peptides & red LED rejuvenation. Book online!",
     "targetKeywords": [
-      "anti aging facial vista ca",
-      "enzyme facial vista",
-      "skin rejuvenation vista ca",
-      "collagen facial vista",
       "anti aging facial san marcos ca",
       "enzyme facial san marcos",
       "skin rejuvenation san marcos ca",
-      "collagen facial san marcos"
+      "collagen facial san marcos",
+      "anti aging facial vista ca",
+      "enzyme facial vista",
+      "skin rejuvenation vista ca",
+      "collagen facial vista"
     ],
     "h1": "Anti-Aging & Enzyme Resurfacing Facial in San Marcos, CA",
     "overview": [
       "Turn back the clock and restore radiant, youthful elasticity with our Anti-Aging & Enzyme Facial at Glitz & Glamour Studio in San Marcos, CA. As we age, cellular renewal slows, leading to fine lines, loss of firmness, hyperpigmentation, and a lackluster complexion. This corrective treatment harnesses active fruit enzymes (papaya, pineapple, pumpkin) to dissolve dead surface protein bonds gently without harsh peeling.",
       "Following enzymatic resurfacing, we infuse the skin with potent peptide complexes, stable vitamin C, and multi-weight hyaluronic acid that penetrate deep into the dermal matrix. An invigorating lifting facial massage stimulates collagen synthesis and tones facial contours.",
-      "The treatment concludes with a firming collagen-infused treatment mask and LED photo-rejuvenation therapy to energize cellular repair. You walk away with visibly plumper, firmer, luminous skin that looks years younger. Serving San Marcos, Vista, Oceanside, and Carlsbad. Located at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078, our private studio proudly serves clients from both San Marcos and Vista, as well as Carlsbad, Escondido, and across North County San Diego."
+      "Starting at $100+ for 75 minutes, the session concludes with a firming collagen mask and red-light LED therapy for visibly plumper, brighter skin with zero peeling downtime. Quietly tucked inside Suite 101 on West San Marcos Blvd near Lake San Marcos, appointments require 24-hour retainer notice and accept Cash, Cash App, and Apple Pay."
     ],
     "whoItsFor": [
       "Clients noticing fine lines, sun damage, age spots, or loss of skin elasticity",
@@ -2220,7 +2225,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
       },
       {
         "q": "What does red LED light therapy do for anti-aging?",
-        "a": "Red LED wavelengths penetrate dermal layers to stimulate fibroblast cells, boosting natural collagen production and reducing redness. All appointments take place at our private studio at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078—minutes from Vista, Carlsbad, Escondido, and greater North County San Diego."
+        "a": "Red LED wavelengths penetrate dermal layers to stimulate fibroblast cells, boosting natural collagen synthesis and calming redness with zero downtime."
       }
     ],
     "relatedSlugs": [

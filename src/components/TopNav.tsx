@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTranslation } from '@/lib/i18n';
 import type { Locale } from '@/lib/i18n';
@@ -20,6 +21,14 @@ export default function TopNav() {
         { href: '/book', label: t('nav.bookNow'), isButton: true },
     ];
 
+    const serviceDropdownLinks = [
+        { href: '/services/nails', label: 'Nail Salon & Gel-X' },
+        { href: '/services/pedicures', label: 'Spa Pedicures' },
+        { href: '/services/hair', label: 'Hair Color & Haircuts' },
+        { href: '/services/waxing', label: 'Waxing Studio' },
+        { href: '/services/facials', label: 'Custom Facials' },
+    ];
+
     const localeCode = (l: Locale) => (l === 'en' ? 'US' : 'MX');
     const localeLabel = (l: Locale) => (l === 'en' ? 'EN' : 'ES');
 
@@ -27,177 +36,8 @@ export default function TopNav() {
         <>
         <div className="topnav-spacer" aria-hidden="true" />
         <header className="topnav-shell">
-            <style>{`
-                .topnav-spacer {
-                    height: 64px;
-                    pointer-events: none;
-                }
-                .topnav-shell {
-                    position: fixed;
-                    top: calc(env(safe-area-inset-top, 0px) + 12px);
-                    left: 0;
-                    right: 0;
-                    z-index: 100;
-                    padding: 0 clamp(12px, 3vw, 32px);
-                    pointer-events: none;
-                }
-                .topnav-pill {
-                    pointer-events: auto;
-                    max-width: 1200px;
-                    margin: 0 auto;
-                    display: flex;
-                    align-items: center;
-                    justify-content: space-between;
-                    gap: 12px;
-                    padding: 8px 12px 8px 20px;
-                    background: rgba(12, 10, 12, 0.94);
-                    border: 1.5px solid rgba(255, 255, 255, 0.16);
-                    border-radius: 999px;
-                    box-shadow: 0 12px 36px rgba(0, 0, 0, 0.55), 0 0 24px rgba(255, 45, 135, 0.1);
-                }
-                .topnav-logo {
-                    display: inline-flex;
-                    align-items: center;
-                    text-decoration: none;
-                    flex-shrink: 0;
-                    min-height: 44px;
-                }
-                .topnav-right {
-                    display: flex;
-                    align-items: center;
-                    gap: 6px;
-                }
-                .topnav-link {
-                    display: none;
-                    align-items: center;
-                    justify-content: center;
-                    min-height: 44px;
-                    padding: 8px 14px;
-                    border-radius: 999px;
-                    font-family: 'Poppins', sans-serif;
-                    font-size: 14px;
-                    font-weight: 600;
-                    color: #d8d8d8;
-                    text-decoration: none;
-                    transition: color 0.2s ease, background 0.2s ease;
-                    white-space: nowrap;
-                }
-                .topnav-link:hover {
-                    color: #FF6BA8;
-                    background: rgba(255, 45, 135, 0.1);
-                }
-                .topnav-link.is-active {
-                    color: #ff2d87;
-                }
-                .topnav-book-btn {
-                    display: inline-flex;
-                    align-items: center;
-                    justify-content: center;
-                    min-height: 44px;
-                    padding: 9px 20px;
-                    border-radius: 999px;
-                    background: linear-gradient(135deg, #ff2d87 0%, #d10f67 100%);
-                    border: 1.5px solid rgba(255, 255, 255, 0.22);
-                    color: #ffffff;
-                    font-family: 'Poppins', sans-serif;
-                    font-weight: 700;
-                    font-size: 13.5px;
-                    text-decoration: none;
-                    white-space: nowrap;
-                    transition: transform 0.18s ease, box-shadow 0.18s ease;
-                }
-                .topnav-book-btn:hover {
-                    transform: translate(-2px, -2px);
-                    box-shadow: 6px 6px 0 #ff2d87;
-                }
-                .lang-switch-capsule {
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 2px;
-                    padding: 3px;
-                    height: 40px;
-                    background: rgba(255, 255, 255, 0.04);
-                    border: 1.5px solid rgba(255, 255, 255, 0.14);
-                    border-radius: 999px;
-                    flex-shrink: 0;
-                }
-                .lang-pill-btn {
-                    display: inline-flex;
-                    align-items: center;
-                    justify-content: center;
-                    height: 32px;
-                    padding: 0 10px;
-                    border-radius: 999px;
-                    border: none;
-                    background: transparent;
-                    color: #9a8d94;
-                    font-family: 'Poppins', sans-serif;
-                    font-size: 11.5px;
-                    font-weight: 700;
-                    letter-spacing: 0.06em;
-                    line-height: 1;
-                    cursor: pointer;
-                    transition: color 0.18s ease, background 0.18s ease;
-                    white-space: nowrap;
-                }
-                .lang-pill-btn:hover:not(.is-active) {
-                    color: #ffffff;
-                }
-                .lang-pill-btn.is-active {
-                    background: rgba(255, 255, 255, 0.12);
-                    color: #ffffff;
-                }
-                .topnav-ig {
-                    display: inline-flex;
-                    align-items: center;
-                    justify-content: center;
-                    width: 44px;
-                    height: 44px;
-                    border-radius: 50%;
-                    background: rgba(255, 255, 255, 0.05);
-                    border: 1.5px solid rgba(255, 255, 255, 0.16);
-                    color: #ffffff;
-                    flex-shrink: 0;
-                    transition: all 0.2s ease;
-                }
-                .topnav-ig:hover {
-                    background: rgba(255, 45, 135, 0.16);
-                    border-color: #ff2d87;
-                    color: #ff2d87;
-                    transform: translate(-2px, -2px);
-                    box-shadow: 4px 4px 0 #ff2d87;
-                }
-                @media (min-width: 900px) {
-                    .topnav-link {
-                        display: inline-flex;
-                    }
-                    .topnav-pill {
-                        padding: 10px 16px 10px 26px;
-                    }
-                }
-                @media (max-width: 480px) {
-                    .topnav-pill {
-                        padding: 6px 10px 6px 14px;
-                        gap: 8px;
-                    }
-                    .topnav-book-btn {
-                        padding: 8px 14px;
-                        font-size: 12.5px;
-                    }
-                    .lang-pill-btn {
-                        padding: 4px 8px;
-                        font-size: 11px;
-                        gap: 4px;
-                        min-height: 30px;
-                    }
-                    .lang-switch-capsule {
-                        min-height: 36px;
-                    }
-                }
-            `}</style>
-
             <nav className="topnav-pill" aria-label="Primary navigation">
-                <a href="/" className="topnav-logo">
+                <Link href="/" className="topnav-logo">
                     <img
                         src="/logo-sm.webp"
                         alt="Glitz & Glamour"
@@ -207,7 +47,7 @@ export default function TopNav() {
                         decoding="sync"
                         style={{ objectFit: 'contain', height: '36px', width: '62px' }}
                     />
-                </a>
+                </Link>
 
                 <div className="topnav-right">
                     {links.map(({ href, label, isButton }) =>
@@ -215,6 +55,26 @@ export default function TopNav() {
                             <a key={href} href={href} className="topnav-book-btn">
                                 {label}
                             </a>
+                        ) : href === '/services' ? (
+                            <div key={href} className="topnav-item-has-dropdown">
+                                <a
+                                    href={href}
+                                    className={`topnav-link ${pathname === href || pathname?.startsWith('/services/') ? 'is-active' : ''}`}
+                                >
+                                    {label}
+                                </a>
+                                <div className="topnav-dropdown">
+                                    {serviceDropdownLinks.map((sub) => (
+                                        <a
+                                            key={sub.href}
+                                            href={sub.href}
+                                            className={pathname === sub.href ? 'is-active' : ''}
+                                        >
+                                            {sub.label}
+                                        </a>
+                                    ))}
+                                </div>
+                            </div>
                         ) : (
                             <a
                                 key={href}

@@ -9,35 +9,12 @@ function TabItem({ href, label, Icon, active }: { href: string; label: string; I
     return (
         <Link
             href={href}
-            rel={href === '/profile' ? 'nofollow' : undefined}
             prefetch={false}
             className="nav-tab"
-            style={{
-                display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '3px',
-                padding: '8px 0', textDecoration: 'none', flex: 1, position: 'relative',
-                minWidth: 0,
-            }}
         >
-            {active && (
-                <span
-                    className="nav-active-line"
-                    style={{
-                        position: 'absolute', top: 0, left: '20%', right: '20%',
-                        height: '2px',
-                        background: 'linear-gradient(90deg, transparent, #FF2D78, transparent)',
-                        borderRadius: '0 0 2px 2px',
-                    }}
-                />
-            )}
-            {active && (
-                <span className="nav-glow-dot" style={{
-                    position: 'absolute', bottom: '6px',
-                    width: '4px', height: '4px', borderRadius: '50%',
-                    background: '#FF2D78',
-                    boxShadow: '0 0 8px 2px rgba(255,45,120,0.7)',
-                }} />
-            )}
-            <span className="nav-icon" style={{ position: 'relative' }}>
+            {active && <span className="nav-active-line" />}
+            {active && <span className="nav-glow-dot" />}
+            <span className="nav-icon">
                 {active && <span className="nav-sparkle-ring" />}
                 <Icon
                     size={20}
@@ -45,13 +22,7 @@ function TabItem({ href, label, Icon, active }: { href: string; label: string; I
                     color={active ? '#FF2D78' : '#666'}
                 />
             </span>
-            <span style={{
-                fontSize: '10px', fontWeight: active ? 700 : 500,
-                fontFamily: 'Poppins, sans-serif',
-                color: active ? '#ff5c9e' : '#b8b8b8',
-                letterSpacing: '0.3px',
-                lineHeight: 1,
-            }}>
+            <span className={`nav-tab-label${active ? ' is-active' : ''}`}>
                 {label}
             </span>
         </Link>
@@ -80,145 +51,7 @@ export default function BottomNav() {
 
     return (
         <>
-            <style>{`
-                #bottom-nav { display: flex; }
-                @media (min-width: 768px) {
-                    #bottom-nav { display: none !important; }
-                    #bottom-nav-spacer { display: none !important; }
-                }
-                .nav-tab {
-                    -webkit-tap-highlight-color: transparent;
-                    touch-action: manipulation;
-                    user-select: none;
-                }
-                .nav-tab:active .nav-icon {
-                    transform: scale(0.80);
-                    transition: transform 80ms ease;
-                }
-                .nav-icon {
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    transition: transform 100ms ease;
-                }
-                @keyframes activeSlide {
-                    from { opacity: 0; transform: scaleX(0); }
-                    to   { opacity: 1; transform: scaleX(1); }
-                }
-                .nav-active-line {
-                    animation: activeSlide 220ms ease-out both;
-                    transform-origin: center;
-                }
-                /* Sparkle ring on active icon */
-                .nav-sparkle-ring {
-                    position: absolute;
-                    inset: -5px;
-                    border-radius: 50%;
-                    border: 1.5px solid rgba(255,45,120,0.35);
-                    animation: sparkleRing 2s ease-in-out infinite;
-                    pointer-events: none;
-                }
-                @keyframes sparkleRing {
-                    0%, 100% { transform: scale(1);   opacity: 0.35; }
-                    50%       { transform: scale(1.25); opacity: 0;    }
-                }
-                /* Center Book button */
-                .nav-book-btn {
-                    position: relative;
-                    display: flex;
-                    flex-direction: column;
-                    align-items: center;
-                    justify-content: center;
-                    gap: 3px;
-                    text-decoration: none;
-                    flex-shrink: 0;
-                    -webkit-tap-highlight-color: transparent;
-                    touch-action: manipulation;
-                    user-select: none;
-                }
-                .nav-book-ring {
-                    position: absolute;
-                    width: 62px;
-                    height: 62px;
-                    border-radius: 50%;
-                    border: 1.5px solid rgba(255,45,120,0.25);
-                    top: 50%;
-                    left: 50%;
-                    transform: translate(-50%, -58%);
-                    animation: bookRingPulse 2.8s ease-in-out infinite;
-                    pointer-events: none;
-                }
-                @keyframes bookRingPulse {
-                    0%, 100% { transform: translate(-50%, -58%) scale(1);    opacity: 0.25; }
-                    50%       { transform: translate(-50%, -58%) scale(1.18); opacity: 0;    }
-                }
-                .nav-book-circle {
-                    width: 52px;
-                    height: 52px;
-                    border-radius: 50%;
-                    background: linear-gradient(135deg, #FF2D78 0%, #ff6ba8 50%, #c0185e 100%);
-                    box-shadow:
-                        0 4px 16px rgba(255,45,120,0.55),
-                        0 0 0 2px rgba(255,45,120,0.2);
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    transform: translateY(-14px);
-                    transition: transform 160ms cubic-bezier(0.34,1.56,0.64,1), box-shadow 160ms ease;
-                    position: relative;
-                    overflow: hidden;
-                }
-                .nav-book-circle::before {
-                    content: '';
-                    position: absolute;
-                    inset: 0;
-                    border-radius: 50%;
-                    background: linear-gradient(135deg, rgba(255,255,255,0.25) 0%, transparent 60%);
-                    pointer-events: none;
-                }
-                .nav-book-btn:active .nav-book-circle {
-                    transform: translateY(-14px) scale(0.90);
-                    box-shadow: 0 2px 8px rgba(255,45,120,0.4);
-                }
-                .nav-book-label {
-                    font-family: 'Poppins', sans-serif;
-                    font-size: 10px;
-                    font-weight: 700;
-                    color: #ff5c9e;
-                    letter-spacing: 0.5px;
-                    transform: translateY(-2px);
-                    text-transform: uppercase;
-                }
-                /* Shimmer sweep on book circle */
-                @keyframes bookShimmer {
-                    0%   { transform: translateX(-120%) skewX(-20deg); }
-                    100% { transform: translateX(200%)  skewX(-20deg); }
-                }
-                .nav-book-circle::after {
-                    content: '';
-                    position: absolute;
-                    inset: 0;
-                    background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.22) 50%, transparent 100%);
-                    animation: bookShimmer 3.5s ease-in-out infinite;
-                    border-radius: 50%;
-                }
-            `}</style>
-
-            <nav
-                id="bottom-nav"
-                aria-label="Main navigation"
-                style={{
-                    position: 'fixed',
-                    bottom: 0, left: 0, right: 0,
-                    zIndex: 99,
-                    background: 'rgba(10, 8, 10, 0.96)',
-                    borderTop: '1px solid rgba(255,45,120,0.12)',
-                    paddingBottom: 'env(safe-area-inset-bottom)',
-                    justifyContent: 'space-around',
-                    alignItems: 'center',
-                    height: '64px',
-                }}
-            >
+            <nav id="bottom-nav" aria-label="Main navigation">
                 {/* Left tabs */}
                 {leftTabs.map(({ href, label, Icon }) => (
                     <TabItem key={href} href={href} label={label} Icon={Icon} active={isActive(href)} />
@@ -230,7 +63,6 @@ export default function BottomNav() {
                     prefetch={false}
                     className="nav-book-btn"
                     aria-label="Book an appointment"
-                    style={{ padding: '0 4px' }}
                 >
                     <span className="nav-book-ring" />
                     <span className="nav-book-circle">
@@ -248,7 +80,7 @@ export default function BottomNav() {
                 ))}
             </nav>
 
-            <div id="bottom-nav-spacer" style={{ height: '64px' }} />
+            <div id="bottom-nav-spacer" />
         </>
     );
 }

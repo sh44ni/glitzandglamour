@@ -1,14 +1,14 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Salon Menu & Prices in San Marcos, CA | Gel-X $60+, Hair',
+  title: 'Salon Services & Prices in San Marcos, CA | Glitz & Glamour',
   description:
     '5.0★ rated salon menu at 935 W San Marcos Blvd: Gel-X $60+, acrylics $65+, detox pedicures $65+, balayage, haircuts, waxing & facials.',
   keywords:
     'nail salon san marcos ca, hair salon san marcos ca, pedicure san marcos ca, gel x san marcos, acrylic nails san marcos, balayage san marcos, waxing san marcos, facials san marcos ca',
   alternates: { canonical: 'https://www.glitzandglamours.com/services' },
   openGraph: {
-    title: 'Salon Menu & Prices in San Marcos, CA | Gel-X $60+, Hair',
+    title: 'Salon Services & Prices in San Marcos, CA | Glitz & Glamour',
     description:
       '5.0★ rated salon menu at 935 W San Marcos Blvd: Gel-X $60+, acrylics $65+, detox pedicures $65+, balayage, haircuts, waxing & facials.',
     type: 'website',
@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Salon Menu & Prices in San Marcos, CA | Gel-X $60+, Hair',
+    title: 'Salon Services & Prices in San Marcos, CA | Glitz & Glamour',
     description:
       '5.0★ rated salon menu at 935 W San Marcos Blvd: Gel-X $60+, acrylics $65+, detox pedicures $65+, balayage, haircuts, waxing & facials.',
     images: ['/herobg.jpeg'],

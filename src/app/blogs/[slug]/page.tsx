@@ -7,25 +7,27 @@ import ViewTracker from './ViewTracker';
 import CommentsSection from './CommentsSection';
 import { resolveImageUrl } from '@/lib/imageUrl';
 import { FALLBACK_BLOGS } from '@/data/fallbackBlogs';
+import { EXCLUDED_BLOG_SLUGS } from '@/data/excludedSlugs';
+import '@/styles/blog.css';
 
 export const revalidate = 3600;
 
 const ASSET_SLUG_RE = /\.(jpe?g|png|webp|gif|svg|ico|css|js|map|woff2?)$/i;
 
-function buildCleanBlogTitle(rawTitle: string): string {
-    const clean = rawTitle
+function stripBlogBrandSuffix(rawTitle: string): string {
+    return rawTitle
         .replace(/\s*(\||—|-)\s*Glitz & Glamour(\s+Studio)?$/i, '')
         .replace(/\s*(\||—|-)\s*Glitz(\s+CA)?$/i, '')
         .trim();
+}
+
+function buildCleanBlogTitle(rawTitle: string): string {
+    const clean = stripBlogBrandSuffix(rawTitle);
     if (`${clean} | Glitz`.length <= 60) return `${clean} | Glitz`;
-    if (clean.length <= 60) return clean;
 
     const clause = clean.split(/\s*[:|—–]\s*/)[0]?.trim() || '';
-    if (clause.length >= 26 && `${clause} | Glitz`.length <= 60) {
+    if (clause.length >= 22 && `${clause} | Glitz`.length <= 60) {
         return `${clause} | Glitz`;
-    }
-    if (clause.length >= 34 && clause.length <= 60) {
-        return clause;
     }
 
     const words = clean.split(/\s+/);
@@ -36,7 +38,8 @@ function buildCleanBlogTitle(rawTitle: string): string {
         acc = next;
     }
     acc = acc.replace(/\s+(in|for|and|&|with|to|of|at|from|vs\.?|on|-|:)$/i, '').trim();
-    return `${acc} | Glitz`.length <= 60 ? `${acc} | Glitz` : acc.slice(0, 60).trim();
+    const base = acc || clean.slice(0, 52).trim();
+    return `${base} | Glitz`.slice(0, 60).trim();
 }
 
 function buildCleanBlogDesc(excerpt: string | null | undefined, cleanTitle: string): string {
@@ -56,8 +59,8 @@ export async function generateStaticParams() {
         .findMany({ where: { published: true }, select: { slug: true } })
         .catch(() => []);
     const slugs = new Set<string>([
-        ...Object.keys(FALLBACK_BLOGS),
-        ...dbPosts.map((p) => p.slug).filter((s) => !ASSET_SLUG_RE.test(s)),
+        ...Object.keys(FALLBACK_BLOGS).filter((s) => !EXCLUDED_BLOG_SLUGS.has(s)),
+        ...dbPosts.map((p) => p.slug).filter((s) => !ASSET_SLUG_RE.test(s) && !EXCLUDED_BLOG_SLUGS.has(s)),
     ]);
     return Array.from(slugs).map((slug) => ({ slug }));
 }
@@ -177,15 +180,35 @@ function sanitizeBlogBody(content: string, coverImage: string | null, blogTitle?
         });
     }
 
-    // Rewrite bare apex URLs, legacy Setmore booking URLs, and broken relative CMS blog image paths
+    // Rewrite bare apex URLs, legacy Setmore booking URLs, stale address/links, and broken/Unsplash images
+    const localFallbacks = [
+        '/services/catalog/gelx.webp',
+        '/services/catalog/balayage.webp',
+        '/special-events/ev-weddings.webp',
+    ];
+    let unsplashIdx = 0;
     html = html
         .replace(/https?:\/\/glitzandglamours\.com(?=[/"'\s<]|$)/gi, 'https://www.glitzandglamours.com')
         .replace(/https?:\/\/glitzandglamourstudio\.setmore\.com[^"'\s<]*/gi, '/book')
+        .replace(/812\s+Frances\s+Dr(?:,\s*Vista,\s*CA\s*92083)?/gi, '935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078')
+        .replace(/href=(["'])(?:https?:\/\/(?:www\.)?glitzandglamours\.com)?\/service-areas\/san-marcos-ca\1/gi, 'href=$1/$1')
+        .replace(/https?:\/\/images\.unsplash\.com\/[^"'\s<]+/gi, () => localFallbacks[unsplashIdx++ % localFallbacks.length])
         .replace(/src=(["'])(?:\/blogs\/)?blog-img-chrome-nails\.jpg\1/gi, 'src=$1/services/catalog/gelx.webp$1')
         .replace(/src=(["'])(?:\/blogs\/)?blog-img-cheetah-nails\.jpg\1/gi, 'src=$1/services/catalog/acrylic-set.webp$1')
         .replace(/src=(["'])(?:\/blogs\/)?blog-img-fall-hair\.jpg\1/gi, 'src=$1/services/catalog/balayage.webp$1')
         .replace(/src=(["'])(?:\/blogs\/)?blog-img-hair-repair\.jpg\1/gi, 'src=$1/services/catalog/gloss.webp$1')
         .replace(/src=(["'])(?:\/blogs\/)?blog-img-[^"']+\.(?:jpe?g|png|webp)\1/gi, 'src=$1/services/catalog/gelx.webp$1');
+
+    // Fix skipped heading levels (e.g. <h4> directly after <h2> with no preceding <h3> -> <h3>)
+    let lastHeadingLevel = 2;
+    html = html.replace(/<(h([2-4]))(\b[^>]*)>([\s\S]*?)<\/\1>/gi, (_full, _tag, lvlStr, attrs, inner) => {
+        let lvl = Number(lvlStr);
+        if (lvl === 4 && lastHeadingLevel < 3) {
+            lvl = 3;
+        }
+        lastHeadingLevel = lvl;
+        return `<h${lvl}${attrs}>${inner}</h${lvl}>`;
+    });
 
     // Prepend preserved <style> tags
     const uniqueStyles = Array.from(new Set(styles)).join('\n');
@@ -240,6 +263,20 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     if (!blog) return notFound();
     const coverUrl = blog.coverImage ? resolveImageUrl(blog.coverImage) : null;
     const readTime = estimateReadTime(blog.content, blog.excerpt);
+    const displayTitle = stripBlogBrandSuffix(blog.title);
+
+    const survivingSlugs = Object.keys(FALLBACK_BLOGS)
+        .filter((s) => !EXCLUDED_BLOG_SLUGS.has(s))
+        .sort();
+    const curIdx = survivingSlugs.indexOf(slug);
+    const relatedGuides = [1, 2, 4]
+        .map((offset) => {
+            if (survivingSlugs.length <= 1) return null;
+            const base = curIdx >= 0 ? curIdx : 0;
+            const targetSlug = survivingSlugs[(base + offset) % survivingSlugs.length];
+            return targetSlug && targetSlug !== slug ? FALLBACK_BLOGS[targetSlug] : null;
+        })
+        .filter((b): b is NonNullable<typeof b> => !!b);
 
     const jsonLd = {
         '@context': 'https://schema.org',
@@ -279,460 +316,6 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             <ViewTracker slug={slug} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }} />
-
-            <style>{`
-                .post-page {
-                    min-height: 100vh;
-                    font-family: 'Poppins', sans-serif;
-                    overflow-x: hidden;
-                }
-
-                /* ── Hero ── */
-                .post-hero {
-                    position: relative;
-                    width: 100%;
-                    min-height: 460px;
-                    display: flex;
-                    align-items: flex-end;
-                    overflow: hidden;
-                    background: linear-gradient(155deg, rgba(32, 15, 26, 0.96), rgba(14, 7, 12, 0.98));
-                    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-                }
-                .post-hero-bg {
-                    position: absolute;
-                    top: 24px;
-                    right: 24px;
-                    width: 140px;
-                    height: 92px;
-                    border-radius: 16px;
-                    border: 1px solid rgba(255, 138, 184, 0.35);
-                    object-fit: cover;
-                    opacity: 0.85;
-                    z-index: 1;
-                }
-                .post-hero-gradient {
-                    position: absolute;
-                    inset: 0;
-                    background: linear-gradient(
-                        to top,
-                        rgba(10, 5, 9, 0.98) 0%,
-                        rgba(14, 7, 12, 0.84) 48%,
-                        rgba(14, 7, 12, 0.48) 100%
-                    );
-                }
-                .post-hero-no-img {
-                    position: absolute;
-                    inset: 0;
-                    background: radial-gradient(circle at 80% 20%, rgba(255, 45, 120, 0.16), transparent 60%),
-                                linear-gradient(155deg, rgba(32, 15, 26, 0.95), rgba(14, 7, 12, 0.98));
-                }
-                .post-hero-content {
-                    position: relative;
-                    z-index: 2;
-                    width: 100%;
-                    max-width: 880px;
-                    margin: 0 auto;
-                    padding: 118px 24px 48px;
-                    box-sizing: border-box;
-                }
-                .post-top-nav-row {
-                    display: flex;
-                    align-items: center;
-                    justify-content: space-between;
-                    gap: 12px;
-                    flex-wrap: wrap;
-                    margin-bottom: 24px;
-                }
-                .post-back-link {
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 6px;
-                    color: #f4eef1;
-                    text-decoration: none;
-                    font-size: 13px;
-                    font-weight: 600;
-                    transition: color 0.2s, border-color 0.2s, background 0.2s;
-                    padding: 8px 16px;
-                    background: rgba(14, 7, 12, 0.82);
-                    border: 1px solid rgba(255, 255, 255, 0.16);
-                    border-radius: 50px;
-                    backdrop-filter: blur(8px);
-                }
-                .post-back-link:hover {
-                    color: #ff8ab8;
-                    border-color: rgba(255, 138, 184, 0.45);
-                    background: rgba(32, 15, 26, 0.92);
-                }
-                .post-breadcrumb {
-                    display: flex;
-                    align-items: center;
-                    gap: 8px;
-                    font-size: 12px;
-                    color: #dfd2d9;
-                    flex-wrap: wrap;
-                }
-                .post-breadcrumb a {
-                    color: #dfd2d9;
-                    text-decoration: none;
-                    transition: color 0.2s;
-                }
-                .post-breadcrumb a:hover { color: #ff8ab8; }
-                .post-breadcrumb-sep { color: #c8b8c2; }
-                .post-breadcrumb-current {
-                    color: #ff8ab8;
-                    font-weight: 600;
-                    max-width: 240px;
-                    white-space: nowrap;
-                    overflow: hidden;
-                    text-overflow: ellipsis;
-                }
-
-                .post-tags-row {
-                    margin-bottom: 16px;
-                    display: flex;
-                    gap: 8px;
-                    flex-wrap: wrap;
-                }
-                .post-tag-pill {
-                    background: rgba(14, 7, 12, 0.88);
-                    border: 1px solid rgba(255, 138, 184, 0.4);
-                    color: #ff8ab8;
-                    font-size: 10px;
-                    font-weight: 700;
-                    padding: 4px 12px;
-                    border-radius: 50px;
-                    text-transform: uppercase;
-                    letter-spacing: 0.6px;
-                }
-
-                .post-hero-title {
-                    font-family: 'Poppins', sans-serif;
-                    font-size: clamp(26px, 4.8vw, 48px);
-                    font-weight: 900;
-                    color: #fff;
-                    line-height: 1.15;
-                    letter-spacing: -0.6px;
-                    margin: 0 0 22px;
-                    overflow-wrap: anywhere;
-                }
-                .post-hero-meta {
-                    display: flex;
-                    align-items: center;
-                    gap: 16px;
-                    flex-wrap: wrap;
-                }
-                .post-hero-meta-item {
-                    display: flex;
-                    align-items: center;
-                    gap: 8px;
-                    font-size: 13px;
-                    color: #dfd2d9;
-                    font-weight: 500;
-                }
-                .post-hero-author-avatar {
-                    width: 32px;
-                    height: 32px;
-                    border-radius: 50%;
-                    background: rgba(255, 45, 120, 0.22);
-                    border: 1px solid rgba(255, 138, 184, 0.45);
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    font-size: 11px;
-                    font-weight: 800;
-                    color: #fff;
-                    flex-shrink: 0;
-                }
-                .post-read-time-pill {
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 5px;
-                    background: rgba(255, 45, 120, 0.16);
-                    border: 1px solid rgba(255, 138, 184, 0.38);
-                    color: #ff8ab8;
-                    font-size: 11px;
-                    font-weight: 700;
-                    padding: 4px 12px;
-                    border-radius: 50px;
-                    letter-spacing: 0.3px;
-                }
-                .post-views-pill {
-                    display: inline-flex;
-                    align-items: center;
-                    gap: 5px;
-                    background: rgba(255, 255, 255, 0.06);
-                    border: 1px solid rgba(255, 255, 255, 0.14);
-                    color: #dfd2d9;
-                    font-size: 11px;
-                    font-weight: 600;
-                    padding: 4px 12px;
-                    border-radius: 50px;
-                }
-
-                /* ── Article Body ── */
-                .post-body-wrap {
-                    max-width: 880px;
-                    margin: 0 auto;
-                    padding: 48px 24px 88px;
-                    box-sizing: border-box;
-                }
-                .post-article-surface {
-                    position: relative;
-                    background: linear-gradient(155deg, rgba(32, 15, 26, 0.92), rgba(14, 7, 12, 0.96));
-                    border: 1px solid rgba(255, 255, 255, 0.1);
-                    border-radius: 28px;
-                    padding: 44px 44px 48px;
-                    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
-                    overflow: hidden;
-                }
-                .post-article-surface::before {
-                    content: '';
-                    position: absolute;
-                    top: 0;
-                    left: 8%;
-                    right: 8%;
-                    height: 1px;
-                    background: linear-gradient(90deg, transparent, rgba(255, 138, 184, 0.65), rgba(226, 194, 134, 0.5), transparent);
-                    pointer-events: none;
-                }
-
-                /* ── Blog Content Prose ── */
-                .blog-content {
-                    font-size: 16.5px;
-                    line-height: 1.85;
-                    color: #e2d6dc;
-                    overflow-wrap: anywhere;
-                    word-break: break-word;
-                }
-                .blog-content * {
-                    max-width: 100%;
-                    box-sizing: border-box;
-                }
-                .blog-content h2 {
-                    font-family: 'Poppins', sans-serif;
-                    font-size: clamp(22px, 3vw, 27px);
-                    font-weight: 800;
-                    color: #fff !important;
-                    margin: 44px 0 18px;
-                    letter-spacing: -0.3px;
-                    line-height: 1.25;
-                }
-                .blog-content h2:first-child {
-                    margin-top: 0;
-                }
-                .blog-content h3 {
-                    font-family: 'Poppins', sans-serif;
-                    font-size: clamp(18px, 2.4vw, 21px);
-                    font-weight: 700;
-                    color: #f4eef1 !important;
-                    margin: 32px 0 12px;
-                }
-                .blog-content h4 {
-                    font-family: 'Poppins', sans-serif;
-                    font-size: 17px;
-                    font-weight: 700;
-                    color: #f4eef1 !important;
-                    margin: 26px 0 10px;
-                }
-                .blog-content p {
-                    margin-bottom: 24px;
-                    color: #e2d6dc;
-                }
-                .blog-content a {
-                    color: #ff8ab8 !important;
-                    font-weight: 600;
-                    text-decoration: underline;
-                    text-underline-offset: 3px;
-                    transition: color 0.2s;
-                }
-                .blog-content a:hover { color: #ffc2dc !important; }
-                .blog-content ul, .blog-content ol {
-                    margin-bottom: 24px;
-                    padding-left: 24px;
-                    color: #e2d6dc;
-                }
-                .blog-content li {
-                    margin-bottom: 10px;
-                    color: #e2d6dc;
-                }
-                .blog-content blockquote {
-                    border-left: 3px solid #FF2D78;
-                    margin: 32px 0;
-                    padding: 18px 24px;
-                    background: rgba(255, 45, 120, 0.08);
-                    border-radius: 0 14px 14px 0;
-                    font-style: italic;
-                    color: #f4eef1;
-                }
-                .blog-content img {
-                    max-width: 100%;
-                    height: auto;
-                    border-radius: 20px;
-                    margin: 32px 0;
-                    display: block;
-                    border: 1px solid rgba(255, 255, 255, 0.1);
-                }
-                .blog-content table {
-                    width: 100%;
-                    border-collapse: collapse;
-                    margin: 28px 0;
-                    display: block;
-                    overflow-x: auto;
-                }
-                .blog-content th, .blog-content td {
-                    padding: 12px 14px;
-                    border: 1px solid rgba(255, 255, 255, 0.12);
-                    color: #e2d6dc;
-                    text-align: left;
-                }
-                .blog-content th {
-                    background: rgba(255, 45, 120, 0.12);
-                    color: #fff;
-                    font-weight: 700;
-                }
-                .blog-content code {
-                    background: rgba(255, 255, 255, 0.08);
-                    padding: 2px 8px;
-                    border-radius: 6px;
-                    font-size: 14px;
-                    color: #ff8ab8;
-                }
-                .blog-content pre {
-                    background: rgba(14, 7, 12, 0.9);
-                    border: 1px solid rgba(255, 255, 255, 0.1);
-                    border-radius: 14px;
-                    padding: 20px 24px;
-                    overflow-x: auto;
-                    margin: 28px 0;
-                }
-                .blog-content strong { color: #fff; font-weight: 700; }
-                .blog-content hr {
-                    border: none;
-                    height: 1px;
-                    background: rgba(255, 255, 255, 0.1);
-                    margin: 40px 0;
-                }
-
-                /* ── Author Bio Card ── */
-                .post-author-card {
-                    position: relative;
-                    margin-top: 36px;
-                    padding: 28px 30px;
-                    background: linear-gradient(155deg, rgba(32, 15, 26, 0.92), rgba(14, 7, 12, 0.96));
-                    border: 1px solid rgba(255, 255, 255, 0.1);
-                    border-radius: 24px;
-                    display: flex;
-                    align-items: center;
-                    gap: 20px;
-                    overflow: hidden;
-                }
-                .post-author-card::before {
-                    content: '';
-                    position: absolute;
-                    top: 0;
-                    left: 10%;
-                    right: 10%;
-                    height: 1px;
-                    background: linear-gradient(90deg, transparent, rgba(226, 194, 134, 0.55), rgba(255, 138, 184, 0.55), transparent);
-                    pointer-events: none;
-                }
-                .post-author-badge-avatar {
-                    width: 56px;
-                    height: 56px;
-                    border-radius: 50%;
-                    background: rgba(255, 45, 120, 0.18);
-                    border: 1px solid rgba(226, 194, 134, 0.5);
-                    display: flex;
-                    align-items: center;
-                    justify-content: center;
-                    font-size: 18px;
-                    font-weight: 800;
-                    color: #fff;
-                    flex-shrink: 0;
-                }
-
-                /* ── Flagship Services Section ── */
-                .post-services-card {
-                    position: relative;
-                    margin-top: 36px;
-                    padding: 32px 30px;
-                    background: linear-gradient(155deg, rgba(32, 15, 26, 0.92), rgba(14, 7, 12, 0.96));
-                    border: 1px solid rgba(255, 255, 255, 0.1);
-                    border-radius: 24px;
-                    overflow: hidden;
-                }
-                .post-services-card::before {
-                    content: '';
-                    position: absolute;
-                    top: 0;
-                    left: 10%;
-                    right: 10%;
-                    height: 1px;
-                    background: linear-gradient(90deg, transparent, rgba(255, 138, 184, 0.6), rgba(226, 194, 134, 0.45), transparent);
-                    pointer-events: none;
-                }
-                .post-service-pill {
-                    display: inline-flex;
-                    align-items: center;
-                    padding: 8px 15px;
-                    border-radius: 50px;
-                    background: rgba(255, 45, 120, 0.12);
-                    border: 1px solid rgba(255, 138, 184, 0.35);
-                    color: #ff8ab8;
-                    font-size: 12px;
-                    font-weight: 600;
-                    text-decoration: none;
-                    transition: background 0.2s, border-color 0.2s, color 0.2s;
-                }
-                .post-service-pill:hover {
-                    background: rgba(255, 45, 120, 0.24);
-                    border-color: #ff8ab8;
-                    color: #fff;
-                }
-
-                /* ── CTA Strip ── */
-                .post-cta-strip {
-                    position: relative;
-                    margin: 36px 0 0;
-                    background: linear-gradient(155deg, rgba(32, 15, 26, 0.92), rgba(14, 7, 12, 0.96));
-                    border: 1px solid rgba(255, 138, 184, 0.28);
-                    border-radius: 24px;
-                    padding: 36px 32px;
-                    display: flex;
-                    align-items: center;
-                    justify-content: space-between;
-                    gap: 24px;
-                    flex-wrap: wrap;
-                    overflow: hidden;
-                    box-shadow: 0 20px 52px rgba(0, 0, 0, 0.4);
-                }
-                .post-cta-strip::before {
-                    content: '';
-                    position: absolute;
-                    top: 0;
-                    left: 10%;
-                    right: 10%;
-                    height: 1px;
-                    background: linear-gradient(90deg, transparent, rgba(255, 138, 184, 0.7), rgba(226, 194, 134, 0.55), transparent);
-                    pointer-events: none;
-                }
-                .post-cta-text { flex: 1; min-width: 220px; }
-                .post-cta-title { font-size: 21px; font-weight: 800; color: #fff; margin: 0 0 6px; }
-                .post-cta-sub { font-size: 14px; color: #e2d6dc; margin: 0; line-height: 1.6; }
-
-                @media (max-width: 640px) {
-                    .post-hero-bg { display: none; }
-                    .post-hero-content { padding: 98px 16px 36px; }
-                    .post-body-wrap { padding: 28px 16px 64px; }
-                    .post-article-surface { padding: 26px 18px 30px; border-radius: 22px; }
-                    .post-author-card { padding: 22px 18px; flex-direction: column; align-items: flex-start; border-radius: 20px; }
-                    .post-services-card { padding: 24px 18px; border-radius: 20px; }
-                    .post-cta-strip { padding: 26px 20px; border-radius: 20px; }
-                    .blog-content { font-size: 15.5px; line-height: 1.78; }
-                    .blog-content h2 { font-size: 21px; margin: 32px 0 14px; }
-                    .blog-content h3 { font-size: 18px; }
-                }
-            `}</style>
 
             <div className="post-page">
                 {/* ─── Hero ─── */}
@@ -776,7 +359,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                             </div>
                         )}
 
-                        <h1 className="post-hero-title">{blog.title}</h1>
+                        <h1 className="post-hero-title">{displayTitle}</h1>
 
                         <div className="post-hero-meta">
                             <span className="post-hero-meta-item">
@@ -881,7 +464,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                                 { href: '/services/womens-haircut', label: "Women's Haircut ($65+)" },
                                 { href: '/services/waxing-services', label: 'Female Brazilian Wax ($60+)' },
                                 { href: '/special-events/weddings-bridal', label: 'San Diego Bridal Hair & Makeup' },
-                                { href: '/service-areas/san-marcos-ca', label: 'San Marcos Flagship Salon' },
+                                { href: '/', label: 'San Marcos Flagship Salon' },
                                 { href: '/service-areas/vista-ca', label: 'Vista, CA Salon Guide' },
                             ].map((item) => (
                                 <Link
@@ -905,6 +488,23 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
                             Book Now <ArrowRight size={15} />
                         </Link>
                     </div>
+
+                    {/* ─── Related Beauty Guides (Internal Link Graph) ─── */}
+                    {relatedGuides.length > 0 && (
+                        <section className="post-services-card" aria-label="Related Beauty Guides">
+                            <h2 style={{ fontSize: '18px', fontWeight: 800, color: '#fff', margin: '0 0 14px' }}>
+                                Related San Marcos Beauty Guides
+                            </h2>
+                            <div className="post-related-grid">
+                                {relatedGuides.map((g) => (
+                                    <Link key={g.slug} href={`/blogs/${g.slug}`} className="post-related-link">
+                                        <span className="post-related-title">{stripBlogBrandSuffix(g.title)}</span>
+                                        <span className="post-related-cta">Read Guide →</span>
+                                    </Link>
+                                ))}
+                            </div>
+                        </section>
+                    )}
 
                     {/* ─── Comments ─── */}
                     <CommentsSection slug={slug} />

@@ -1,12 +1,16 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
+import { SALON_PROVIDER } from '@/lib/schema';
 import {
   getSpecialEventBySlug,
+  SPECIAL_EVENTS_DETAILED,
   ALL_SPECIAL_EVENT_SLUGS,
+  type DetailedSpecialEvent,
 } from '@/data/specialEventsDetailed';
+import { getPricingGuide } from '@/data/specialEventPricing';
 import { getDynamicRealReviews, getFilteredRealReviews } from '@/lib/realReviews';
-import SpecialEventDetailClient, { getPricingGuide } from './SpecialEventDetailClient';
+import SpecialEventDetailClient from './SpecialEventDetailClient';
 
 export const revalidate = 86400; // 24 hours ISR
 
@@ -114,6 +118,25 @@ export default async function SpecialEventPage({
   const eventName = detailed ? detailed.name : dbCategory.name;
   const pricingGuide = getPricingGuide(slug, eventName);
 
+  const relatedRaw = detailed
+    ? detailed.relatedSlugs
+        .map((s) => getSpecialEventBySlug(s))
+        .filter((e): e is DetailedSpecialEvent => !!e)
+        .slice(0, 3)
+    : SPECIAL_EVENTS_DETAILED.filter((e) => e.slug !== slug).slice(0, 3);
+
+  const relatedEvents = relatedRaw.map((e) => ({
+    slug: e.slug,
+    name: e.name,
+    tag: e.tag,
+    heroImage: e.heroImage,
+    shortDesc: e.shortDesc.slice(0, 95),
+  }));
+
+  const heroImageUrl = detailed
+    ? detailed.heroImage
+    : (dbCategory?.imageUrl && !dbCategory.imageUrl.startsWith('http://') ? dbCategory.imageUrl : '/special-events/ev-weddings.webp');
+
   const allReviews = await getDynamicRealReviews();
   const realReviews = getFilteredRealReviews({
     allReviews,
@@ -122,83 +145,88 @@ export default async function SpecialEventPage({
     limit: 2,
   });
 
-  const jsonLdService = {
-    '@context': 'https://schema.org',
-    '@type': 'Service',
-    serviceType: eventName,
-    name: eventName,
-    description: detailed ? detailed.seoDescription : dbCategory.description,
-    provider: {
-      '@type': 'BeautySalon',
-      name: 'Glitz & Glamour Studio',
-      image: 'https://www.glitzandglamours.com/special-events/ev-weddings.webp',
-      telephone: '+1-760-290-5910',
-      address: {
-        '@type': 'PostalAddress',
-        streetAddress: '935 W San Marcos Blvd, Suite 101',
-        addressLocality: 'San Marcos',
-        addressRegion: 'CA',
-        postalCode: '92078',
-        addressCountry: 'US',
-      },
-      url: 'https://www.glitzandglamours.com',
-      priceRange: '$$',
-    },
-    areaServed: [
-      { '@type': 'City', name: 'San Marcos, CA' },
-      { '@type': 'City', name: 'Vista, CA' },
-      { '@type': 'City', name: 'Carlsbad, CA' },
-      { '@type': 'City', name: 'Escondido, CA' },
-      { '@type': 'City', name: 'Oceanside, CA' },
-      { '@type': 'City', name: 'Encinitas, CA' },
-      { '@type': 'City', name: 'La Jolla, CA' },
-      { '@type': 'AdministrativeArea', name: 'San Diego County, CA' },
-    ],
-    url: canonicalUrl(detailed ? detailed.slug : dbCategory.slug || slug),
-    hasOfferCatalog: {
-      '@type': 'OfferCatalog',
-      name: `${eventName} Styling Packages`,
-      itemListElement: pricingGuide.packages.map((pkg) => ({
-        '@type': 'Offer',
-        itemOffered: {
-          '@type': 'Service',
-          name: pkg.title,
-          description: pkg.desc,
-        },
-      })),
-    },
-  };
-
   const faqs = detailed?.faqs || [];
-  const jsonLdFaq =
-    faqs.length > 0
-      ? {
-          '@context': 'https://schema.org',
-          '@type': 'FAQPage',
-          mainEntity: faqs.map((f) => ({
-            '@type': 'Question',
-            name: f.q,
-            acceptedAnswer: { '@type': 'Answer', text: f.a },
-          })),
-        }
-      : null;
-
-  const jsonLdBreadcrumbs = {
+  const jsonLdGraph = {
     '@context': 'https://schema.org',
-    '@type': 'BreadcrumbList',
-    itemListElement: [
-      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.glitzandglamours.com' },
-      { '@type': 'ListItem', position: 2, name: 'Special Events', item: 'https://www.glitzandglamours.com/special-events' },
-      { '@type': 'ListItem', position: 3, name: eventName, item: canonicalUrl(detailed ? detailed.slug : slug) },
+    '@graph': [
+      {
+        '@type': 'Service',
+        serviceType: eventName,
+        name: eventName,
+        description: detailed ? detailed.seoDescription : dbCategory.description,
+        provider: SALON_PROVIDER,
+        areaServed: [
+          { '@type': 'City', name: 'San Marcos, CA' },
+          { '@type': 'City', name: 'Vista, CA' },
+          { '@type': 'City', name: 'Carlsbad, CA' },
+          { '@type': 'City', name: 'Escondido, CA' },
+          { '@type': 'City', name: 'Oceanside, CA' },
+          { '@type': 'City', name: 'Encinitas, CA' },
+          { '@type': 'City', name: 'La Jolla, CA' },
+          { '@type': 'AdministrativeArea', name: 'San Diego County, CA' },
+        ],
+        url: canonicalUrl(detailed ? detailed.slug : dbCategory.slug || slug),
+        hasOfferCatalog: {
+          '@type': 'OfferCatalog',
+          name: `${eventName} Styling Packages`,
+          itemListElement: pricingGuide.packages.map((pkg) => ({
+            '@type': 'Offer',
+            itemOffered: {
+              '@type': 'Service',
+              name: pkg.title,
+              description: pkg.desc,
+            },
+          })),
+        },
+      },
+      ...(faqs.length > 0
+        ? [
+            {
+              '@type': 'FAQPage',
+              mainEntity: faqs.map((f) => ({
+                '@type': 'Question',
+                name: f.q,
+                acceptedAnswer: { '@type': 'Answer', text: f.a },
+              })),
+            },
+          ]
+        : []),
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://www.glitzandglamours.com' },
+          { '@type': 'ListItem', position: 2, name: 'Special Events', item: 'https://www.glitzandglamours.com/special-events' },
+          { '@type': 'ListItem', position: 3, name: eventName, item: canonicalUrl(detailed ? detailed.slug : slug) },
+        ],
+      },
     ],
   };
 
   return (
     <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdService) }} />
-      {jsonLdFaq && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdFaq) }} />}
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdBreadcrumbs) }} />
-      <SpecialEventDetailClient slug={slug} dbCategory={dbCategory} realReviews={realReviews} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLdGraph) }} />
+      <SpecialEventDetailClient
+        slug={slug}
+        eventName={eventName}
+        heroImageUrl={heroImageUrl}
+        dbDescription={dbCategory?.description || undefined}
+        detailed={detailed ? {
+          name: detailed.name,
+          tag: detailed.tag,
+          h1: detailed.h1,
+          shortDesc: detailed.shortDesc,
+          pills: detailed.pills,
+          servicesOffered: detailed.servicesOffered,
+          overview: detailed.overview,
+          whatsIncluded: detailed.whatsIncluded,
+          timelineGuide: detailed.timelineGuide,
+          faqs: detailed.faqs,
+          serviceAreas: detailed.serviceAreas,
+        } : undefined}
+        pricingGuide={pricingGuide}
+        relatedEvents={relatedEvents}
+        realReviews={realReviews}
+      />
     </>
   );
 }

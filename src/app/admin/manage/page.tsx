@@ -31,6 +31,7 @@ const CATEGORIES = [
     { key: 'haircuts', label: 'Haircuts' },
     { key: 'waxing', label: 'Waxing' },
     { key: 'facials', label: 'Facials' },
+    { key: 'special-events', label: 'Special Events' },
 ];
 
 const EMPTY_FORM = {

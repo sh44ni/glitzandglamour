@@ -12,6 +12,7 @@ import AnalyticsSection from '@/components/admin/AnalyticsSection';
 import BookingDetailModal from '@/components/admin/BookingDetailModal';
 import AdminModal, { AdminModalHeader, AdminModalBody } from './AdminModal';
 import { format12h } from '@/lib/formatTime';
+import MarineBallBadge from '@/components/admin/MarineBallBadge';
 
 type Booking = {
     id: string;
@@ -25,6 +26,7 @@ type Booking = {
     notes?: string;
     isPromoBooking?: boolean;
     promoPrice?: number | null;
+    serviceId?: string;
     additionalServiceIds?: string | null;
     inspoImageUrls?: string[];
     user?: {
@@ -1055,6 +1057,7 @@ export default function AdminDashboard() {
                                                         >
                                                             {statusLabel(b.status)}
                                                         </span>
+                                                        <MarineBallBadge booking={b} />
                                                     </div>
                                                     <p
                                                         style={{

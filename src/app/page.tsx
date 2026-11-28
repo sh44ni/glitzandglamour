@@ -9,25 +9,26 @@
  */
 
 import { Metadata } from 'next';
+import { unstable_cache } from 'next/cache';
 import { prisma } from '@/lib/prisma';
 import { resolveImageUrl } from '@/lib/imageUrl';
 import { getDynamicReviewStats } from '@/lib/googleReviews';
 import { SERVICES_DETAILED } from '@/data/servicesDetailed';
 import HomeClient from '@/components/HomeClient';
 
-export const revalidate = 60;
+export const revalidate = 300;
 
 export const metadata: Metadata = {
-  title: 'Nail Salon, Hair & Bridal Studio in San Marcos, CA | Glitz',
-  description: '5-Star Nail Salon, Hair Color & Bridal Studio in San Marcos, CA (935 W San Marcos Blvd). Gel-X $60+, Detox Pedicures $65+, Balayage & Facials.',
+  title: 'Glitz & Glamour Studio | Nail & Hair Salon San Marcos, CA',
+  description: '5.0★ nail & hair salon by Jojo at 935 W San Marcos Blvd, San Marcos, CA. Gel-X $60+, acrylics, pedicures, balayage, facials & waxing. Book online!',
   keywords: 'nail salon san marcos ca, hair salon san marcos ca, gel x nails san marcos, pedicure san marcos ca, balayage san marcos, waxing san marcos ca, facials san marcos ca, bridal hair and makeup san diego',
   alternates: {
-    canonical: 'https://www.glitzandglamours.com',
+    canonical: 'https://www.glitzandglamours.com/',
   },
   openGraph: {
-    title: 'Nail Salon, Hair & Bridal Studio in San Marcos, CA | Glitz',
-    description: '5-Star Nail Salon, Hair Color & Bridal Studio in San Marcos, CA (935 W San Marcos Blvd). Gel-X $60+, Detox Pedicures $65+, Balayage & Facials.',
-    url: 'https://www.glitzandglamours.com',
+    title: 'Glitz & Glamour Studio | Nail & Hair Salon San Marcos, CA',
+    description: '5.0★ nail & hair salon by Jojo at 935 W San Marcos Blvd, San Marcos, CA. Gel-X $60+, acrylics, pedicures, balayage, facials & waxing. Book online!',
+    url: 'https://www.glitzandglamours.com/',
     type: 'website',
     images: [
       {
@@ -40,8 +41,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Nail Salon, Hair & Bridal Studio in San Marcos, CA | Glitz',
-    description: '5-Star Nail Salon, Hair Color & Bridal Studio in San Marcos, CA (935 W San Marcos Blvd). Gel-X $60+, Detox Pedicures $65+, Balayage & Facials.',
+    title: 'Glitz & Glamour Studio | Nail & Hair Salon San Marcos, CA',
+    description: '5.0★ nail & hair salon by Jojo at 935 W San Marcos Blvd, San Marcos, CA. Gel-X $60+, acrylics, pedicures, balayage, facials & waxing. Book online!',
     images: ['/herobg.jpeg'],
   },
 };
@@ -79,34 +80,59 @@ const INITIAL_FEATURED = [
   { name: 'Upper Lip Wax', price: 'From $10', image: '/services/catalog/upper-lip.webp', href: '/services/waxing', dbName: 'Upper Lip', id: 'upper-lip', category: 'waxing', categoryLabel: 'Waxing' },
 ];
 
+type CachedFeaturedService = {
+  name: string;
+  price: string;
+  image: string;
+  href: string;
+  wide?: boolean;
+  dbName: string;
+  id: string;
+  bookId?: string;
+  category?: string;
+  categoryLabel?: string;
+};
+
+type CachedReviewItem = {
+  name: string;
+  text: string;
+  date: string;
+  initial: string;
+  rating: number;
+  source?: string;
+};
+
+interface DbReviewRow {
+  text: string;
+  createdAt: Date | string;
+  authorName?: string | null;
+  rating?: number | null;
+  source?: string | null;
+  user?: { name?: string | null; image?: string | null } | null;
+}
+
 interface HomeCachedData {
   sliderImages: { id: string; url: string }[];
-  featuredServices: any[];
-  reviews: any[];
+  featuredServices: CachedFeaturedService[];
+  reviews: CachedReviewItem[];
   reviewStats?: {
     rating: number;
     totalCount: number;
     googleTotalCount: number;
     setmoreTotalCount: number;
   };
-  updatedAt: number;
 }
-
-const g = globalThis as unknown as {
-  __glitzHomeData?: HomeCachedData;
-  __glitzHomeRefreshPromise?: Promise<HomeCachedData>;
-};
 
 async function fetchHomeDataFromDB(): Promise<HomeCachedData> {
   const [sliderResult, servicesResult, reviewsResult, statsResult] = await Promise.allSettled([
     prisma.sliderImage.findMany({ orderBy: { order: 'asc' } }),
     prisma.service.findMany({ where: { isActive: true }, select: { id: true, name: true, priceLabel: true, imageUrl: true } }),
-    (prisma as any).review.findMany({
+    prisma.review.findMany({
       where: { rating: { gte: 4 } },
       orderBy: { createdAt: 'desc' },
-      take: 50,
+      take: 12,
       include: { user: { select: { name: true, image: true } } },
-    }),
+    }) as Promise<DbReviewRow[]>,
     getDynamicReviewStats(),
   ]);
 
@@ -141,8 +167,8 @@ async function fetchHomeDataFromDB(): Promise<HomeCachedData> {
     };
   });
 
-  const dbReviews = reviewsResult.status === 'fulfilled' ? reviewsResult.value : [];
-  const reviews = dbReviews.map((r: any) => ({
+  const dbReviews: DbReviewRow[] = reviewsResult.status === 'fulfilled' ? reviewsResult.value : [];
+  const reviews: CachedReviewItem[] = dbReviews.map((r) => ({
     name: r.user?.name || r.authorName || 'Client',
     text: r.text,
     date: new Date(r.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
@@ -153,35 +179,25 @@ async function fetchHomeDataFromDB(): Promise<HomeCachedData> {
 
   const reviewStats = statsResult.status === 'fulfilled' ? statsResult.value : undefined;
 
-  const data: HomeCachedData = {
+  return {
     sliderImages,
     featuredServices,
     reviews,
     reviewStats,
-    updatedAt: Date.now(),
   };
-  g.__glitzHomeData = data;
-  return data;
 }
 
+const getCachedHomeData = unstable_cache(
+  fetchHomeDataFromDB,
+  ['home-page-data'],
+  { revalidate: 300 }
+);
+
 export default async function HomePage() {
-  const now = Date.now();
-  let cached = g.__glitzHomeData;
-
-  if ((!cached || now - cached.updatedAt > 60_000) && !g.__glitzHomeRefreshPromise) {
-    g.__glitzHomeRefreshPromise = fetchHomeDataFromDB()
-      .catch(() => undefined as unknown as HomeCachedData)
-      .finally(() => {
-        g.__glitzHomeRefreshPromise = undefined;
-      });
-  }
-
-  if (!cached && g.__glitzHomeRefreshPromise) {
-    cached = await Promise.race([
-      g.__glitzHomeRefreshPromise,
-      new Promise<undefined>(resolve => setTimeout(() => resolve(undefined), 2500)),
-    ]);
-  }
+  const cached = await Promise.race([
+    getCachedHomeData().catch(() => undefined),
+    new Promise<undefined>(resolve => setTimeout(() => resolve(undefined), 600)),
+  ]);
 
   return (
     <HomeClient

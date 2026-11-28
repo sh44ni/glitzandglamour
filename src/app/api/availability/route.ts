@@ -1,21 +1,39 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { getDayAvailability } from '@/lib/availability';
+import { getDayAvailability, getServiceDurationMins, normalizeDateYmd } from '@/lib/availability';
+import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: NextRequest) {
     try {
         const { searchParams } = new URL(req.url);
-        const date = searchParams.get('date')?.trim() || '';
+        const rawDate = searchParams.get('date') || '';
+        const date = normalizeDateYmd(rawDate);
 
-        if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+        if (!date) {
             return NextResponse.json(
                 { error: 'Invalid date format. Use YYYY-MM-DD.' },
                 { status: 400 }
             );
         }
 
-        const availability = await getDayAvailability(date);
+        let durationMins: number | undefined;
+        const durationParam = searchParams.get('duration');
+        if (durationParam && /^\d+$/.test(durationParam)) {
+            const parsed = parseInt(durationParam, 10);
+            if (parsed > 0 && parsed <= 480) durationMins = parsed;
+        } else {
+            const serviceId = searchParams.get('serviceId')?.trim();
+            if (serviceId) {
+                const svc = await prisma.service.findFirst({
+                    where: { OR: [{ id: serviceId }, { slug: serviceId }] },
+                    select: { id: true, slug: true, name: true, durationMins: true },
+                });
+                if (svc) durationMins = getServiceDurationMins(svc);
+            }
+        }
+
+        const availability = await getDayAvailability(date, { durationMins });
         return NextResponse.json(availability, {
             headers: { 'Cache-Control': 'no-store, max-age=0' },
         });

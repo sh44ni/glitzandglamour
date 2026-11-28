@@ -1,8 +1,11 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { Star, ChevronRight, MapPin, Award, Lock, ChevronLeft, Sparkles, Gift, Smartphone, Cake, Wallet } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
+import '@/styles/home.css';
 
 const EMPTY_PIXEL = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
@@ -28,60 +31,48 @@ const INITIAL_REVIEWS: ReviewItem[] = [
   { name: 'Meredith Weissberg', text: 'Jojo does an amazing job at all my nail sets! I love my new set she just did and can\'t stop looking at them. She is super affordable and takes her time with every step! I love getting my nails done by her!', date: 'Apr 2026', initial: 'M', rating: 5, source: 'google' },
   { name: 'Rosita M.', text: 'My girl was AMAZING! I booked Jojany for both makeup and hair... I requested a soft glam look, and she nailed it! My makeup was flawless, and my hair was absolutely on point. Highly recommend her services!', date: 'Mar 2026', initial: 'R', rating: 5, source: 'setmore' },
   { name: 'Cheyanne Jauregui', text: 'She did an AMAZING job. I asked for an updo and glam and she delivered. Not only is her skill set incredible, she is so sociable and enjoyable. Def rec female Marines to book her for your makeup and updos for the ball!', date: 'Mar 2026', initial: 'C', rating: 5, source: 'setmore' },
-  { name: 'Auie Gunn', text: 'I had the absolute pleasure of working with Jojany and I couldn\'t be happier with the results! She made me feel so confident and radiant for my special event. The makeup was flawless and lasted all night!', date: 'Mar 2026', initial: 'A', rating: 5, source: 'setmore' },
-  { name: 'Hope Holt', text: 'Jojany did an absolutely amazing job on my hair and makeup for the Marine Ball! She made me feel so beautiful and confident, and her work held up perfectly all night.', date: 'Feb 2026', initial: 'H', rating: 5, source: 'setmore' },
-  { name: 'Janeya Avelar', text: 'Absolutely loved my hair and makeup for my husband\'s ball. She is amazing and so sweet love her aura and the vibes she brings. Highly recommend her and will be booking with her for any occasion.', date: 'Feb 2026', initial: 'J', rating: 5, source: 'setmore' },
-  { name: 'Danna Waddington', text: 'I am so happy with the services done by Jojany, she did a beautiful job at doing my makeup and has such a light hand with makeup and hair. I love her energy and she was easy to talk to.', date: 'Feb 2026', initial: 'D', rating: 5, source: 'setmore' },
-  { name: 'Dee', text: 'I had such a great experience with Jojo! She accommodated me last minute the same day, which I really appreciated. She listened to exactly what I wanted and delivered perfectly.', date: 'Feb 2026', initial: 'D', rating: 5, source: 'setmore' },
-  { name: 'Maria Bonilla', text: 'Jojo did a phenomenal job doing my new hair transformation! I got a beautiful balayage hair color and I\'m so obsessed and happy with it! Best stylist with great ethic and skills.', date: 'Feb 2026', initial: 'M', rating: 5, source: 'setmore' },
-  { name: 'Jennifer Pope', text: 'Jojo was absolutely fabulous and gave the best service. She took time to adequately prep and took my inspo and gave me something even better! Great vibes and even better service!', date: 'Jan 2026', initial: 'J', rating: 5, source: 'setmore' },
-  { name: 'Fatima Magana', text: 'A gem! Super sweet and accommodating from the start. When we talked about my hair goals she was super knowledgeable and honest. Book that appointment!', date: 'Jan 2026', initial: 'F', rating: 5, source: 'setmore' },
-  { name: 'Hailey Love', text: 'I loved working with Jojany! She made me feel so comfortable and did an amazing job on my 3-in-1 appointment for acrylic manicure, gel pedicure, and wax. I definitely recommend!', date: 'Jan 2026', initial: 'H', rating: 5, source: 'setmore' },
-  { name: 'Diana Escatel', text: 'Me encantó el servicio. Desde que llegué me atendieron súper bien y fue muy cuidadosa y detallista, se tomó su tiempo para que todo quedara perfecto. Definitivamente volveré y la recomiendo mucho.', date: 'Jan 2026', initial: 'D', rating: 5, source: 'setmore' },
-  { name: 'Kaitlyn Leiva', text: 'Good vibes, good conversation, and amazing services. Her cutting my hair has given me so much confidence. She is always so amazing with changing designs on the fly. Definitely worth it.', date: 'Dec 2025', initial: 'K', rating: 5, source: 'setmore' },
-  { name: 'Guadalupe Lopez', text: 'Amazing nails experience! JoJany is incredibly talented and made sure I was happy with every detail. My nails came out perfect. Highly recommend!', date: 'Nov 2025', initial: 'G', rating: 5, source: 'setmore' },
-  { name: 'Yesenia Sanchez', text: 'So kind and welcoming! Her hair work is absolutely stunning. She really listens to what you want and delivers beyond expectations. Love this studio!', date: 'Nov 2025', initial: 'Y', rating: 5, source: 'setmore' },
-  { name: 'Kaylee', text: 'She gave me the most beautiful Barbie beach girl look! Exactly what I envisioned. JoJany is a true artist. I won\'t go anywhere else!', date: 'Oct 2025', initial: 'K', rating: 5, source: 'setmore' },
-  { name: 'Janet D', text: 'Total vibe, she never disappoints! Every single visit is better than the last. The studio atmosphere is amazing and her work is always flawless.', date: 'Oct 2025', initial: 'J', rating: 5, source: 'setmore' },
-  { name: 'Gloria Jimenez', text: 'She goes above and beyond every time! JoJany truly cares about her clients and it shows in her work. My nails have never looked this good!', date: 'Oct 2025', initial: 'G', rating: 5, source: 'setmore' },
-  { name: 'Daniela Castillo', text: '¡Excelente trabajo y muy carismática! Hace que te sientas como en casa. Su trabajo es de primera calidad y siempre sale uno feliz. 100% recomendada.', date: 'Oct 2025', initial: 'D', rating: 5, source: 'setmore' },
-  { name: 'Olivia Tate', text: 'She exceeded all my expectations! I came in with a reference photo and she matched it perfectly. The quality of her work is outstanding. Book her now!', date: 'Sep 2025', initial: 'O', rating: 5, source: 'setmore' },
-  { name: 'Maryjane Munoz', text: 'Amazing work and amazing energy! JoJany makes every appointment so fun and relaxing. You can tell she genuinely loves what she does. Best in the area!', date: 'Sep 2025', initial: 'M', rating: 5, source: 'setmore' },
-  { name: 'Anel Brito Ramirez', text: '¡Excelente servicio! Muy profesional y atenta a los detalles. Mis uñas quedaron increíbles y el ambiente del estudio es muy acogedor. La recomiendo ampliamente.', date: 'Sep 2025', initial: 'A', rating: 5, source: 'setmore' },
-  { name: 'Yajaira Dominguez', text: 'She gave me the most perfect layered cut! JoJany really understands hair and knows exactly what will look best for your face shape. Obsessed with my hair!', date: 'Sep 2025', initial: 'Y', rating: 5, source: 'setmore' }
 ];
+
+const SIGNATURE_SLIDER_IDS = new Set([
+  'acrylic-set',
+  'gelx',
+  'jelly-hydrating-foot-detox',
+  'balayage',
+  'eyebrow-wax',
+  'deep-cleansing-extraction-facial',
+]);
 
 const INITIAL_FEATURED: FeaturedService[] = [
   // Original 5 signature services first
-  { name: 'Acrylic Set', price: 'From $65', image: '/services/catalog/acrylic-set.webp', href: '/services#nails', wide: true, dbName: 'Acrylic Set', id: 'acrylic-set', category: 'nails', categoryLabel: 'Nail Services' },
-  { name: 'Deep Cleansing Facial', price: 'From $85', image: '/services/catalog/deep-cleansing-extraction-facial.webp', href: '/services#facials', dbName: 'Deep Cleansing + Extraction Facial', id: 'deep-cleansing-extraction-facial', category: 'facials', categoryLabel: 'Facials' },
-  { name: 'Balayage', price: 'From $380', image: '/services/catalog/balayage.webp', href: '/services#haircolor', dbName: 'Balayage', id: 'balayage', category: 'haircolor', categoryLabel: 'Hair Color' },
-  { name: 'Jelly Foot Detox', price: 'From $75', image: '/services/catalog/jelly-hydrating-foot-detox.webp', href: '/services#pedicures', dbName: 'Jelly Hydrating Foot Detox', id: 'jelly-hydrating-foot-detox', category: 'pedicures', categoryLabel: 'Pedicures' },
-  { name: 'Eyebrow Wax', price: 'From $12', image: '/services/catalog/eyebrow-wax.webp', href: '/services#waxing', dbName: 'Eyebrow Wax', id: 'eyebrow-wax', category: 'waxing', categoryLabel: 'Waxing' },
+  { name: 'Acrylic Set', price: 'From $65', image: '/services/catalog/acrylic-set.webp', href: '/services/nails', wide: true, dbName: 'Acrylic Set', id: 'acrylic-set', category: 'nails', categoryLabel: 'Nail Services' },
+  { name: 'Deep Cleansing Facial', price: 'From $85', image: '/services/catalog/deep-cleansing-extraction-facial.webp', href: '/services/facials', dbName: 'Deep Cleansing + Extraction Facial', id: 'deep-cleansing-extraction-facial', category: 'facials', categoryLabel: 'Facials' },
+  { name: 'Balayage', price: 'From $380', image: '/services/catalog/balayage.webp', href: '/services/hair', dbName: 'Balayage', id: 'balayage', category: 'haircolor', categoryLabel: 'Hair Color' },
+  { name: 'Jelly Foot Detox', price: 'From $75', image: '/services/catalog/jelly-hydrating-foot-detox.webp', href: '/services/pedicures', dbName: 'Jelly Hydrating Foot Detox', id: 'jelly-hydrating-foot-detox', category: 'pedicures', categoryLabel: 'Pedicures' },
+  { name: 'Eyebrow Wax', price: 'From $12', image: '/services/catalog/eyebrow-wax.webp', href: '/services/waxing', dbName: 'Eyebrow Wax', id: 'eyebrow-wax', category: 'waxing', categoryLabel: 'Waxing' },
   // Remaining 23 studio services across all 6 categories (all 28 total indexed in DOM)
-  { name: 'Gel-X Nail Extensions', price: 'From $60', image: '/services/catalog/gelx.webp', href: '/services#nails', dbName: 'GelX', id: 'gelx', category: 'nails', categoryLabel: 'Nail Services' },
-  { name: 'Acrylic Nail Fill', price: 'From $35', image: '/services/catalog/fill.webp', href: '/services#nails', dbName: 'Fill', id: 'fill', category: 'nails', categoryLabel: 'Nail Services' },
-  { name: 'Acrylic Nail Rebalance', price: 'From $55', image: '/services/catalog/rebalance.webp', href: '/services#nails', dbName: 'Rebalance', id: 'rebalance', category: 'nails', categoryLabel: 'Nail Services' },
-  { name: 'Classic & Gel Manicure', price: 'From $40', image: '/services/catalog/manicure.webp', href: '/services#nails', dbName: 'Manicure', id: 'manicure', category: 'nails', categoryLabel: 'Nail Services' },
-  { name: 'Safe Nail Soak-Off (My Work)', price: 'From $30', image: '/services/catalog/soak-off-my-work.webp', href: '/services#nails', dbName: 'Soak Off (My Work)', id: 'soak-off-my-work', category: 'nails', categoryLabel: 'Nail Services' },
-  { name: 'Foreign Nail Soak-Off', price: 'From $50', image: '/services/catalog/foreign-soak-off.webp', href: '/services#nails', dbName: 'Foreign Soak Off', id: 'foreign-soak-off', category: 'nails', categoryLabel: 'Nail Services' },
-  { name: 'Classic Foot Soak Detox Pedicure', price: 'From $65', image: '/services/catalog/classic-foot-soak-detox.webp', href: '/services#pedicures', dbName: 'Classic Foot Soak Detox', id: 'classic-foot-soak-detox', category: 'pedicures', categoryLabel: 'Pedicures' },
-  { name: 'Full Set Acrylic Toes', price: 'From $45', image: '/services/catalog/acrylic-toes.webp', href: '/services#pedicures', dbName: 'Acrylic Toes', id: 'acrylic-toes', category: 'pedicures', categoryLabel: 'Pedicures' },
-  { name: 'Dimensional Foil Highlights', price: 'From $380', image: '/services/catalog/highlights.webp', href: '/services#haircolor', dbName: 'Highlights', id: 'highlights', category: 'haircolor', categoryLabel: 'Hair Color' },
-  { name: 'Solid One-Tone Hair Color', price: 'From $120', image: '/services/catalog/solid-one-tone.webp', href: '/services#haircolor', dbName: 'Solid One Tone', id: 'solid-one-tone', category: 'haircolor', categoryLabel: 'Hair Color' },
-  { name: 'Hair Gloss & Toner Refresh', price: 'From $65', image: '/services/catalog/gloss.webp', href: '/services#haircolor', dbName: 'Gloss', id: 'gloss', category: 'haircolor', categoryLabel: 'Hair Color' },
-  { name: 'Vivid & Fashion Hair Color', price: 'From $380', image: '/services/catalog/vivids.webp', href: '/services#haircolor', dbName: 'Vivids', id: 'vivids', category: 'haircolor', categoryLabel: 'Hair Color' },
-  { name: 'Creative Color & Color Melt', price: 'From $150', image: '/services/catalog/creative-color.webp', href: '/services#haircolor', dbName: 'Creative Color', id: 'creative-color', category: 'haircolor', categoryLabel: 'Hair Color' },
-  { name: "Women's Haircut & Blowout", price: 'From $65', image: '/services/catalog/womens-haircut.webp', href: '/services#haircuts', dbName: "Women's Haircut", id: 'womens-haircut', category: 'haircuts', categoryLabel: 'Haircuts' },
-  { name: 'Waxing Services', price: 'From $60', image: '/services/catalog/waxing-services.webp', href: '/services#waxing', dbName: 'Waxing Services', id: 'waxing-services', category: 'waxing', categoryLabel: 'Waxing' },
-  { name: 'Kids Haircut (Girls)', price: 'From $35', image: '/services/catalog/kids-haircut-girls.webp', href: '/services#haircuts', dbName: 'Kids Haircut (Girls)', id: 'kids-haircut-girls', category: 'haircuts', categoryLabel: 'Haircuts' },
-  { name: 'Kids Haircut (Boys)', price: 'From $35', image: '/services/catalog/kids-haircut-boys.webp', href: '/services#haircuts', dbName: 'Kids Haircut (Boys)', id: 'kids-haircut-boys', category: 'haircuts', categoryLabel: 'Haircuts' },
-  { name: 'Anti-Aging & Enzyme Facial', price: 'From $100', image: '/services/catalog/anti-aging-and-enzyme-facial.webp', href: '/services#facials', dbName: 'Anti-Aging & Enzyme Facial', id: 'anti-aging-and-enzyme-facial', category: 'facials', categoryLabel: 'Facials' },
-  { name: 'Custom Nourishing Facial', price: 'From $75', image: '/services/catalog/basic-facial.webp', href: '/services#facials', dbName: 'Basic Facial', id: 'basic-facial', category: 'facials', categoryLabel: 'Facials' },
-  { name: 'Express Mini Facial (30 Min)', price: 'From $30', image: '/services/catalog/mini-facial.webp', href: '/services#facials', dbName: 'Mini Facial', id: 'mini-facial', category: 'facials', categoryLabel: 'Facials' },
-  { name: 'Underarm Wax', price: 'From $20', image: '/services/catalog/underarm.webp', href: '/services#waxing', dbName: 'Underarm', id: 'underarm', category: 'waxing', categoryLabel: 'Waxing' },
-  { name: 'Sideburns Wax', price: 'From $15', image: '/services/catalog/sideburns.webp', href: '/services#waxing', dbName: 'Sideburns', id: 'sideburns', category: 'waxing', categoryLabel: 'Waxing' },
-  { name: 'Upper Lip Wax', price: 'From $10', image: '/services/catalog/upper-lip.webp', href: '/services#waxing', dbName: 'Upper Lip', id: 'upper-lip', category: 'waxing', categoryLabel: 'Waxing' },
+  { name: 'Gel-X Nail Extensions', price: 'From $60', image: '/services/catalog/gelx.webp', href: '/services/nails', dbName: 'GelX', id: 'gelx', category: 'nails', categoryLabel: 'Nail Services' },
+  { name: 'Acrylic Nail Fill', price: 'From $35', image: '/services/catalog/fill.webp', href: '/services/nails', dbName: 'Fill', id: 'fill', category: 'nails', categoryLabel: 'Nail Services' },
+  { name: 'Acrylic Nail Rebalance', price: 'From $55', image: '/services/catalog/rebalance.webp', href: '/services/nails', dbName: 'Rebalance', id: 'rebalance', category: 'nails', categoryLabel: 'Nail Services' },
+  { name: 'Classic & Gel Manicure', price: 'From $40', image: '/services/catalog/manicure.webp', href: '/services/nails', dbName: 'Manicure', id: 'manicure', category: 'nails', categoryLabel: 'Nail Services' },
+  { name: 'Safe Nail Soak-Off (My Work)', price: 'From $30', image: '/services/catalog/soak-off-my-work.webp', href: '/services/nails', dbName: 'Soak Off (My Work)', id: 'soak-off-my-work', category: 'nails', categoryLabel: 'Nail Services' },
+  { name: 'Foreign Nail Soak-Off', price: 'From $50', image: '/services/catalog/foreign-soak-off.webp', href: '/services/nails', dbName: 'Foreign Soak Off', id: 'foreign-soak-off', category: 'nails', categoryLabel: 'Nail Services' },
+  { name: 'Classic Foot Soak Detox Pedicure', price: 'From $65', image: '/services/catalog/classic-foot-soak-detox.webp', href: '/services/pedicures', dbName: 'Classic Foot Soak Detox', id: 'classic-foot-soak-detox', category: 'pedicures', categoryLabel: 'Pedicures' },
+  { name: 'Full Set Acrylic Toes', price: 'From $45', image: '/services/catalog/acrylic-toes.webp', href: '/services/pedicures', dbName: 'Acrylic Toes', id: 'acrylic-toes', category: 'pedicures', categoryLabel: 'Pedicures' },
+  { name: 'Dimensional Foil Highlights', price: 'From $380', image: '/services/catalog/highlights.webp', href: '/services/hair', dbName: 'Highlights', id: 'highlights', category: 'haircolor', categoryLabel: 'Hair Color' },
+  { name: 'Solid One-Tone Hair Color', price: 'From $120', image: '/services/catalog/solid-one-tone.webp', href: '/services/hair', dbName: 'Solid One Tone', id: 'solid-one-tone', category: 'haircolor', categoryLabel: 'Hair Color' },
+  { name: 'Hair Gloss & Toner Refresh', price: 'From $65', image: '/services/catalog/gloss.webp', href: '/services/hair', dbName: 'Gloss', id: 'gloss', category: 'haircolor', categoryLabel: 'Hair Color' },
+  { name: 'Vivid & Fashion Hair Color', price: 'From $380', image: '/services/catalog/vivids.webp', href: '/services/hair', dbName: 'Vivids', id: 'vivids', category: 'haircolor', categoryLabel: 'Hair Color' },
+  { name: 'Creative Color & Color Melt', price: 'From $150', image: '/services/catalog/creative-color.webp', href: '/services/hair', dbName: 'Creative Color', id: 'creative-color', category: 'haircolor', categoryLabel: 'Hair Color' },
+  { name: "Women's Haircut & Blowout", price: 'From $65', image: '/services/catalog/womens-haircut.webp', href: '/services/hair', dbName: "Women's Haircut", id: 'womens-haircut', category: 'haircuts', categoryLabel: 'Haircuts' },
+  { name: 'Waxing Services', price: 'From $60', image: '/services/catalog/waxing-services.webp', href: '/services/waxing', dbName: 'Waxing Services', id: 'waxing-services', category: 'waxing', categoryLabel: 'Waxing' },
+  { name: 'Kids Haircut (Girls)', price: 'From $35', image: '/services/catalog/kids-haircut-girls.webp', href: '/services/hair', dbName: 'Kids Haircut (Girls)', id: 'kids-haircut-girls', category: 'haircuts', categoryLabel: 'Haircuts' },
+  { name: 'Kids Haircut (Boys)', price: 'From $35', image: '/services/catalog/kids-haircut-boys.webp', href: '/services/hair', dbName: 'Kids Haircut (Boys)', id: 'kids-haircut-boys', category: 'haircuts', categoryLabel: 'Haircuts' },
+  { name: 'Anti-Aging & Enzyme Facial', price: 'From $100', image: '/services/catalog/anti-aging-and-enzyme-facial.webp', href: '/services/facials', dbName: 'Anti-Aging & Enzyme Facial', id: 'anti-aging-and-enzyme-facial', category: 'facials', categoryLabel: 'Facials' },
+  { name: 'Custom Nourishing Facial', price: 'From $75', image: '/services/catalog/basic-facial.webp', href: '/services/facials', dbName: 'Basic Facial', id: 'basic-facial', category: 'facials', categoryLabel: 'Facials' },
+  { name: 'Express Mini Facial (30 Min)', price: 'From $30', image: '/services/catalog/mini-facial.webp', href: '/services/facials', dbName: 'Mini Facial', id: 'mini-facial', category: 'facials', categoryLabel: 'Facials' },
+  { name: 'Underarm Wax', price: 'From $20', image: '/services/catalog/underarm.webp', href: '/services/waxing', dbName: 'Underarm', id: 'underarm', category: 'waxing', categoryLabel: 'Waxing' },
+  { name: 'Sideburns Wax', price: 'From $15', image: '/services/catalog/sideburns.webp', href: '/services/waxing', dbName: 'Sideburns', id: 'sideburns', category: 'waxing', categoryLabel: 'Waxing' },
+  { name: 'Upper Lip Wax', price: 'From $10', image: '/services/catalog/upper-lip.webp', href: '/services/waxing', dbName: 'Upper Lip', id: 'upper-lip', category: 'waxing', categoryLabel: 'Waxing' },
 ];
 
 const SERVICE_CATEGORIES = [
@@ -141,6 +132,7 @@ interface HomeClientProps {
 }
 
 export default function HomeClient({ initialSliderImages, initialFeaturedServices, initialReviews, initialReviewStats }: HomeClientProps = {}) {
+  const router = useRouter();
   const [session, setSession] = useState<{ user?: { name?: string | null; email?: string | null } } | null>(null);
   const { t } = useTranslation();
   const [loyaltyCount, setLoyaltyCount] = useState(0);
@@ -172,7 +164,7 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
 
   // Reviews state
   const [reviewsList, setReviewsList] = useState<ReviewItem[]>(
-    initialReviews && initialReviews.length >= 15 ? initialReviews : INITIAL_REVIEWS
+    initialReviews && initialReviews.length >= 8 ? initialReviews : INITIAL_REVIEWS
   );
   const [reviewStats, setReviewStats] = useState<{ totalCount: number; googleTotalCount: number; setmoreTotalCount: number }>(
     initialReviewStats ?? { totalCount: 167, googleTotalCount: 51, setmoreTotalCount: 116 }
@@ -183,24 +175,6 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
   const introGridRef = useRef<HTMLDivElement | null>(null);
   const [loyaltyInView, setLoyaltyInView] = useState(true);
   const [previewStamps, setPreviewStamps] = useState<number>(PREVIEW_STAMPS);
-  const [belowFoldReady, setBelowFoldReady] = useState(false);
-
-  // Unlock below-the-fold images on first user interaction or scroll
-  useEffect(() => {
-    if (belowFoldReady) return;
-    let done = false;
-    const unlock = () => {
-      if (done) return;
-      done = true;
-      setBelowFoldReady(true);
-    };
-    const events = ['scroll', 'wheel', 'pointermove', 'pointerdown', 'touchstart', 'keydown'] as const;
-    events.forEach(ev => window.addEventListener(ev, unlock, { once: true, passive: true }));
-
-    return () => {
-      events.forEach(ev => window.removeEventListener(ev, unlock));
-    };
-  }, [belowFoldReady]);
 
   // Hydrate live loyalty card & birthday data on first user interaction
   useEffect(() => {
@@ -218,9 +192,16 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
               setmoreTotalCount: d.stats.setmoreTotalCount ?? 116,
             });
           }
-          if (Array.isArray(d?.reviews) && d.reviews.length >= 15) {
+          if (Array.isArray(d?.reviews) && d.reviews.length >= 8) {
             setReviewsList(
-              d.reviews.slice(0, 24).map((r: any) => ({
+              d.reviews.slice(0, 12).map((r: {
+                text: string;
+                createdAt: string | Date;
+                authorName?: string | null;
+                rating?: number | null;
+                source?: string | null;
+                user?: { name?: string | null } | null;
+              }) => ({
                 name: r.user?.name || r.authorName || 'Client',
                 text: r.text,
                 date: new Date(r.createdAt).toLocaleDateString('en-US', { month: 'short', year: 'numeric' }),
@@ -349,2226 +330,6 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
 
   return (
     <div className="home-v2-root" style={{ position: 'relative', zIndex: 1, overflowX: 'hidden' }}>
-      <style>{`
-        /* ============================================
-           SHARED TOKENS & BUTTONS (DARK GLAM BRAND)
-           ============================================ */
-        .home-v2-root {
-          --brand-pink: #ff2d87;
-          --brand-pink-deep: #d10f67;
-          --brand-pink-light: #FF6BA8;
-          --brand-star: #ffb800;
-          --brand-glass: rgba(255, 255, 255, 0.05);
-          --brand-border: rgba(255, 255, 255, 0.2);
-          --brand-border-pink: rgba(255, 45, 135, 0.5);
-        }
-
-        .eyebrow-pill {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          font-family: 'Poppins', sans-serif;
-          font-weight: 800;
-          font-size: 11.5px;
-          letter-spacing: 0.14em;
-          text-transform: uppercase;
-          color: #ff6ba8;
-          background: rgba(255, 45, 135, 0.12);
-          border: 1.5px solid rgba(255, 45, 135, 0.38);
-          padding: 6px 16px;
-          border-radius: 999px;
-          margin-bottom: 18px;
-        }
-
-        .eyebrow-pill.eyebrow-pink {
-          background: linear-gradient(135deg, #ff2d87 0%, #d10f67 100%);
-          color: #ffffff;
-          border-color: rgba(255, 255, 255, 0.25);
-        }
-
-        .section-h2 {
-          font-family: 'Poppins', sans-serif;
-          font-weight: 800;
-          font-size: clamp(1.85rem, 3.6vw, 2.85rem);
-          line-height: 1.12;
-          letter-spacing: -0.03em;
-          color: #ffffff;
-          margin: 0 0 22px;
-        }
-
-        .pop-btn-primary {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          gap: 8px;
-          min-height: 48px;
-          padding: 13px 28px;
-          border-radius: 999px;
-          background: linear-gradient(135deg, #ff2d87 0%, #d10f67 100%);
-          border: 1.5px solid rgba(255, 255, 255, 0.25);
-          color: #ffffff;
-          font-family: 'Poppins', sans-serif;
-          font-weight: 700;
-          font-size: 14.5px;
-          text-decoration: none;
-          cursor: pointer;
-          transition: transform 0.18s ease, box-shadow 0.18s ease;
-          white-space: nowrap;
-        }
-
-        .pop-btn-primary:hover {
-          transform: translate(-3px, -3px);
-          box-shadow: 6px 6px 0 #ff2d87;
-        }
-
-        .pop-btn-outline {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          gap: 8px;
-          min-height: 48px;
-          padding: 13px 28px;
-          border-radius: 999px;
-          background: rgba(24, 14, 20, 0.88);
-          border: 1.5px solid rgba(255, 255, 255, 0.22);
-          color: #ffffff;
-          font-family: 'Poppins', sans-serif;
-          font-weight: 700;
-          font-size: 14.5px;
-          text-decoration: none;
-          cursor: pointer;
-          transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
-          white-space: nowrap;
-        }
-
-        .pop-btn-outline:hover {
-          border-color: #ff2d87;
-          transform: translate(-3px, -3px);
-          box-shadow: 6px 6px 0 #ff2d87;
-        }
-
-        /* ============================================
-           2. HERO (CLEAN SPLIT + LIVE SLIDESHOW)
-           ============================================ */
-        .hero-fullbleed {
-          position: relative;
-          width: 100%;
-          margin-top: -76px;
-          padding: clamp(118px, 13vw, 152px) clamp(18px, 5vw, 64px) clamp(76px, 8vw, 108px);
-          overflow: hidden;
-          border-radius: 0 0 44px 44px;
-          border-bottom: 1.5px solid rgba(255, 45, 135, 0.35);
-          background: #0a0a0a;
-        }
-
-        .hero-bg-layer {
-          position: absolute;
-          inset: 0;
-          z-index: 0;
-          background-color: #0a0a0a;
-        }
-
-        .hero-bg-overlay {
-          position: absolute;
-          inset: 0;
-          background: transparent;
-        }
-
-        html.anim-ready .hero-bg-overlay {
-          background:
-            radial-gradient(circle at 82% 42%, rgba(255, 45, 135, 0.24) 0%, transparent 55%),
-            linear-gradient(90deg, rgba(10, 10, 10, 0.94) 0%, rgba(12, 8, 12, 0.86) 55%, rgba(14, 8, 13, 0.72) 100%),
-            linear-gradient(180deg, rgba(10, 10, 10, 0.65) 0%, rgba(10, 10, 10, 0.35) 50%, rgba(10, 10, 10, 0.92) 100%);
-        }
-
-        .hero-inner {
-          position: relative;
-          z-index: 2;
-          max-width: 1180px;
-          margin: 0 auto;
-          display: grid;
-          grid-template-columns: 1.15fr 0.85fr;
-          gap: clamp(28px, 4.5vw, 56px);
-          align-items: center;
-        }
-
-        @media (max-width: 920px) {
-          .hero-inner {
-            grid-template-columns: 1fr;
-            text-align: center;
-          }
-        }
-
-        .hero-copy-col {
-          display: flex;
-          flex-direction: column;
-          align-items: flex-start;
-        }
-
-        @media (max-width: 920px) {
-          .hero-copy-col {
-            align-items: center;
-          }
-        }
-
-        .hero-sticker-badge {
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          background: rgba(38, 12, 26, 0.9);
-          border: 1.5px solid rgba(255, 45, 135, 0.45);
-          border-radius: 999px;
-          padding: 7px 16px;
-          box-shadow: 0 4px 20px rgba(255, 45, 135, 0.2);
-          margin-bottom: 20px;
-        }
-
-        .hero-h1 {
-          font-family: 'Poppins', sans-serif;
-          font-weight: 800;
-          font-size: clamp(2.1rem, 4.1vw, 3.55rem);
-          line-height: 1.12;
-          letter-spacing: -0.03em;
-          color: #ffffff;
-          margin: 0 0 18px;
-          max-width: 15.5em;
-        }
-
-        .hero-hl-chip {
-          display: inline;
-          background: linear-gradient(135deg, #ff2d87 0%, #ff6ba8 55%, #ffb3d1 100%);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          background-clip: text;
-          text-decoration: underline;
-          text-decoration-color: rgba(255, 45, 135, 0.55);
-          text-decoration-thickness: 3px;
-          text-underline-offset: 6px;
-        }
-
-        .hero-addr-line {
-          display: inline-block;
-          font-family: 'Poppins', sans-serif;
-          font-weight: 700;
-          font-size: clamp(11.5px, 1.15vw, 13px);
-          color: #ff7eb3;
-          letter-spacing: 0.07em;
-          text-transform: uppercase;
-          line-height: 1.55;
-          background: rgba(255, 255, 255, 0.04);
-          border: 1px solid rgba(255, 255, 255, 0.12);
-          border-radius: 14px;
-          padding: 10px 16px;
-          margin: 0 0 20px;
-        }
-
-        .hero-tagline {
-          font-family: 'Poppins', sans-serif;
-          font-size: clamp(15.5px, 1.5vw, 18.5px);
-          font-weight: 400;
-          color: #e8dce3;
-          max-width: 36ch;
-          line-height: 1.55;
-          margin: 0 0 28px;
-        }
-
-        .hero-actions {
-          display: flex;
-          gap: 14px;
-          flex-wrap: wrap;
-          align-items: center;
-        }
-
-        @media (max-width: 920px) {
-          .hero-actions {
-            justify-content: center;
-          }
-        }
-
-        /* Framed Right-Column Slideshow Stage */
-        .hero-slider-stage {
-          position: relative;
-          width: 100%;
-          max-width: 440px;
-          margin: 0 auto;
-        }
-
-        .hero-slider-frame {
-          position: relative;
-          width: 100%;
-          aspect-ratio: 4 / 5;
-          border-radius: 28px;
-          overflow: hidden;
-          background: #141013;
-          border: 1.5px solid rgba(255, 255, 255, 0.24);
-          box-shadow: 6px 6px 0 #ff2d87, 0 24px 60px rgba(0, 0, 0, 0.65);
-          user-select: none;
-          touch-action: pan-y;
-        }
-
-        .hero-slide-item {
-          position: absolute;
-          inset: 0;
-          opacity: 0;
-          transform: scale(1.04);
-          transition: opacity 0.85s ease-in-out, transform 1.2s ease-out;
-          pointer-events: none;
-        }
-
-        .hero-slide-item.is-active {
-          opacity: 1;
-          transform: scale(1);
-          pointer-events: auto;
-        }
-
-        .hero-slider-vignette {
-          position: absolute;
-          inset: 0;
-          background: linear-gradient(180deg, rgba(10, 10, 10, 0.12) 0%, transparent 35%, transparent 65%, rgba(10, 10, 10, 0.78) 100%);
-          pointer-events: none;
-          z-index: 1;
-        }
-
-        .hero-slider-controls {
-          position: absolute;
-          left: 16px;
-          right: 16px;
-          bottom: 16px;
-          z-index: 3;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 12px;
-        }
-
-        .hero-slider-dots {
-          display: flex;
-          align-items: center;
-          gap: 6px;
-          background: rgba(10, 10, 10, 0.85);
-          border: 1px solid rgba(255, 255, 255, 0.16);
-          padding: 7px 12px;
-          border-radius: 999px;
-        }
-
-        .hero-slider-dot {
-          width: 8px;
-          height: 8px;
-          border-radius: 999px;
-          border: none;
-          padding: 0;
-          background: rgba(255, 255, 255, 0.32);
-          cursor: pointer;
-          transition: width 0.25s ease, background-color 0.25s ease;
-        }
-
-        .hero-slider-dot.is-active {
-          width: 24px;
-          background: #ff2d87;
-        }
-
-        .hero-slider-arrows {
-          display: flex;
-          gap: 8px;
-        }
-
-        .hero-slider-arrow {
-          width: 38px;
-          height: 38px;
-          border-radius: 50%;
-          background: rgba(10, 10, 10, 0.86);
-          border: 1.5px solid rgba(255, 255, 255, 0.22);
-          color: #ffffff;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-        }
-
-        .hero-slider-arrow:hover {
-          background: #ff2d87;
-          border-color: #ffffff;
-          transform: translateY(-2px);
-        }
-
-        .hero-big-star {
-          position: absolute;
-          right: -2vw;
-          bottom: -6vw;
-          font-size: clamp(180px, 28vw, 380px);
-          line-height: 1;
-          color: #ff2d87;
-          opacity: 0.1;
-          pointer-events: none;
-          user-select: none;
-          z-index: 1;
-          animation: heroStarSpin 40s linear infinite;
-        }
-
-        @keyframes heroStarSpin {
-          to { transform: rotate(360deg); }
-        }
-
-        /* ============================================
-           3. TICKER MARQUEE
-           ============================================ */
-        .ticker-bar {
-          background: linear-gradient(90deg, #14060e 0%, #1f0815 50%, #14060e 100%);
-          color: #ff2d87;
-          overflow: hidden;
-          margin-top: -24px;
-          position: relative;
-          z-index: 3;
-          transform: rotate(-1.2deg);
-          border-top: 1.5px solid rgba(255, 45, 135, 0.55);
-          border-bottom: 1.5px solid rgba(255, 45, 135, 0.55);
-          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
-        }
-
-        .ticker-track {
-          display: flex;
-          width: max-content;
-          animation: tickerScroll 26s linear infinite;
-          font-family: 'Poppins', sans-serif;
-          font-weight: 800;
-          font-size: clamp(15px, 1.8vw, 18px);
-          letter-spacing: 0.08em;
-          padding: 14px 0;
-          white-space: nowrap;
-        }
-
-        .ticker-track span {
-          padding-right: 3rem;
-          color: #ff6ba8;
-        }
-
-        @keyframes tickerScroll {
-          to { transform: translateX(-50%); }
-        }
-
-        /* ============================================
-           4. WELCOME / INTRO (ASYMMETRIC PHOTO BENTO)
-           ============================================ */
-        .section-shell {
-          padding: clamp(64px, 8vw, 108px) clamp(18px, 5vw, 64px);
-          content-visibility: auto;
-          contain-intrinsic-size: auto 850px;
-        }
-
-        .intro-editorial {
-          content-visibility: visible;
-          contain-intrinsic-size: auto;
-        }
-
-        .section-wrap {
-          max-width: 1180px;
-          margin: 0 auto;
-        }
-
-        .intro-header {
-          text-align: center;
-          max-width: 780px;
-          margin: 0 auto 42px;
-        }
-
-        .intro-bento-grid {
-          display: grid;
-          grid-template-columns: repeat(12, 1fr);
-          gap: 22px;
-        }
-
-        .intro-photo-card {
-          position: relative;
-          border-radius: 28px;
-          overflow: hidden;
-          background: linear-gradient(165deg, rgba(26, 14, 22, 0.92) 0%, rgba(14, 10, 13, 0.96) 100%);
-          border: 1.5px solid rgba(255, 255, 255, 0.14);
-          box-shadow: 0 18px 44px rgba(0, 0, 0, 0.5);
-          display: flex;
-          flex-direction: column;
-          transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
-        }
-
-        .intro-photo-card:hover {
-          transform: translate(-3px, -4px);
-          border-color: #ff2d87;
-          box-shadow: 6px 6px 0 #ff2d87, 0 24px 54px rgba(255, 45, 135, 0.2);
-        }
-
-        /* Asymmetric 7:5 + 5:7 magazine rhythm on desktop */
-        .intro-photo-card.card-span-7 {
-          grid-column: span 7;
-          display: grid;
-          grid-template-columns: 0.44fr 0.56fr;
-          align-items: stretch;
-        }
-
-        .intro-photo-card.card-span-7.card-reverse {
-          grid-template-columns: 0.56fr 0.44fr;
-        }
-
-        .intro-photo-card.card-span-5 {
-          grid-column: span 5;
-        }
-
-        @media (max-width: 980px) {
-          .intro-photo-card.card-span-7,
-          .intro-photo-card.card-span-7.card-reverse,
-          .intro-photo-card.card-span-5 {
-            grid-column: span 12;
-            display: flex;
-            flex-direction: column;
-          }
-        }
-
-        .intro-card-media {
-          position: relative;
-          min-height: 220px;
-          overflow: hidden;
-          background: #120a0f;
-        }
-
-        .intro-photo-card.card-span-7 .intro-card-media {
-          min-height: 100%;
-        }
-
-        @media (max-width: 980px) {
-          .intro-photo-card.card-span-7 .intro-card-media {
-            min-height: 230px;
-            order: -1;
-          }
-        }
-
-        .intro-card-img {
-          position: absolute;
-          inset: 0;
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          object-position: center 28%;
-          transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .intro-photo-card:hover .intro-card-img {
-          transform: scale(1.07);
-        }
-
-        /* Gradient melt between photo and dark glass body */
-        .intro-card-media-fade {
-          position: absolute;
-          inset: 0;
-          background: linear-gradient(180deg, rgba(14, 10, 13, 0.08) 0%, rgba(14, 10, 13, 0.25) 55%, rgba(18, 11, 16, 0.96) 100%);
-          pointer-events: none;
-        }
-
-        @media (min-width: 981px) {
-          .intro-photo-card.card-span-7:not(.card-reverse) .intro-card-media-fade {
-            background: linear-gradient(90deg, rgba(14, 10, 13, 0.05) 0%, rgba(14, 10, 13, 0.2) 55%, rgba(20, 12, 17, 0.96) 100%);
-          }
-          .intro-photo-card.card-span-7.card-reverse .intro-card-media-fade {
-            background: linear-gradient(270deg, rgba(14, 10, 13, 0.05) 0%, rgba(14, 10, 13, 0.2) 55%, rgba(20, 12, 17, 0.96) 100%);
-          }
-        }
-
-        .intro-card-num {
-          position: absolute;
-          top: 16px;
-          left: 16px;
-          z-index: 2;
-          width: 38px;
-          height: 38px;
-          border-radius: 50%;
-          background: rgba(12, 8, 11, 0.88);
-          border: 1.5px solid rgba(255, 45, 135, 0.55);
-          color: #ffffff;
-          font-family: 'Poppins', sans-serif;
-          font-weight: 800;
-          font-size: 12px;
-          letter-spacing: 0.04em;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45);
-        }
-
-        .intro-card-body {
-          display: flex;
-          align-items: center;
-          padding: clamp(22px, 2.6vw, 32px);
-          position: relative;
-          z-index: 2;
-        }
-
-        .intro-editorial p.intro-p {
-          font-family: 'Poppins', sans-serif;
-          color: #ded6dc;
-          font-size: clamp(14.5px, 1.1vw, 15.5px);
-          line-height: 1.78;
-          margin: 0;
-        }
-
-        .intro-editorial p.intro-p strong {
-          color: #ff7eb3;
-          font-weight: 600;
-        }
-
-        .rvl {
-          opacity: 1;
-          transform: none;
-          transition: opacity 0.65s ease, transform 0.65s ease;
-        }
-
-        .rvl.in {
-          opacity: 1;
-          transform: none;
-        }
-
-        /* ============================================
-           5. TESTIMONIALS (LUXURY SCORE MONUMENT + STAGE)
-           ============================================ */
-        .reviews-section {
-          position: relative;
-          background: #0e0a0d;
-          border-top: 1.5px solid rgba(255, 255, 255, 0.1);
-          border-bottom: 1.5px solid rgba(255, 255, 255, 0.1);
-        }
-
-        html.anim-ready .reviews-section {
-          background:
-            radial-gradient(circle at 18% 50%, rgba(255, 45, 135, 0.09) 0%, transparent 55%),
-            rgba(255, 255, 255, 0.018);
-        }
-
-        .reviews-split {
-          display: grid;
-          grid-template-columns: 0.88fr 1.32fr;
-          gap: clamp(28px, 4.5vw, 52px);
-          align-items: start;
-        }
-
-        @media (max-width: 920px) {
-          .reviews-split {
-            grid-template-columns: 1fr;
-          }
-        }
-
-        .reviews-left-col {
-          min-width: 0;
-          display: flex;
-          flex-direction: column;
-          justify-content: space-between;
-        }
-
-        .reviews-score-panel {
-          position: relative;
-          overflow: hidden;
-          min-height: 332px;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-          align-items: flex-start;
-          margin-top: 8px;
-          padding: 32px 28px 28px;
-          border-radius: 28px;
-          background:
-            radial-gradient(circle at 0% 0%, rgba(255, 184, 0, 0.14) 0%, transparent 55%),
-            radial-gradient(circle at 100% 100%, rgba(255, 45, 135, 0.18) 0%, transparent 60%),
-            linear-gradient(160deg, rgba(255, 255, 255, 0.06) 0%, rgba(255, 255, 255, 0.02) 100%);
-          border: 1.5px solid rgba(255, 255, 255, 0.16);
-          box-shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
-        }
-
-        .reviews-score-bg-photo {
-          position: absolute;
-          right: -12px;
-          bottom: -12px;
-          width: 170px;
-          height: 170px;
-          border-radius: 24px;
-          overflow: hidden;
-          opacity: 0.22;
-          pointer-events: none;
-          transform: rotate(-6deg);
-          border: 1px solid rgba(255, 255, 255, 0.2);
-        }
-
-        .reviews-giant-score {
-          font-family: 'Poppins', sans-serif;
-          font-weight: 900;
-          font-size: clamp(72px, 9vw, 118px);
-          line-height: 0.92;
-          letter-spacing: -0.05em;
-          background: linear-gradient(135deg, #ffffff 0%, #ffe6f2 55%, #ff6ba8 100%);
-          -webkit-background-clip: text;
-          -webkit-text-fill-color: transparent;
-          background-clip: text;
-          filter: drop-shadow(4px 4px 0 rgba(255, 45, 135, 0.38));
-          margin: 0 0 14px;
-        }
-
-        .reviews-verified-pill {
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          font-family: 'Poppins', sans-serif;
-          background: rgba(10, 10, 10, 0.55);
-          border: 1px solid rgba(255, 184, 0, 0.35);
-          border-radius: 999px;
-          padding: 7px 14px;
-          margin-top: 4px;
-        }
-
-        .reviews-note-stage {
-          position: relative;
-          min-width: 0;
-          width: 100%;
-          max-width: 100%;
-          display: flex;
-          flex-direction: column;
-          justify-content: center;
-        }
-
-        .tc-card {
-          position: relative;
-          width: 100%;
-          box-sizing: border-box;
-          border-radius: 28px;
-          padding: clamp(24px, 3vw, 32px);
-          background:
-            radial-gradient(circle at 0% 0%, rgba(255, 45, 135, 0.16) 0%, transparent 55%),
-            linear-gradient(165deg, rgba(28, 15, 24, 0.96) 0%, rgba(14, 10, 14, 0.98) 100%);
-          border: 1.5px solid rgba(255, 45, 135, 0.52);
-          box-shadow: 6px 6px 0 #ff2d87, 0 22px 52px rgba(0, 0, 0, 0.55);
-          transition: opacity 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
-          height: 304px;
-          display: flex;
-          flex-direction: column;
-          justify-content: space-between;
-          cursor: grab;
-          user-select: none;
-          touch-action: pan-y;
-        }
-
-        .tc-card.is-expanded {
-          height: auto;
-          min-height: 304px;
-        }
-
-        @media (max-width: 640px) {
-          .tc-card {
-            height: 326px;
-          }
-          .tc-card.is-expanded {
-            height: auto;
-            min-height: 326px;
-          }
-        }
-
-        .tc-card:hover {
-          box-shadow: 8px 8px 0 #ff2d87, 0 26px 60px rgba(255, 45, 135, 0.24);
-        }
-
-        .tc-card.anim-out {
-          opacity: 0;
-          transform: scale(0.98) translateY(6px);
-        }
-
-        .tc-card.anim-in {
-          opacity: 1;
-          transform: scale(1) translateY(0);
-        }
-
-        .tc-quote-mark {
-          font-family: Georgia, 'Times New Roman', serif;
-          font-size: 88px;
-          line-height: 0.75;
-          color: rgba(255, 45, 135, 0.32);
-          position: absolute;
-          top: 22px;
-          left: 26px;
-          pointer-events: none;
-          z-index: 0;
-          font-weight: 900;
-        }
-
-        .tc-text-wrap {
-          position: relative;
-          z-index: 1;
-          padding-top: 28px;
-          margin-bottom: 14px;
-          flex: 1;
-          display: flex;
-          flex-direction: column;
-          justify-content: flex-start;
-          align-items: flex-start;
-        }
-
-        .tc-text {
-          font-family: 'Poppins', sans-serif;
-          color: #f7f2f5;
-          font-size: clamp(15px, 1.38vw, 17px);
-          line-height: 1.65;
-          margin: 0;
-        }
-
-        .tc-text.is-clamped {
-          display: -webkit-box;
-          -webkit-line-clamp: 3;
-          -webkit-box-orient: vertical;
-          overflow: hidden;
-        }
-
-        .tc-expand-btn {
-          display: inline-flex;
-          align-items: center;
-          gap: 5px;
-          margin-top: 10px;
-          padding: 4px 12px;
-          border-radius: 999px;
-          background: rgba(255, 45, 135, 0.14);
-          border: 1px solid rgba(255, 133, 184, 0.38);
-          color: #ff8ab8;
-          font-family: 'Poppins', sans-serif;
-          font-size: 12px;
-          font-weight: 600;
-          cursor: pointer;
-          transition: background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
-        }
-
-        .tc-expand-btn:hover {
-          background: rgba(255, 45, 135, 0.26);
-          border-color: #ff8ab8;
-          color: #fff;
-        }
-
-        .tc-author {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 16px;
-          flex-wrap: wrap;
-          position: relative;
-          z-index: 1;
-          padding-top: 16px;
-          border-top: 1px solid rgba(255, 255, 255, 0.1);
-        }
-
-        .tc-author-left {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-        }
-
-        .tc-avatar {
-          width: 46px;
-          height: 46px;
-          border-radius: 50%;
-          background: linear-gradient(135deg, #ff2d87, #7928CA);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-family: 'Poppins', sans-serif;
-          font-weight: 800;
-          color: #fff;
-          font-size: 16px;
-          flex-shrink: 0;
-          border: 1.5px solid rgba(255, 255, 255, 0.32);
-          box-shadow: 0 6px 16px rgba(255, 45, 135, 0.35);
-        }
-
-        .tc-name {
-          font-family: 'Poppins', sans-serif;
-          font-weight: 700;
-          color: #fff;
-          font-size: 15.5px;
-          margin-bottom: 3px;
-        }
-
-        .tc-meta {
-          display: flex;
-          align-items: center;
-          gap: 6px;
-        }
-
-        .tc-stars {
-          display: flex;
-          gap: 2px;
-        }
-
-        .tc-date {
-          font-family: 'Poppins', sans-serif;
-          color: #c4bcc0;
-          font-size: 12px;
-        }
-
-        .tc-controls {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-        }
-
-        .tc-counter {
-          font-family: 'Poppins', sans-serif;
-          font-size: 12px;
-          font-weight: 700;
-          color: #ff85b8;
-          background: rgba(255, 45, 135, 0.12);
-          border: 1px solid rgba(255, 45, 135, 0.3);
-          padding: 5px 11px;
-          border-radius: 999px;
-          margin-right: 4px;
-        }
-
-        .tc-nav-btn {
-          width: 42px;
-          height: 42px;
-          border-radius: 50%;
-          background: rgba(255, 255, 255, 0.08);
-          border: 1.5px solid rgba(255, 255, 255, 0.22);
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          cursor: pointer;
-          color: #fff;
-          transition: all 0.2s ease;
-        }
-
-        .tc-nav-btn:hover {
-          background: #ff2d87;
-          border-color: #fff;
-          transform: translateY(-2px);
-          box-shadow: 3px 3px 0 rgba(255, 45, 135, 0.5);
-        }
-
-        .tc-setmore-badge,
-        .tc-google-badge {
-          position: absolute;
-          top: 18px;
-          right: 22px;
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          background: rgba(255, 255, 255, 0.08);
-          border: 1px solid rgba(255, 255, 255, 0.18);
-          border-radius: 999px;
-          padding: 5px 12px;
-          z-index: 2;
-        }
-
-        .tc-setmore-badge span,
-        .tc-google-badge span {
-          font-family: 'Poppins', sans-serif;
-          font-size: 10.5px;
-          font-weight: 500;
-          color: #d8d8d8;
-          letter-spacing: 0.2px;
-        }
-
-        .tc-setmore-badge span b,
-        .tc-google-badge span b {
-          color: #fff;
-          font-weight: 700;
-        }
-
-        /* Horizontal marquee of review sticker notes — strictly contained */
-        .reviews-marquee-wrap {
-          width: 100%;
-          max-width: 100%;
-          margin-top: 22px;
-          overflow: hidden;
-          padding: 8px 0 12px;
-          mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
-          -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 7%, #000 93%, transparent 100%);
-        }
-
-        .reviews-marquee-track {
-          display: flex;
-          gap: 14px;
-          width: max-content;
-          animation: reviewsNotesScroll 180s linear infinite;
-        }
-
-        .reviews-marquee-wrap:hover .reviews-marquee-track {
-          animation-play-state: paused;
-        }
-
-        @keyframes reviewsNotesScroll {
-          0% { transform: translateX(0); }
-          100% { transform: translateX(-50%); }
-        }
-
-        .mini-note-card {
-          width: 248px;
-          flex-shrink: 0;
-          background: linear-gradient(160deg, rgba(28, 18, 24, 0.95) 0%, rgba(18, 12, 16, 0.95) 100%);
-          border: 1.5px solid rgba(255, 255, 255, 0.14);
-          border-radius: 18px;
-          padding: 14px 16px;
-          cursor: pointer;
-          text-align: left;
-          color: #fff;
-          transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .mini-note-card:hover,
-        .mini-note-card.is-current {
-          border-color: #ff2d87;
-          background: linear-gradient(160deg, rgba(255, 45, 135, 0.16) 0%, rgba(255, 255, 255, 0.04) 100%);
-          transform: translateY(-3px);
-          box-shadow: 4px 4px 0 #ff2d87;
-        }
-
-        /* ============================================
-           6. PREMIUM BEAUTY SERVICES (28-SERVICE SEO SLIDER)
-           ============================================ */
-        .services-top-bar {
-          display: flex;
-          align-items: flex-end;
-          justify-content: space-between;
-          gap: 24px;
-          flex-wrap: wrap;
-          margin-bottom: 22px;
-        }
-
-        .services-filter-bar {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 16px;
-          flex-wrap: wrap;
-          margin-top: 22px;
-        }
-
-        .services-cat-pills {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          flex-wrap: wrap;
-        }
-
-        .services-cat-pill {
-          font-family: 'Poppins', sans-serif;
-          font-size: 12.5px;
-          font-weight: 700;
-          color: #dcd4da;
-          background: rgba(255, 255, 255, 0.04);
-          border: 1.5px solid rgba(255, 255, 255, 0.14);
-          border-radius: 999px;
-          padding: 8px 16px;
-          cursor: pointer;
-          transition: all 0.2s ease;
-        }
-
-        .services-cat-pill:hover {
-          border-color: rgba(255, 45, 135, 0.6);
-          color: #ffffff;
-        }
-
-        .services-cat-pill.is-active {
-          background: linear-gradient(135deg, #ff2d87 0%, #d10f67 100%);
-          border-color: rgba(255, 255, 255, 0.35);
-          color: #ffffff;
-          box-shadow: 3px 3px 0 rgba(255, 45, 135, 0.45);
-        }
-
-        .services-nav-arrows {
-          display: flex;
-          align-items: center;
-          gap: 10px;
-        }
-
-        .services-scroller {
-          display: flex;
-          gap: 20px;
-          overflow-x: auto;
-          scroll-behavior: smooth;
-          padding: 20px clamp(18px, 5vw, 64px) 40px;
-          margin: 0 calc(-1 * clamp(18px, 5vw, 64px));
-          scrollbar-width: none;
-        }
-
-        .services-scroller::-webkit-scrollbar {
-          display: none;
-        }
-
-        .poster-card {
-          flex: 0 0 min(78vw, 310px);
-          height: 430px;
-          position: relative;
-          overflow: hidden;
-          border-radius: 28px;
-          border: 1.5px solid rgba(255, 255, 255, 0.18);
-          background: #141013;
-          box-shadow: 0 16px 38px rgba(0, 0, 0, 0.55);
-          display: flex;
-          flex-direction: column;
-          justify-content: space-between;
-          padding: 20px 22px 22px;
-          transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.26s ease, border-color 0.26s ease;
-        }
-
-        /* CSS-only category filtering keeps all 28 service cards mounted in DOM for 100% Google indexing */
-        .poster-card.is-hidden-cat {
-          display: none;
-        }
-
-        .poster-card:hover {
-          transform: translate(-3px, -8px);
-          border-color: #ff2d87;
-          box-shadow: 6px 6px 0 #ff2d87, 0 22px 48px rgba(255, 45, 135, 0.24);
-        }
-
-        .poster-card-img {
-          position: absolute;
-          inset: 0;
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          z-index: 0;
-          transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .poster-card:hover .poster-card-img {
-          transform: scale(1.07);
-        }
-
-        .poster-card-overlay {
-          position: absolute;
-          inset: 0;
-          z-index: 1;
-          background: linear-gradient(
-            180deg,
-            rgba(10, 10, 10, 0.38) 0%,
-            rgba(10, 10, 10, 0.08) 34%,
-            rgba(18, 6, 14, 0.68) 64%,
-            rgba(10, 10, 10, 0.96) 100%
-          );
-        }
-
-        .poster-card-top {
-          position: relative;
-          z-index: 2;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 8px;
-        }
-
-        .poster-cat-badge {
-          font-family: 'Poppins', sans-serif;
-          font-size: 10.5px;
-          font-weight: 800;
-          letter-spacing: 0.1em;
-          text-transform: uppercase;
-          color: #ffffff;
-          background: rgba(12, 8, 11, 0.86);
-          border: 1px solid rgba(255, 255, 255, 0.22);
-          padding: 5px 11px;
-          border-radius: 999px;
-        }
-
-        .poster-price-pill {
-          font-family: 'Poppins', sans-serif;
-          font-size: 12px;
-          font-weight: 800;
-          color: #ffffff;
-          background: linear-gradient(135deg, #ff2d87 0%, #d10f67 100%);
-          border: 1px solid rgba(255, 255, 255, 0.28);
-          padding: 5px 12px;
-          border-radius: 999px;
-          box-shadow: 0 4px 14px rgba(255, 45, 135, 0.4);
-        }
-
-        .poster-card-content {
-          position: relative;
-          z-index: 2;
-        }
-
-        .poster-title {
-          font-family: 'Poppins', sans-serif;
-          font-weight: 800;
-          font-size: 21px;
-          line-height: 1.18;
-          letter-spacing: -0.02em;
-          color: #ffffff;
-          margin: 0 0 6px;
-          text-shadow: 0 2px 8px rgba(0, 0, 0, 0.8);
-        }
-
-        .poster-price {
-          display: block;
-          font-family: 'Poppins', sans-serif;
-          font-weight: 700;
-          font-size: 14.5px;
-          color: #ff7eb3;
-          margin: 0 0 14px;
-        }
-
-        .poster-actions {
-          display: flex;
-          gap: 10px;
-        }
-
-        .poster-btn-details {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          min-height: 44px;
-          padding: 8px 18px;
-          border-radius: 999px;
-          border: 1.5px solid rgba(255, 255, 255, 0.28);
-          background: rgba(20, 12, 17, 0.85);
-          color: #ffffff;
-          font-family: 'Poppins', sans-serif;
-          font-weight: 600;
-          font-size: 13px;
-          text-decoration: none;
-          transition: all 0.18s ease;
-        }
-
-        .poster-btn-details:hover {
-          border-color: #ff2d87;
-          background: rgba(255, 45, 135, 0.18);
-        }
-
-        .poster-btn-book {
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          min-height: 44px;
-          padding: 8px 20px;
-          border-radius: 999px;
-          border: 1.5px solid rgba(255, 255, 255, 0.22);
-          background: linear-gradient(135deg, #ff2d87 0%, #d10f67 100%);
-          color: #ffffff;
-          font-family: 'Poppins', sans-serif;
-          font-weight: 700;
-          font-size: 13px;
-          text-decoration: none;
-          transition: all 0.18s ease;
-        }
-
-        .poster-btn-book:hover {
-          transform: translate(-2px, -2px);
-          box-shadow: 4px 4px 0 #ffffff;
-        }
-
-        /* ============================================
-           7 & 8. COMPLETE SALON MENU PANEL & DIRECTORY
-           ============================================ */
-        .menu-dark-panel {
-          position: relative;
-          background: #140b11;
-          border: 1.5px solid rgba(255, 255, 255, 0.16);
-          border-radius: 40px;
-          margin: 0 clamp(8px, 2vw, 24px);
-          padding: clamp(44px, 7vw, 88px) clamp(16px, 4.5vw, 56px);
-          box-shadow: 0 28px 72px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-          overflow: hidden;
-          content-visibility: auto;
-          contain-intrinsic-size: auto 2400px;
-        }
-
-        html.anim-ready .menu-dark-panel {
-          background:
-            radial-gradient(circle at 12% 8%, rgba(255, 45, 135, 0.16) 0%, transparent 45%),
-            radial-gradient(circle at 88% 92%, rgba(255, 107, 168, 0.12) 0%, transparent 45%),
-            linear-gradient(165deg, rgba(24, 12, 20, 0.96) 0%, rgba(12, 8, 12, 0.98) 100%);
-        }
-
-        .menu-header-block {
-          margin-bottom: 36px;
-        }
-
-        .menu-eyebrow {
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          padding: 7px 16px;
-          border-radius: 999px;
-          background: rgba(255, 45, 135, 0.14);
-          border: 1px solid rgba(255, 45, 135, 0.45);
-          color: #ff85bc;
-          font-family: 'Poppins', sans-serif;
-          font-weight: 700;
-          font-size: 11.5px;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-          line-height: 1.4;
-          margin: 0 0 16px;
-        }
-
-        .menu-accordions-stack {
-          display: flex;
-          flex-direction: column;
-          gap: 16px;
-        }
-
-        .menu-accordion {
-          background: rgba(255, 255, 255, 0.03);
-          border: 1.5px solid rgba(255, 255, 255, 0.12);
-          border-radius: 26px;
-          padding: 0 clamp(16px, 3vw, 28px);
-          transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
-        }
-
-        .menu-accordion[open] {
-          background: rgba(255, 255, 255, 0.045);
-          border-color: rgba(255, 45, 135, 0.48);
-          box-shadow: 0 18px 44px rgba(0, 0, 0, 0.42), 0 0 28px rgba(255, 45, 135, 0.1);
-        }
-
-        .menu-summary {
-          list-style: none;
-          cursor: pointer;
-          padding: clamp(18px, 2.5vw, 26px) 0;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 14px;
-          user-select: none;
-        }
-
-        .menu-summary::-webkit-details-marker {
-          display: none;
-        }
-
-        .menu-summary-left {
-          display: flex;
-          align-items: center;
-          gap: 14px;
-          min-width: 0;
-          flex-wrap: wrap;
-        }
-
-        .menu-cat-num {
-          width: 36px;
-          height: 36px;
-          border-radius: 11px;
-          background: rgba(255, 45, 135, 0.16);
-          border: 1px solid rgba(255, 45, 135, 0.45);
-          color: #ff7eb3;
-          font-family: 'Poppins', sans-serif;
-          font-weight: 800;
-          font-size: 13px;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-        }
-
-        .menu-accordion[open] .menu-cat-num {
-          background: linear-gradient(135deg, #ff2d87 0%, #d10f67 100%);
-          border-color: rgba(255, 255, 255, 0.35);
-          color: #ffffff;
-          box-shadow: 0 4px 12px rgba(255, 45, 135, 0.4);
-        }
-
-        .menu-summary h3 {
-          font-family: 'Poppins', sans-serif;
-          font-weight: 800;
-          font-size: clamp(20px, 3.2vw, 32px);
-          line-height: 1.15;
-          letter-spacing: -0.03em;
-          color: #ffffff;
-          margin: 0;
-          transition: color 0.2s ease;
-        }
-
-        .menu-accordion[open] .menu-summary h3 {
-          color: #ff85bc;
-        }
-
-        .menu-cat-count {
-          display: inline-flex;
-          align-items: center;
-          padding: 4px 11px;
-          border-radius: 999px;
-          background: rgba(255, 255, 255, 0.06);
-          border: 1px solid rgba(255, 255, 255, 0.14);
-          font-family: 'Poppins', sans-serif;
-          font-weight: 700;
-          font-size: 11.5px;
-          color: #d6c5cf;
-          white-space: nowrap;
-        }
-
-        .menu-summary-plus {
-          width: 40px;
-          height: 40px;
-          border-radius: 50%;
-          background: rgba(255, 255, 255, 0.06);
-          border: 1.5px solid rgba(255, 255, 255, 0.18);
-          font-family: 'Poppins', sans-serif;
-          font-weight: 700;
-          font-size: 24px;
-          line-height: 1;
-          color: #ffffff;
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          transition: transform 0.25s ease, background 0.2s ease, border-color 0.2s ease;
-          flex-shrink: 0;
-        }
-
-        .menu-accordion[open] .menu-summary-plus {
-          transform: rotate(45deg);
-          background: #ff2d87;
-          border-color: rgba(255, 255, 255, 0.4);
-        }
-
-        .menu-list {
-          list-style: none;
-          padding: 4px 0 24px;
-          margin: 0;
-          border-top: 1px solid rgba(255, 255, 255, 0.1);
-          display: grid;
-          grid-template-columns: repeat(2, minmax(0, 1fr));
-          gap: 10px;
-        }
-
-        @media (max-width: 860px) {
-          .menu-list {
-            grid-template-columns: 1fr;
-          }
-        }
-
-        .menu-row-link {
-          display: flex;
-          justify-content: space-between;
-          align-items: center;
-          gap: 12px;
-          min-height: 62px;
-          padding: 10px 14px 10px 10px;
-          border-radius: 16px;
-          background: rgba(10, 6, 10, 0.48);
-          border: 1px solid rgba(255, 255, 255, 0.09);
-          font-family: 'Poppins', sans-serif;
-          font-size: clamp(14.5px, 1.5vw, 16px);
-          font-weight: 600;
-          color: #f4eef2;
-          text-decoration: none;
-          transition: background 0.2s ease, transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .menu-row-link:hover {
-          background: rgba(255, 45, 135, 0.16);
-          border-color: #ff2d87;
-          color: #ffffff;
-          transform: translateY(-2px);
-          box-shadow: 4px 4px 0 #ff2d87;
-        }
-
-        .menu-row-left {
-          display: flex;
-          align-items: center;
-          gap: 12px;
-          min-width: 0;
-        }
-
-        .menu-row-thumb {
-          width: 44px;
-          height: 44px;
-          border-radius: 12px;
-          object-fit: cover;
-          border: 1px solid rgba(255, 255, 255, 0.22);
-          flex-shrink: 0;
-          background: #1a0f16;
-        }
-
-        .menu-row-name {
-          line-height: 1.3;
-          overflow-wrap: break-word;
-        }
-
-        .menu-row-right {
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          flex-shrink: 0;
-        }
-
-        .menu-row-right::after {
-          content: '›';
-          color: #ff85bc;
-          font-size: 19px;
-          font-weight: 700;
-          line-height: 1;
-        }
-
-        .menu-row-price {
-          font-family: 'Poppins', sans-serif;
-          font-weight: 800;
-          font-size: 13px;
-          color: #ff85bc;
-          background: rgba(255, 45, 135, 0.14);
-          border: 1px solid rgba(255, 45, 135, 0.35);
-          padding: 5px 11px;
-          border-radius: 999px;
-          white-space: nowrap;
-          transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
-        }
-
-        .menu-row-link:hover .menu-row-price {
-          background: #ff2d87;
-          border-color: #ffffff;
-          color: #ffffff;
-        }
-
-        .menu-two-col {
-          display: grid;
-          grid-template-columns: 1.15fr 0.85fr;
-          gap: 22px;
-          margin-top: 32px;
-        }
-
-        @media (max-width: 880px) {
-          .menu-two-col {
-            grid-template-columns: 1fr;
-          }
-        }
-
-        .menu-subcol {
-          background: rgba(255, 255, 255, 0.035);
-          border: 1.5px solid rgba(255, 255, 255, 0.13);
-          border-radius: 26px;
-          padding: clamp(22px, 3.5vw, 32px);
-          box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
-        }
-
-        .menu-subcol h3 {
-          font-family: 'Poppins', sans-serif;
-          font-weight: 800;
-          font-size: clamp(19px, 2.2vw, 23px);
-          letter-spacing: -0.02em;
-          color: #ffffff;
-          margin: 0 0 12px;
-          display: flex;
-          align-items: center;
-          gap: 10px;
-        }
-
-        .sticker-chip-group {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 10px;
-          margin-top: 16px;
-        }
-
-        .sticker-chip {
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          min-height: 42px;
-          padding: 9px 16px;
-          border-radius: 999px;
-          border: 1.5px solid rgba(255, 255, 255, 0.16);
-          background: rgba(15, 9, 14, 0.65);
-          color: #f5ebf0;
-          font-family: 'Poppins', sans-serif;
-          font-weight: 600;
-          font-size: 13.5px;
-          text-decoration: none;
-          transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
-        }
-
-        .sticker-chip::before {
-          content: '•';
-          color: #ff2d87;
-          font-size: 13px;
-          line-height: 1;
-        }
-
-        .sticker-chip:hover {
-          background: linear-gradient(135deg, #ff2d87 0%, #d10f67 100%);
-          border-color: rgba(255, 255, 255, 0.4);
-          color: #ffffff;
-          transform: translate(-2px, -2px);
-          box-shadow: 4px 4px 0 #ffffff;
-        }
-
-        .sticker-chip:hover::before {
-          color: #ffffff;
-        }
-
-        /* ============================================
-           9. LOYALTY CARD (2-COLUMN VIP CLUB SHOWCASE + REAL HELLO KITTY STAMPS)
-           ============================================ */
-        .loyalty-showcase-shell {
-          position: relative;
-          padding-top: clamp(44px, 5vw, 64px);
-          padding-bottom: clamp(44px, 5vw, 64px);
-          content-visibility: auto;
-          contain-intrinsic-size: auto 760px;
-        }
-
-        .bridal-authority-shell {
-          padding-top: clamp(44px, 5vw, 64px);
-          padding-bottom: clamp(48px, 6vw, 76px);
-        }
-
-        .editorial-section-divider {
-          max-width: 1180px;
-          margin: 0 auto;
-          padding: 0 clamp(18px, 5vw, 64px);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 14px;
-          pointer-events: none;
-          user-select: none;
-        }
-
-        .editorial-divider-line {
-          flex: 1;
-          height: 1px;
-          background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.12) 50%, rgba(255, 45, 135, 0.32) 100%);
-        }
-
-        .editorial-divider-line.is-right {
-          background: linear-gradient(90deg, rgba(255, 45, 135, 0.32) 0%, rgba(255, 255, 255, 0.12) 50%, transparent 100%);
-        }
-
-        .editorial-divider-dot {
-          width: 5px;
-          height: 5px;
-          border-radius: 50%;
-          background: rgba(255, 45, 135, 0.55);
-          box-shadow: 0 0 10px rgba(255, 45, 135, 0.5);
-          flex-shrink: 0;
-        }
-
-        .loyalty-split {
-          display: grid;
-          grid-template-columns: 1.05fr 0.95fr;
-          gap: clamp(32px, 5vw, 64px);
-          align-items: center;
-          background: #140910;
-          border: 1.5px solid rgba(255, 45, 120, 0.28);
-          border-radius: 38px;
-          padding: clamp(32px, 5vw, 56px);
-          box-shadow: 0 28px 72px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-          position: relative;
-          overflow: hidden;
-        }
-
-        html.anim-ready .loyalty-split {
-          background:
-            radial-gradient(circle at 82% 24%, rgba(255, 45, 120, 0.16) 0%, transparent 48%),
-            radial-gradient(circle at 14% 84%, rgba(212, 175, 55, 0.1) 0%, transparent 45%),
-            linear-gradient(155deg, rgba(26, 11, 20, 0.86) 0%, rgba(12, 7, 12, 0.94) 100%);
-        }
-
-        @media (max-width: 960px) {
-          .loyalty-split {
-            grid-template-columns: 1fr;
-            padding: 28px 20px 32px;
-          }
-        }
-
-        .loyalty-pitch-col {
-          display: flex;
-          flex-direction: column;
-          align-items: flex-start;
-          text-align: left;
-          min-width: 0;
-        }
-
-        .loyalty-perks-stack {
-          display: flex;
-          flex-direction: column;
-          gap: 12px;
-          width: 100%;
-          margin: 24px 0 28px;
-        }
-
-        .loyalty-perk-card {
-          display: flex;
-          align-items: flex-start;
-          gap: 14px;
-          padding: 15px 18px;
-          border-radius: 20px;
-          background: rgba(255, 255, 255, 0.035);
-          border: 1px solid rgba(255, 255, 255, 0.11);
-          transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
-        }
-
-        .loyalty-perk-card:hover {
-          transform: translateX(4px);
-          border-color: rgba(255, 45, 120, 0.45);
-          background: rgba(255, 45, 120, 0.08);
-        }
-
-        .loyalty-perk-icon {
-          width: 42px;
-          height: 42px;
-          border-radius: 13px;
-          background: linear-gradient(135deg, rgba(255, 45, 120, 0.22), rgba(255, 107, 168, 0.1));
-          border: 1px solid rgba(255, 45, 120, 0.45);
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          font-size: 19px;
-          flex-shrink: 0;
-        }
-
-        .loyalty-perk-icon.is-gold {
-          background: linear-gradient(135deg, rgba(212, 175, 55, 0.24), rgba(255, 215, 0, 0.08));
-          border-color: rgba(212, 175, 55, 0.55);
-        }
-
-        .loyalty-perk-title {
-          font-family: 'Poppins', sans-serif;
-          font-weight: 800;
-          font-size: 15px;
-          color: #ffffff;
-          margin: 0 0 3px;
-          display: flex;
-          align-items: center;
-          gap: 8px;
-          flex-wrap: wrap;
-        }
-
-        .loyalty-perk-tag {
-          font-size: 10px;
-          font-weight: 800;
-          letter-spacing: 0.06em;
-          text-transform: uppercase;
-          padding: 2px 8px;
-          border-radius: 999px;
-          background: rgba(255, 45, 120, 0.2);
-          color: #ff85bc;
-          border: 1px solid rgba(255, 45, 120, 0.4);
-        }
-
-        .loyalty-perk-tag.is-gold {
-          background: rgba(212, 175, 55, 0.2);
-          color: #FFD700;
-          border-color: rgba(212, 175, 55, 0.45);
-        }
-
-        .loyalty-perk-desc {
-          font-family: 'Poppins', sans-serif;
-          font-size: 13px;
-          line-height: 1.5;
-          color: #cbbbc4;
-          margin: 0;
-        }
-
-        .loyalty-cta-row {
-          display: flex;
-          align-items: center;
-          gap: 14px;
-          flex-wrap: wrap;
-        }
-
-        .loyalty-wallet-badge {
-          display: inline-flex;
-          align-items: center;
-          gap: 8px;
-          padding: 10px 16px;
-          border-radius: 999px;
-          background: rgba(10, 6, 10, 0.72);
-          border: 1px solid rgba(255, 255, 255, 0.16);
-          font-family: 'Poppins', sans-serif;
-          font-size: 12px;
-          font-weight: 600;
-          color: #e2d4dc;
-        }
-
-        .loyalty-perspective {
-          position: relative;
-          padding-top: 38px;
-        }
-        .loyalty-perspective:hover {
-          perspective: 1100px;
-        }
-
-        .loyalty-ambient-glow {
-          position: absolute;
-          inset: -32px;
-          background: radial-gradient(circle at 50% 50%, rgba(255, 45, 120, 0.24) 0%, rgba(212, 175, 55, 0.1) 42%, transparent 72%);
-          pointer-events: none;
-          z-index: 0;
-        }
-
-        /* Peeking 24k Gold Glam Insider Card behind the main card */
-        .loyalty-insider-peek {
-          position: absolute;
-          top: 0;
-          right: 4px;
-          left: 24px;
-          max-width: 446px;
-          margin: 0 auto;
-          height: 110px;
-          border-radius: 26px;
-          background: linear-gradient(145deg, #161108 0%, #241b09 50%, #120d05 100%);
-          border: 1.5px solid rgba(212, 175, 55, 0.55);
-          box-shadow: 0 12px 32px rgba(0, 0, 0, 0.65), 0 0 24px rgba(212, 175, 55, 0.18);
-          transform: rotate(1.8deg) translateY(-4px);
-          padding: 11px 18px;
-          display: flex;
-          align-items: flex-start;
-          justify-content: space-between;
-          pointer-events: none;
-          z-index: 1;
-        }
-
-        @media (max-width: 560px) {
-          .loyalty-insider-peek {
-            right: 0;
-            left: 12px;
-            transform: rotate(1.4deg) translateY(-4px);
-          }
-        }
-
-        .loyalty-card-physical {
-          position: relative;
-          z-index: 2;
-          max-width: 470px;
-          margin: 0 auto;
-          border-radius: 28px;
-          background:
-            radial-gradient(circle at 18% 12%, rgba(255, 45, 120, 0.14) 0%, transparent 52%),
-            radial-gradient(circle at 85% 88%, rgba(212, 175, 55, 0.08) 0%, transparent 48%),
-            linear-gradient(145deg, #1a0a12 0%, #220d1b 45%, #150716 100%);
-          border: 1.5px solid rgba(255, 45, 120, 0.42);
-          padding: 24px 22px 20px;
-          box-shadow:
-            0 26px 68px rgba(0, 0, 0, 0.78),
-            0 0 44px rgba(255, 45, 120, 0.18),
-            inset 0 1px 0 rgba(255, 255, 255, 0.12);
-          transition: transform 0.16s ease-out, border-color 0.3s ease, box-shadow 0.3s ease;
-          overflow: hidden;
-          text-align: center;
-        }
-
-        .loyalty-card-physical.is-gold-ready {
-          border-color: rgba(255, 215, 0, 0.65);
-          box-shadow:
-            0 26px 68px rgba(0, 0, 0, 0.78),
-            0 0 56px rgba(255, 215, 0, 0.26),
-            inset 0 1px 0 rgba(255, 215, 0, 0.25);
-        }
-
-        .loyalty-top-glow-line {
-          position: absolute;
-          top: 0;
-          left: 8%;
-          right: 8%;
-          height: 1.5px;
-          background: linear-gradient(90deg, transparent, rgba(255, 45, 120, 0.75) 35%, rgba(255, 160, 205, 0.95) 50%, rgba(255, 45, 120, 0.75) 65%, transparent);
-          z-index: 3;
-        }
-
-        .loyalty-shimmer-sweep {
-          position: absolute;
-          top: -25%;
-          left: 0;
-          width: 65%;
-          height: 150%;
-          background: linear-gradient(
-            90deg,
-            transparent 0%,
-            rgba(255, 255, 255, 0.02) 28%,
-            rgba(255, 182, 217, 0.09) 50%,
-            rgba(255, 255, 255, 0.02) 72%,
-            transparent 100%
-          );
-          pointer-events: none;
-          z-index: 2;
-          opacity: 0;
-          transform: translateX(-160%) skewX(-18deg);
-          transition: transform 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
-        }
-        .loyalty-card-physical:hover .loyalty-shimmer-sweep {
-          opacity: 1;
-          transform: translateX(250%) skewX(-18deg);
-        }
-
-        .loyalty-hk-watermark {
-          position: absolute;
-          bottom: -12px;
-          right: -10px;
-          width: 138px;
-          height: 138px;
-          opacity: 0.14;
-          pointer-events: none;
-          user-select: none;
-          z-index: 0;
-        }
-
-        .loyalty-stamps-grid {
-          position: relative;
-          z-index: 2;
-          display: grid;
-          grid-template-columns: repeat(5, 1fr);
-          gap: 10px 8px;
-          max-width: 360px;
-          margin: 14px auto 14px;
-          justify-items: center;
-        }
-
-        @media (max-width: 440px) {
-          .loyalty-stamps-grid {
-            gap: 8px 5px;
-          }
-        }
-
-        .stamp-slot {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 3px;
-          background: none;
-          border: none;
-          padding: 0;
-          cursor: pointer;
-        }
-
-        .stamp-circle {
-          width: 48px;
-          height: 48px;
-          border-radius: 50%;
-          flex-shrink: 0;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          transform: scale(1);
-          opacity: 1;
-          position: relative;
-          transition: transform 0.2s ease, box-shadow 0.2s ease;
-        }
-
-        .stamp-slot:hover .stamp-circle {
-          transform: scale(1.08) !important;
-        }
-
-        @media (max-width: 440px) {
-          .stamp-circle {
-            width: 42px;
-            height: 42px;
-          }
-        }
-
-        .stamp-circle.is-filled {
-          background: linear-gradient(135deg, #FF2D78 0%, #FF6BA8 100%);
-          border: 2px solid rgba(255, 133, 188, 0.78);
-          box-shadow: 0 0 16px rgba(255, 45, 120, 0.45), 0 4px 10px rgba(0, 0, 0, 0.38);
-        }
-
-        .stamp-circle.is-filled.is-last-earned {
-          background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
-          border: 2px solid rgba(255, 255, 255, 0.85);
-          box-shadow: 0 0 20px rgba(255, 215, 0, 0.65), 0 4px 12px rgba(0, 0, 0, 0.45);
-        }
-
-        .stamp-circle.is-dashed {
-          background: rgba(255, 255, 255, 0.035);
-          border: 1.5px dashed rgba(255, 255, 255, 0.2);
-          color: rgba(255, 255, 255, 0.28);
-        }
-
-        .stamp-circle.is-last-slot {
-          background: rgba(255, 215, 0, 0.07);
-          border: 1.5px dashed rgba(255, 215, 0, 0.48);
-          color: #FFD700;
-          box-shadow: 0 0 14px rgba(255, 215, 0, 0.14);
-        }
-
-        .stamp-num-label {
-          font-family: 'Poppins', sans-serif;
-          font-size: 9px;
-          font-weight: 700;
-          letter-spacing: 0.03em;
-          color: rgba(255, 255, 255, 0.32);
-        }
-
-        .stamp-slot.is-earned .stamp-num-label {
-          color: #ff6ba8;
-        }
-
-        .stamp-slot.is-reward .stamp-num-label {
-          color: #FFD700;
-        }
-
-        .loyalty-card-physical.go .stamp-circle {
-          transform: scale(1);
-          opacity: 1;
-        }
-
-        @keyframes stampPopIn {
-          to {
-            transform: scale(1);
-            opacity: 1;
-          }
-        }
-
-        .loyalty-footer-bar {
-          position: relative;
-          z-index: 2;
-          border-top: 1px solid rgba(255, 45, 120, 0.16);
-          margin-top: 14px;
-          padding-top: 12px;
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          text-align: left;
-        }
-
-        @keyframes bowFloat { 0%,100%{transform:translateY(0) rotate(-4deg);} 50%{transform:translateY(-5px) rotate(4deg);} }
-        @keyframes bowPulse { 0%,100%{transform:scale(1) rotate(3deg);opacity:.85;} 50%{transform:scale(1.12) rotate(-3deg);opacity:1;} }
-
-        /* ============================================
-           10. BRIDAL / AUTHORITY (EDITORIAL PHOTO CARDS + AREA PILLS)
-           ============================================ */
-        .bridal-showcase-panel {
-          position: relative;
-          border-radius: 40px;
-          max-width: 1180px;
-          margin: 0 auto;
-          padding: clamp(48px, 7vw, 88px) clamp(18px, 4.5vw, 56px);
-          background: #130910;
-          border: 1.5px solid rgba(255, 45, 135, 0.36);
-          box-shadow: 0 28px 72px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.12);
-          overflow: hidden;
-        }
-
-        html.anim-ready .bridal-showcase-panel {
-          background:
-            radial-gradient(circle at 50% 0%, rgba(255, 45, 135, 0.2) 0%, transparent 52%),
-            radial-gradient(circle at 85% 90%, rgba(212, 175, 55, 0.12) 0%, transparent 48%),
-            linear-gradient(165deg, rgba(24, 11, 19, 0.94) 0%, rgba(11, 7, 11, 0.97) 100%);
-        }
-
-        .bridal-bg-ambient {
-          position: absolute;
-          inset: 0;
-          opacity: 0.11;
-          pointer-events: none;
-          z-index: 0;
-        }
-
-        .bridal-tri-grid {
-          position: relative;
-          z-index: 2;
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 24px;
-          margin: 44px 0 48px;
-          text-align: left;
-          align-items: stretch;
-        }
-
-        .bridal-glass-card {
-          position: relative;
-          display: flex;
-          flex-direction: column;
-          background: rgba(18, 10, 16, 0.94);
-          border: 1.5px solid rgba(255, 255, 255, 0.15);
-          border-radius: 28px;
-          overflow: hidden;
-          box-shadow: 0 20px 48px rgba(0, 0, 0, 0.55);
-          transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
-        }
-
-        .bridal-glass-card:hover {
-          transform: translateY(-6px);
-          border-color: #ff2d87;
-          box-shadow: 6px 6px 0 #ff2d87, 0 24px 56px rgba(0, 0, 0, 0.65);
-        }
-
-        .bridal-glass-card.is-middle {
-          transform: translateY(-12px);
-          background: linear-gradient(165deg, rgba(42, 14, 29, 0.95) 0%, rgba(20, 9, 16, 0.96) 100%);
-          border-color: rgba(255, 45, 135, 0.58);
-          box-shadow: 6px 6px 0 #ff2d87, 0 24px 60px rgba(255, 45, 135, 0.24);
-        }
-
-        .bridal-glass-card.is-middle:hover {
-          transform: translateY(-16px);
-          border-color: #ff6ba8;
-          box-shadow: 8px 8px 0 #ff2d87, 0 28px 64px rgba(255, 45, 135, 0.32);
-        }
-
-        .bridal-card-media {
-          position: relative;
-          width: 100%;
-          height: 220px;
-          overflow: hidden;
-          background: #160c12;
-          flex-shrink: 0;
-        }
-
-        .bridal-card-img {
-          position: absolute;
-          inset: 0;
-          width: 100%;
-          height: 100%;
-          object-fit: cover;
-          object-position: center 22%;
-          transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
-        }
-
-        .bridal-glass-card:hover .bridal-card-img {
-          transform: scale(1.06);
-        }
-
-        .bridal-card-media-fade {
-          position: absolute;
-          inset: 0;
-          background: linear-gradient(180deg, rgba(10, 6, 9, 0.25) 0%, transparent 40%, rgba(18, 10, 16, 0.96) 100%);
-          pointer-events: none;
-        }
-
-        .bridal-glass-card.is-middle .bridal-card-media-fade {
-          background: linear-gradient(180deg, rgba(10, 6, 9, 0.2) 0%, transparent 40%, rgba(36, 12, 25, 0.96) 100%);
-        }
-
-        .bridal-card-badge {
-          position: absolute;
-          top: 14px;
-          left: 14px;
-          z-index: 2;
-          display: inline-flex;
-          align-items: center;
-          gap: 6px;
-          padding: 5px 12px;
-          border-radius: 999px;
-          background: rgba(12, 7, 11, 0.9);
-          border: 1px solid rgba(255, 255, 255, 0.22);
-          font-family: 'Poppins', sans-serif;
-          font-size: 10.5px;
-          font-weight: 800;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-          color: #ffffff;
-        }
-
-        .bridal-glass-card.is-middle .bridal-card-badge {
-          background: linear-gradient(135deg, #ff2d87 0%, #d10f67 100%);
-          border-color: rgba(255, 255, 255, 0.45);
-          box-shadow: 0 4px 14px rgba(255, 45, 135, 0.45);
-        }
-
-        .bridal-card-body {
-          padding: 22px 24px 26px;
-          display: flex;
-          flex-direction: column;
-          flex: 1;
-        }
-
-        .bridal-glass-card h3 {
-          font-family: 'Poppins', sans-serif;
-          font-weight: 800;
-          font-size: 20px;
-          line-height: 1.25;
-          letter-spacing: -0.02em;
-          color: #ffffff;
-          margin: 0 0 10px;
-        }
-
-        .bridal-glass-card p {
-          font-family: 'Poppins', sans-serif;
-          font-size: 14.5px;
-          line-height: 1.65;
-          color: #d8ccd3;
-          margin: 0;
-        }
-
-        .bridal-glass-card.is-middle p {
-          color: #f4e8ef;
-        }
-
-        .bridal-areas-box {
-          position: relative;
-          z-index: 2;
-          background: rgba(255, 255, 255, 0.03);
-          border: 1px solid rgba(255, 255, 255, 0.11);
-          border-radius: 26px;
-          padding: 24px 22px;
-          margin-bottom: 36px;
-        }
-
-        .bridal-area-chips {
-          display: flex;
-          flex-wrap: wrap;
-          gap: 12px;
-          justify-content: center;
-        }
-
-        .bridal-area-chip {
-          display: inline-flex;
-          align-items: center;
-          gap: 10px;
-          min-height: 44px;
-          padding: 8px 16px 8px 10px;
-          border-radius: 999px;
-          border: 1.5px solid rgba(255, 255, 255, 0.16);
-          background: rgba(14, 8, 13, 0.78);
-          color: #f5ebf0;
-          font-family: 'Poppins', sans-serif;
-          font-weight: 600;
-          font-size: 13.5px;
-          text-decoration: none;
-          transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
-        }
-
-        .bridal-area-pin {
-          width: 28px;
-          height: 28px;
-          border-radius: 50%;
-          background: rgba(255, 45, 135, 0.16);
-          border: 1px solid rgba(255, 45, 135, 0.42);
-          display: inline-flex;
-          align-items: center;
-          justify-content: center;
-          flex-shrink: 0;
-          transition: background 0.18s ease, border-color 0.18s ease;
-        }
-
-        .bridal-area-chip:hover {
-          background: linear-gradient(135deg, #ff2d87 0%, #d10f67 100%);
-          border-color: rgba(255, 255, 255, 0.45);
-          color: #ffffff;
-          transform: translate(-2px, -2px);
-          box-shadow: 4px 4px 0 #ffffff;
-        }
-
-        .bridal-area-chip:hover .bridal-area-pin {
-          background: rgba(255, 255, 255, 0.22);
-          border-color: rgba(255, 255, 255, 0.6);
-        }
-
-        @media (max-width: 920px) {
-          .bridal-tri-grid {
-            grid-template-columns: 1fr;
-            margin: 32px 0 36px;
-          }
-          .bridal-glass-card.is-middle {
-            transform: none;
-          }
-          .bridal-glass-card.is-middle:hover {
-            transform: translateY(-4px);
-          }
-        }
-
-        @media (prefers-reduced-motion: reduce) {
-          .rvl,
-          .stamp-circle {
-            opacity: 1 !important;
-            transform: none !important;
-            animation: none !important;
-          }
-          .hero-big-star,
-          .ticker-track,
-          .reviews-marquee-track {
-            animation: none !important;
-          }
-        }
-      `}</style>
-
       {/* ============ 2. HERO BANNER (FULL-BLEED) ============ */}
       <section className="hero-fullbleed">
         <div className="hero-bg-layer" aria-hidden="true">
@@ -2586,12 +347,13 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
             </div>
 
             <h1 className="hero-h1">
-              Nail Salon, Hair Color &amp; Bridal Studio in{' '}
-              <span className="hero-hl-chip">San Marcos &amp; Vista, CA</span>
+              Nail &amp; Hair Salon in{' '}
+              <span className="hero-hl-chip">San Marcos, CA</span>
+              {' '}— Glitz &amp; Glamour Studio
             </h1>
 
             <p className="hero-addr-line">
-              935 W San Marcos Blvd, Suite 101 · Gel-X &amp; Acrylic Nails · Pedicures · Balayage · Bridal HMUA
+              935 W San Marcos Blvd, Suite 101 · Serving Vista &amp; North County · Gel-X, Acrylics, Pedicures, Balayage, Facials &amp; Bridal
             </p>
 
             <p className="hero-tagline">
@@ -2601,12 +363,12 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
             </p>
 
             <div className="hero-actions">
-              <a href="/book" className="pop-btn-primary btn-pulse">
+              <Link href="/book" className="pop-btn-primary btn-pulse">
                 {t('common.bookNow')} <ChevronRight size={16} />
-              </a>
-              <a href="/services" className="pop-btn-outline">
+              </Link>
+              <Link href="/services" className="pop-btn-outline">
                 {t('common.viewServices')}
-              </a>
+              </Link>
             </div>
           </div>
 
@@ -2808,17 +570,15 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
             </div>
 
             <div className="reviews-score-panel">
-              {belowFoldReady && (
-                <div className="reviews-score-bg-photo" aria-hidden="true">
-                  <img
-                    src="/hero-slider/slide-3-sm.webp"
-                    alt=""
-                    loading="lazy"
-                    decoding="async"
-                    style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
-                  />
-                </div>
-              )}
+              <div className="reviews-score-bg-photo" aria-hidden="true">
+                <img
+                  src="/hero-slider/slide-3-sm.webp"
+                  alt=""
+                  loading="lazy"
+                  decoding="async"
+                  style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
+                />
+              </div>
               <div className="reviews-giant-score">5.0</div>
               <div style={{ display: 'flex', gap: '6px', marginBottom: '14px' }} aria-hidden="true">
                 {Array.from({ length: 5 }).map((_, i) => (
@@ -2952,14 +712,14 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
             </div>
 
             {/* Horizontal marquee of additional review sticker notes (aria-hidden decoration to avoid duplicating DOM screen-reader text) */}
-            {belowFoldReady && reviewsList.length > 1 && (
+            {reviewsList.length > 1 && (
               <div className="reviews-marquee-wrap" aria-hidden="true">
                 <div
                   className="reviews-marquee-track"
-                  style={{ animationDuration: `${Math.max(120, reviewsList.length * 9)}s` }}
+                  style={{ animationDuration: `${Math.max(90, Math.min(reviewsList.length, 8) * 9)}s` }}
                 >
-                  {[...reviewsList, ...reviewsList].map((rev, idx) => {
-                    const realIdx = idx % reviewsList.length;
+                  {[...reviewsList.slice(0, 8), ...reviewsList.slice(0, 8)].map((rev, idx) => {
+                    const realIdx = idx % Math.min(reviewsList.length, 8);
                     return (
                       <button
                         key={`${rev.name}-${idx}`}
@@ -3012,6 +772,18 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
             </div>
           </div>
 
+          {/* Explore Our 5 Studio Specialties Hub Bar */}
+          <nav className="home-hubs-bar" aria-label="Studio specialties">
+            <p className="home-hubs-label">Explore Our 5 Studio Specialties</p>
+            <div className="home-hubs-list">
+              <Link href="/services/nails" className="home-hub-pill">Nail Salon &amp; Gel-X</Link>
+              <Link href="/services/pedicures" className="home-hub-pill">Detox Spa Pedicures</Link>
+              <Link href="/services/hair" className="home-hub-pill">Hair Color &amp; Haircuts</Link>
+              <Link href="/services/waxing" className="home-hub-pill">Brazilian &amp; Brow Waxing</Link>
+              <Link href="/services/facials" className="home-hub-pill">Custom Facials &amp; Skin Care</Link>
+            </div>
+          </nav>
+
           {/* Interactive Category Filter Pills + Prev/Next Carousel Controls */}
           <div className="services-filter-bar" aria-label="Filter services by category">
             <div className="services-cat-pills">
@@ -3053,14 +825,15 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
           </div>
         </div>
 
-        {/* Full-bleed horizontal scroll-snap row of service poster cards */}
+        {/* Full-bleed horizontal scroll-snap row of featured signature service poster cards */}
         <div className="services-scroller" ref={servicesScrollerRef}>
-          {featuredServices.map((service, i) => {
-            const hiddenByCat = activeServiceCat !== 'all' && service.category && service.category !== activeServiceCat;
-            return (
+          {(activeServiceCat === 'all'
+            ? featuredServices.filter(s => SIGNATURE_SLIDER_IDS.has(s.id))
+            : featuredServices.filter(s => s.category === activeServiceCat)
+          ).map((service, i) => (
               <article
                 key={service.id || i}
-                className={`poster-card ${hiddenByCat ? 'is-hidden-cat' : ''}`}
+                className="poster-card"
                 data-category={service.category || 'all'}
               >
                 <img
@@ -3081,30 +854,29 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
                   <p className="poster-title">{service.name}</p>
                   <span className="poster-price">{service.price}</span>
                   <div className="poster-actions">
-                    <a
+                    <Link
                       href={service.id ? `/services/${service.id}` : service.href}
                       className="poster-btn-details"
                     >
                       {t('common.details')}
-                    </a>
-                    <a
-                      href={service.bookId || service.id ? `/book?service=${service.bookId || service.id}` : '/book'}
-                      rel="nofollow"
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => router.push(service.bookId || service.id ? `/book?service=${service.bookId || service.id}` : '/book')}
                       aria-label={`Book ${service.name}`}
                       className="poster-btn-book"
                     >
                       {t('common.book')}
-                    </a>
+                    </button>
                   </div>
                 </div>
               </article>
-            );
-          })}
+            ))}
         </div>
 
         <div className="section-wrap" style={{ textAlign: 'center', marginTop: '12px', display: 'flex', gap: '14px', justifyContent: 'center', flexWrap: 'wrap' }}>
-          <a href="/services" className="pop-btn-outline">{t('common.browseAllServices')}</a>
-          <a href="/book" className="pop-btn-primary">{t('common.bookAppointment')} <ChevronRight size={15} /></a>
+          <Link href="/services" className="pop-btn-outline">{t('common.browseAllServices')}</Link>
+          <Link href="/book" className="pop-btn-primary">{t('common.bookAppointment')} <ChevronRight size={15} /></Link>
         </div>
       </section>
 
@@ -3120,7 +892,7 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
               Complete Salon Menu &amp; Starting Prices (San Marcos &amp; Vista, CA)
             </h2>
             <p style={{ fontFamily: 'Poppins, sans-serif', color: '#cccccc', fontSize: 'clamp(15px, 1.8vw, 18px)', maxWidth: '42em', margin: 0, lineHeight: 1.6 }}>
-              Explore all 28 salon treatments and 9 special event packages available at our San Marcos flagship studio (just minutes from Vista, CA). Select any service for full details, FAQs, and instant online booking.
+              Explore all 28 salon treatments and custom bridal &amp; special event packages available at our San Marcos flagship studio (just minutes from Vista, CA). Select any service for full details, FAQs, and instant online booking.
             </p>
           </div>
 
@@ -3135,6 +907,10 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
                 </div>
                 <span className="menu-summary-plus" aria-hidden="true">+</span>
               </summary>
+              <div className="menu-hub-banner">
+                <Link href="/services/nails">Explore Nail Salon Hub &rarr;</Link>
+                <Link href="/services/pedicures">Spa Pedicures Hub &rarr;</Link>
+              </div>
               <ul className="menu-list">
                 {[
                   { slug: 'acrylic-set', name: 'Acrylic Full Set', price: 'From $65' },
@@ -3151,24 +927,14 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
                   const liveSvc = featuredServices.find(s => s.id === item.slug);
                   return (
                     <li key={item.slug}>
-                      <a href={`/services/${item.slug}`} className="menu-row-link">
+                      <div className="menu-row-link">
                         <span className="menu-row-left">
-                          {belowFoldReady && (
-                            <img
-                              src={liveSvc?.image || `/services/catalog/${item.slug}.webp`}
-                              alt=""
-                              aria-hidden="true"
-                              loading="lazy"
-                              decoding="async"
-                              className="menu-row-thumb"
-                            />
-                          )}
                           <span className="menu-row-name">{item.name}</span>
                         </span>
                         <span className="menu-row-right">
                           <span className="menu-row-price">{liveSvc?.price || item.price}</span>
                         </span>
-                      </a>
+                      </div>
                     </li>
                   );
                 })}
@@ -3185,6 +951,9 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
                 </div>
                 <span className="menu-summary-plus" aria-hidden="true">+</span>
               </summary>
+              <div className="menu-hub-banner">
+                <Link href="/services/hair">Explore Hair Salon Hub &rarr;</Link>
+              </div>
               <ul className="menu-list">
                 {[
                   { slug: 'balayage', name: 'Custom Lived-In Balayage', price: 'From $380' },
@@ -3200,24 +969,14 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
                   const liveSvc = featuredServices.find(s => s.id === item.slug);
                   return (
                     <li key={item.slug}>
-                      <a href={`/services/${item.slug}`} className="menu-row-link">
+                      <div className="menu-row-link">
                         <span className="menu-row-left">
-                          {belowFoldReady && (
-                            <img
-                              src={liveSvc?.image || `/services/catalog/${item.slug}.webp`}
-                              alt=""
-                              aria-hidden="true"
-                              loading="lazy"
-                              decoding="async"
-                              className="menu-row-thumb"
-                            />
-                          )}
                           <span className="menu-row-name">{item.name}</span>
                         </span>
                         <span className="menu-row-right">
                           <span className="menu-row-price">{liveSvc?.price || item.price}</span>
                         </span>
-                      </a>
+                      </div>
                     </li>
                   );
                 })}
@@ -3234,6 +993,10 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
                 </div>
                 <span className="menu-summary-plus" aria-hidden="true">+</span>
               </summary>
+              <div className="menu-hub-banner">
+                <Link href="/services/facials">Explore Facials Hub &rarr;</Link>
+                <Link href="/services/waxing">Waxing Studio Hub &rarr;</Link>
+              </div>
               <ul className="menu-list">
                 {[
                   { slug: 'mini-facial', name: 'Express Mini Facial (30 Min)', price: 'From $30' },
@@ -3249,24 +1012,14 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
                   const liveSvc = featuredServices.find(s => s.id === item.slug);
                   return (
                     <li key={item.slug}>
-                      <a href={`/services/${item.slug}`} className="menu-row-link">
+                      <div className="menu-row-link">
                         <span className="menu-row-left">
-                          {belowFoldReady && (
-                            <img
-                              src={liveSvc?.image || `/services/catalog/${item.slug}.webp`}
-                              alt=""
-                              aria-hidden="true"
-                              loading="lazy"
-                              decoding="async"
-                              className="menu-row-thumb"
-                            />
-                          )}
                           <span className="menu-row-name">{item.name}</span>
                         </span>
                         <span className="menu-row-right">
                           <span className="menu-row-price">{liveSvc?.price || item.price}</span>
                         </span>
-                      </a>
+                      </div>
                     </li>
                   );
                 })}
@@ -3274,29 +1027,24 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
             </details>
           </div>
 
-          {/* 8. All 9 Special Events & Bridal Packages + North County Service Areas */}
+          {/* 8. Special Events & Bridal Packages + North County Service Areas */}
           <div className="menu-two-col">
             <div className="menu-subcol">
               <h3>Bridal &amp; Special Event Hair &amp; Makeup</h3>
               <div className="sticker-chip-group">
                 {[
-                  { slug: 'weddings-bridal', name: 'Weddings & Bridal HMUA' },
-                  { slug: 'quinceaneras', name: 'Quinceañeras' },
-                  { slug: 'prom-homecoming', name: 'Prom & Homecoming' },
-                  { slug: 'on-location-hair-makeup', name: 'On-Location Mobile Glam' },
-                  { slug: 'baby-showers', name: 'Baby Showers & Maternity' },
-                  { slug: 'corporate-gala', name: 'Corporate & Gala Events' },
-                  { slug: 'bridal-showers-bachelorettes', name: 'Bridal Showers & Bachelorettes' },
-                  { slug: 'sweet-16-birthdays', name: 'Sweet 16 & Birthdays' },
-                  { slug: 'photo-video-shoots', name: 'Photo & Video Shoots' },
+                  { href: '/special-events/weddings-bridal', name: 'Weddings & Bridal HMUA' },
+                  { href: '/special-events/quinceaneras', name: 'Quinceañeras' },
+                  { href: '/special-events/marine-ball', name: 'Marine Ball Hair & Makeup' },
+                  { href: '/special-events', name: 'All Event Packages' },
                 ].map(ev => (
-                  <a
-                    key={ev.slug}
-                    href={`/special-events/${ev.slug}`}
+                  <Link
+                    key={ev.href}
+                    href={ev.href}
                     className="sticker-chip"
                   >
                     {ev.name}
-                  </a>
+                  </Link>
                 ))}
               </div>
             </div>
@@ -3308,20 +1056,18 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
               </p>
               <div className="sticker-chip-group">
                 {[
-                  { href: '/service-areas/san-marcos-ca', label: 'San Marcos, CA' },
                   { href: '/service-areas/vista-ca', label: 'Vista, CA' },
                   { href: '/service-areas/escondido-ca', label: 'Escondido, CA' },
                   { href: '/service-areas/carlsbad-ca', label: 'Carlsbad, CA' },
-                  { href: '/service-areas/oceanside-ca', label: 'Oceanside, CA' },
-                  { href: '/service-areas/encinitas-ca', label: 'Encinitas, CA' },
+                  { href: '/service-areas', label: 'All Service Areas' },
                 ].map(loc => (
-                  <a
+                  <Link
                     key={loc.href}
                     href={loc.href}
                     className="sticker-chip"
                   >
                     {loc.label}
-                  </a>
+                  </Link>
                 ))}
               </div>
             </div>
@@ -3343,9 +1089,7 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
             {/* Left Column: VIP Club Pitch, 3 Tangible Perks & Primary CTA */}
             <div className="loyalty-pitch-col">
               <span className="eyebrow-pill">
-                {belowFoldReady && (
-                  <img src="/new_bowdesign.svg" alt="Bow" width={18} height={18} loading="lazy" style={{ objectFit: 'contain' }} />
-                )}
+                <img src="/new_bowdesign.svg" alt="Bow" width={18} height={18} loading="lazy" decoding="async" style={{ objectFit: 'contain' }} />
                 {t('home.loyaltyLabel')}
               </span>
               <h2 className="section-h2" style={{ marginBottom: '12px' }}>
@@ -3405,17 +1149,10 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
 
               {/* CTA + Wallet Pass Badge */}
               <div className="loyalty-cta-row">
-                {session ? (
-                  <a href="/card" className="pop-btn-primary">
-                    {belowFoldReady && (
-                      <img src="/new_bowdesign.svg" alt="Bow" width={20} height={20} loading="lazy" style={{ objectFit: 'contain' }} />
-                    )} {t('common.viewOurCard')} <ChevronRight size={15} />
-                  </a>
-                ) : (
-                  <a href="/sign-in" className="pop-btn-primary">
-                    {t('common.getStartedFree')} <ChevronRight size={15} />
-                  </a>
-                )}
+                <a href="/card" className="pop-btn-primary">
+                  <img src="/new_bowdesign.svg" alt="Bow" width={20} height={20} loading="lazy" decoding="async" style={{ objectFit: 'contain' }} />{' '}
+                  {session ? t('common.viewOurCard') : 'Explore VIP Loyalty Card'} <ChevronRight size={15} />
+                </a>
 
                 <div className="loyalty-wallet-badge" aria-hidden="true">
                   <Wallet size={14} color="#FF2D78" strokeWidth={2.2} />
@@ -3435,16 +1172,15 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
               {/* Peeking 24k Gold Glam Insider Card behind the main card */}
               <div className="loyalty-insider-peek" aria-hidden="true">
                 <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-                  {belowFoldReady && (
-                    <img
-                      src="/new_bowdesign.svg"
-                      alt=""
-                      width={18}
-                      height={18}
-                      loading="lazy"
-                      style={{ objectFit: 'contain', filter: 'sepia(1) saturate(2) hue-rotate(8deg) brightness(1.25)' }}
-                    />
-                  )}
+                  <img
+                    src="/new_bowdesign.svg"
+                    alt=""
+                    width={18}
+                    height={18}
+                    loading="lazy"
+                    decoding="async"
+                    style={{ objectFit: 'contain', filter: 'sepia(1) saturate(2) hue-rotate(8deg) brightness(1.25)' }}
+                  />
                   <span style={{ fontFamily: 'Poppins, sans-serif', fontSize: '10px', fontWeight: 800, letterSpacing: '1.8px', textTransform: 'uppercase', color: '#FFD700' }}>
                     Glam Insider · Gold Referral Card
                   </span>
@@ -3473,7 +1209,7 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
                 <div className="loyalty-shimmer-sweep" aria-hidden="true" />
 
                 {/* Subtle sparkle dots */}
-                {belowFoldReady && Array.from({ length: 10 }).map((_, i) => (
+                {Array.from({ length: 10 }).map((_, i) => (
                   <div
                     key={i}
                     aria-hidden="true"
@@ -3491,25 +1227,20 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
                 ))}
 
                 {/* Real Hello Kitty watermark in bottom-right corner */}
-                {belowFoldReady && (
-                  <img
-                    src="/hellokitty-new.svg"
-                    alt=""
-                    aria-hidden="true"
-                    loading="lazy"
-                    className="loyalty-hk-watermark"
-                  />
-                )}
+                <img
+                  src="/hellokitty-new.svg"
+                  alt=""
+                  aria-hidden="true"
+                  loading="lazy"
+                  decoding="async"
+                  className="loyalty-hk-watermark"
+                />
 
                 {/* Card header: double bows + glowing avatar + title + double bows (matching MVP /card) */}
                 <div style={{ position: 'relative', zIndex: 2, display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '14px' }}>
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', alignItems: 'center', minWidth: '28px' }}>
-                    {belowFoldReady && (
-                      <>
-                        <img src="/new_bowdesign.svg" alt="Bow" width={28} height={28} loading="lazy" style={{ display: 'inline-block', userSelect: 'none', objectFit: 'contain' }} />
-                        <img src="/new_bowdesign.svg" alt="" aria-hidden="true" width={18} height={18} loading="lazy" style={{ display: 'inline-block', userSelect: 'none', objectFit: 'contain' }} />
-                      </>
-                    )}
+                    <img src="/new_bowdesign.svg" alt="Bow" width={28} height={28} loading="lazy" decoding="async" style={{ display: 'inline-block', userSelect: 'none', objectFit: 'contain' }} />
+                    <img src="/new_bowdesign.svg" alt="" aria-hidden="true" width={18} height={18} loading="lazy" decoding="async" style={{ display: 'inline-block', userSelect: 'none', objectFit: 'contain' }} />
                   </div>
 
                   <div style={{ textAlign: 'center', flex: 1 }}>
@@ -3539,12 +1270,8 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
                   </div>
 
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '5px', alignItems: 'center', minWidth: '28px' }}>
-                    {belowFoldReady && (
-                      <>
-                        <img src="/new_bowdesign.svg" alt="Bow" width={28} height={28} loading="lazy" style={{ display: 'inline-block', userSelect: 'none', objectFit: 'contain' }} />
-                        <img src="/new_bowdesign.svg" alt="" aria-hidden="true" width={18} height={18} loading="lazy" style={{ display: 'inline-block', userSelect: 'none', objectFit: 'contain' }} />
-                      </>
-                    )}
+                    <img src="/new_bowdesign.svg" alt="Bow" width={28} height={28} loading="lazy" decoding="async" style={{ display: 'inline-block', userSelect: 'none', objectFit: 'contain' }} />
+                    <img src="/new_bowdesign.svg" alt="" aria-hidden="true" width={18} height={18} loading="lazy" decoding="async" style={{ display: 'inline-block', userSelect: 'none', objectFit: 'contain' }} />
                   </div>
                 </div>
 
@@ -3592,19 +1319,16 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
                           style={{ ['--i' as string]: i }}
                         >
                           {filled ? (
-                            belowFoldReady ? (
-                              <img
-                                src="/hellokitty-new.svg"
-                                alt=""
-                                aria-hidden="true"
-                                loading="lazy"
-                                width={32}
-                                height={32}
-                                style={{ display: 'block', objectFit: 'contain', filter: 'drop-shadow(0 1px 4px rgba(0,0,0,0.35))' }}
-                              />
-                            ) : (
-                              <span style={{ fontSize: '14px', color: '#fff', fontWeight: 800 }}>&bull;</span>
-                            )
+                            <img
+                              src="/hellokitty-new.svg"
+                              alt=""
+                              aria-hidden="true"
+                              loading="lazy"
+                              decoding="async"
+                              width={32}
+                              height={32}
+                              style={{ display: 'block', objectFit: 'contain', filter: 'drop-shadow(0 1px 4px rgba(0,0,0,0.35))' }}
+                            />
                           ) : (
                             <span style={{ fontSize: isLast ? '14px' : '13px', opacity: isLast ? 0.9 : 0.45, fontWeight: 800 }}>&bull;</span>
                           )}
@@ -3703,9 +1427,7 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
                       •••• •••• •••• {session?.user?.email ? session.user.email.slice(-4).toUpperCase() : 'GLAM'}
                     </p>
                   </div>
-                  {belowFoldReady && (
-                    <img src="/new_bowdesign.svg" alt="" width={22} height={22} loading="lazy" style={{ objectFit: 'contain', opacity: 0.85 }} />
-                  )}
+                  <img src="/new_bowdesign.svg" alt="" width={22} height={22} loading="lazy" decoding="async" style={{ objectFit: 'contain', opacity: 0.85 }} />
                 </div>
               </div>
             </div>
@@ -3816,51 +1538,14 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
               </article>
             </div>
 
-            {/* Service Area Luxury Pills (single clean MapPin icon, no duplicate ::before) */}
-            <div className="bridal-areas-box">
-              <p style={{
-                fontFamily: 'Poppins, sans-serif',
-                color: '#ff85bc',
-                fontSize: '11.5px',
-                fontWeight: 800,
-                textTransform: 'uppercase',
-                letterSpacing: '0.12em',
-                textAlign: 'center',
-                margin: '0 0 16px',
-              }}>
-                Featured Bridal &amp; Event Service Areas
-              </p>
-              <div className="bridal-area-chips">
-                {[
-                  { city: 'San Marcos, CA (Flagship Studio)', href: '/service-areas/san-marcos-ca' },
-                  { city: 'Vista, CA (Heritage Salon)', href: '/service-areas/vista-ca' },
-                  { city: 'Carlsbad, CA (Coastal Resorts)', href: '/service-areas/carlsbad-ca' },
-                  { city: 'La Jolla, CA (Oceanfront Glam)', href: '/service-areas/la-jolla-ca' },
-                  { city: 'San Diego, CA (County-Wide)', href: '/service-areas/san-diego-ca' },
-                ].map(area => (
-                  <a
-                    key={area.href}
-                    href={area.href}
-                    className="bridal-area-chip"
-                  >
-                    <span className="bridal-area-pin" aria-hidden="true">
-                      <MapPin size={14} color="#ff2d87" strokeWidth={2.3} />
-                    </span>
-                    <span>{area.city}</span>
-                    <ChevronRight size={14} color="#ff85bc" aria-hidden="true" />
-                  </a>
-                ))}
-              </div>
-            </div>
-
             {/* Centered Action CTAs */}
-            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', justifyContent: 'center' }}>
-              <a href="/special-events/weddings-bridal" className="pop-btn-primary">
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '14px', justifyContent: 'center', marginTop: '36px' }}>
+              <Link href="/special-events/weddings-bridal" className="pop-btn-primary">
                 Explore Weddings &amp; Bridal <ChevronRight size={15} />
-              </a>
-              <a href="/service-areas" className="pop-btn-outline">
+              </Link>
+              <Link href="/service-areas" className="pop-btn-outline">
                 All Service Areas
-              </a>
+              </Link>
             </div>
           </div>
         </div>
