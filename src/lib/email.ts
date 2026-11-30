@@ -151,6 +151,8 @@ export async function sendStampEarned(bookingId: string, to: string, name: strin
   });
 }
 
+const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || process.env.NEXTAUTH_URL || 'https://www.glitzandglamours.com').replace(/\/$/, '');
+
 export async function sendGuestStampWaiting(bookingId: string, to: string, name: string, expiryDate: string) {
   return sendAndLog({
     bookingId, event: 'stamp_earned', to,
@@ -163,7 +165,7 @@ export async function sendGuestStampWaiting(bookingId: string, to: string, name:
         <p>You visited the studio but haven't claimed your Kitty stamp yet.</p>
         <p>Sign in with Google to save it to your loyalty card.</p>
         <p style="color:#FF2D78;font-weight:600">⚠️ Expires: ${esc(expiryDate)}</p>
-        <a class="btn" href="${process.env.NEXTAUTH_URL}/sign-in">Claim My Stamp →</a>
+        <a class="btn" href="${SITE_URL}/sign-in">Claim My Stamp →</a>
       </div>
       <p style="text-align:center">Don't let it expire! 💖<br><strong class="pink">Jojo ✨</strong></p>
     `),
@@ -194,8 +196,7 @@ export async function sendOtpEmail(to: string, name: string, code: string) {
 }
 
 export async function sendVerificationEmail(bookingId: string, to: string, name: string, token: string) {
-  const siteUrl = process.env.NEXTAUTH_URL || process.env.AUTH_URL || 'https://www.glitzandglamours.com';
-  const verifyUrl = `${siteUrl}/api/auth/verify-email?token=${token}`;
+  const verifyUrl = `${SITE_URL}/api/auth/verify-email?token=${token}`;
   return sendAndLog({
     bookingId, event: 'email_verification', to,
     subject: `Confirm your Glitz & Glamour account 💅`,

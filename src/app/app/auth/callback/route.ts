@@ -44,7 +44,13 @@ export async function GET(req: Request) {
 
   if (!session?.user || !dbUser) {
     // No valid session — redirect back to sign-in with an informative error.
-    const signIn = new URL('/sign-in', req.url);
+    const rawHost = req.headers.get('x-forwarded-host') || req.headers.get('host') || '';
+    const host = rawHost === 'glitzandglamours.com' ? 'www.glitzandglamours.com' : rawHost;
+    const origin = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, '')
+      || (host && !(process.env.NODE_ENV === 'production' && /^(localhost|127\.0\.0\.1)(:|$)/.test(host))
+        ? `${req.headers.get('x-forwarded-proto') || 'https'}://${host}`
+        : 'https://www.glitzandglamours.com');
+    const signIn = new URL('/sign-in', origin);
     signIn.searchParams.set('error', 'OAuthCallback');
     return NextResponse.redirect(signIn.toString());
   }
