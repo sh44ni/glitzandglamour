@@ -54,6 +54,7 @@ special events html/
 *.docx
 *.pdf
 *.sql
+!prisma/sql/*.sql
 deploy*.sh
 *_contract.html
 *contract.html
