@@ -182,7 +182,7 @@
         "R07.3",
         "R07.4"
       ],
-      "status": "NOT_RUN"
+      "status": "RUNNING"
     }
   ],
   "gates": [
@@ -1378,57 +1378,87 @@
       "depends_on": [
         "G6"
       ],
-      "status": "NOT_RUN",
-      "source_commit": null,
-      "build_id": null,
-      "environment": null,
-      "executed_at": null,
-      "verifier": null,
+      "status": "RUNNING",
+      "source_commit": "e50a5b4a242c407041cab88db8c6052b66345dde",
+      "build_id": "9Am59rP3nKcsLMiQNC_UM",
+      "environment": "production VPS / local PostgreSQL glitzdb",
+      "executed_at": "2026-12-01T07:30:32.339Z",
+      "verifier": "Codex",
       "checks": [
         {
           "id": "G7.01",
           "required": true,
           "expected": "Authorized deployed version, actual feature states and additive migration state are recorded.",
-          "status": "NOT_RUN",
-          "command_or_procedure": null,
-          "actual": null,
-          "artifact_paths": []
+          "status": "PASS",
+          "command_or_procedure": "See production smoke and deployment artifacts",
+          "actual": "User authorized surgical deployment. Production source e50a5b4a242c407041cab88db8c6052b66345dde, build 9Am59rP3nKcsLMiQNC_UM; protected verified PostgreSQL backup and four nullable columns recorded.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+          ]
         },
         {
           "id": "G7.02",
           "required": true,
           "expected": "Required public production smoke checks pass within 30 minutes of release.",
-          "status": "NOT_RUN",
-          "command_or_procedure": null,
-          "actual": null,
-          "artifact_paths": []
+          "status": "PASS",
+          "command_or_procedure": "See production smoke and deployment artifacts",
+          "actual": "PASS within30 minutes:69 canonical pages,95 aliases,11 consolidations, six mobile/desktop cases, real missing-event404, API validation and auth-host exemptions. No booking/inquiry records created. One internal analytics row accepted start/duration/retry with duration6.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+          ]
         },
         {
           "id": "G7.03",
           "required": true,
           "expected": "At least 24 hours of available operational evidence is reviewed; new release regressions are resolved or rolled back.",
-          "status": "NOT_RUN",
-          "command_or_procedure": null,
-          "actual": null,
-          "artifact_paths": []
+          "status": "RUNNING",
+          "command_or_procedure": "Review production access/error and timestamped PM2 logs across at least24 hours",
+          "actual": "RUNNING: 6.33 minutes reviewed as of 2026-12-01T07:36:42.466Z, with no post-cutover5xx. Earliest complete24-hour review 2026-12-02T07:30:22.684Z.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+          ]
         },
         {
           "id": "G7.04",
           "required": true,
           "expected": "Enabled external GA4 measurement has E1 evidence; missing traffic/account access remains an explicit verification gap.",
-          "status": "NOT_RUN",
-          "command_or_procedure": null,
-          "actual": null,
-          "artifact_paths": []
+          "status": "PASS",
+          "command_or_procedure": "See production smoke and deployment artifacts",
+          "actual": "New explicit GA4 mode and lead emission remain disabled; legacy account mechanism preserved. Actual E1 stream/history/DebugView/key-event acceptance remains a named gap.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+          ]
         },
         {
           "id": "G7.05",
           "required": true,
           "expected": "Each code finding is closed only to its verified environment, with N01-N08 retained separately.",
-          "status": "NOT_RUN",
-          "command_or_procedure": null,
-          "actual": null,
-          "artifact_paths": []
+          "status": "PASS",
+          "command_or_procedure": "See production smoke and deployment artifacts",
+          "actual": "Original findings retain VERIFIED_STAGING until G7/E1 closure; production deployment and smoke are recorded separately. N01-N08 remain separate.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+          ]
         }
       ],
       "required_artifact_names": [
@@ -1438,8 +1468,14 @@
         "issue-closure.json",
         "feature-state.json"
       ],
-      "execution_evidence": [],
-      "pending_reason": "No production release/migration performed; real deployment identity, smoke and 24-hour observation are still required."
+      "execution_evidence": [
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+      ],
+      "pending_reason": "Deployment and immediate smoke passed. The required24-hour observation and actual GA4 account acceptance are not complete."
     },
     {
       "id": "E1",
@@ -1484,7 +1520,7 @@
         "key-event-definitions.json"
       ],
       "execution_evidence": [],
-      "pending_reason": "Mock code tests complete; actual GA4 stream/history/DebugView/key-event verification remains external."
+      "pending_reason": "Actual production account acceptance not performed; new external modes remain disabled."
     }
   ],
   "issue_traceability": [
@@ -1526,7 +1562,20 @@
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
-      ]
+      ],
+      "production_smoke": {
+        "status": "PASS",
+        "source": "e50a5b4a242c407041cab88db8c6052b66345dde",
+        "build": "9Am59rP3nKcsLMiQNC_UM",
+        "formalClosure": "G7 observation pending",
+        "evidence": [
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+        ]
+      }
     },
     {
       "issue_id": "C02",
@@ -1566,7 +1615,20 @@
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
-      ]
+      ],
+      "production_smoke": {
+        "status": "PASS",
+        "source": "e50a5b4a242c407041cab88db8c6052b66345dde",
+        "build": "9Am59rP3nKcsLMiQNC_UM",
+        "formalClosure": "G7 observation pending",
+        "evidence": [
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+        ]
+      }
     },
     {
       "issue_id": "C03",
@@ -1610,7 +1672,20 @@
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
-      ]
+      ],
+      "production_smoke": {
+        "status": "PASS",
+        "source": "e50a5b4a242c407041cab88db8c6052b66345dde",
+        "build": "9Am59rP3nKcsLMiQNC_UM",
+        "formalClosure": "G7 observation pending",
+        "evidence": [
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+        ]
+      }
     },
     {
       "issue_id": "C04",
@@ -1654,7 +1729,20 @@
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
-      ]
+      ],
+      "production_smoke": {
+        "status": "PASS",
+        "source": "e50a5b4a242c407041cab88db8c6052b66345dde",
+        "build": "9Am59rP3nKcsLMiQNC_UM",
+        "formalClosure": "G7 observation pending",
+        "evidence": [
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+        ]
+      }
     },
     {
       "issue_id": "C05",
@@ -1697,7 +1785,20 @@
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
-      ]
+      ],
+      "production_smoke": {
+        "status": "PASS",
+        "source": "e50a5b4a242c407041cab88db8c6052b66345dde",
+        "build": "9Am59rP3nKcsLMiQNC_UM",
+        "formalClosure": "G7 observation pending",
+        "evidence": [
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+        ]
+      }
     },
     {
       "issue_id": "C06",
@@ -1749,7 +1850,20 @@
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
-      ]
+      ],
+      "production_smoke": {
+        "status": "PASS",
+        "source": "e50a5b4a242c407041cab88db8c6052b66345dde",
+        "build": "9Am59rP3nKcsLMiQNC_UM",
+        "formalClosure": "G7 observation pending; E1 external features disabled",
+        "evidence": [
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+        ]
+      }
     },
     {
       "issue_id": "C07",
@@ -1791,7 +1905,20 @@
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
-      ]
+      ],
+      "production_smoke": {
+        "status": "PASS",
+        "source": "e50a5b4a242c407041cab88db8c6052b66345dde",
+        "build": "9Am59rP3nKcsLMiQNC_UM",
+        "formalClosure": "G7 observation pending",
+        "evidence": [
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+        ]
+      }
     },
     {
       "issue_id": "C08",
@@ -1842,7 +1969,20 @@
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
-      ]
+      ],
+      "production_smoke": {
+        "status": "PASS",
+        "source": "e50a5b4a242c407041cab88db8c6052b66345dde",
+        "build": "9Am59rP3nKcsLMiQNC_UM",
+        "formalClosure": "G7 observation pending; E1 external features disabled",
+        "evidence": [
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+        ]
+      }
     },
     {
       "issue_id": "C09",
@@ -1886,7 +2026,20 @@
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
-      ]
+      ],
+      "production_smoke": {
+        "status": "PASS",
+        "source": "e50a5b4a242c407041cab88db8c6052b66345dde",
+        "build": "9Am59rP3nKcsLMiQNC_UM",
+        "formalClosure": "G7 observation pending",
+        "evidence": [
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+        ]
+      }
     },
     {
       "issue_id": "C10",
@@ -1925,7 +2078,20 @@
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
         "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
-      ]
+      ],
+      "production_smoke": {
+        "status": "PASS",
+        "source": "e50a5b4a242c407041cab88db8c6052b66345dde",
+        "build": "9Am59rP3nKcsLMiQNC_UM",
+        "formalClosure": "G7 observation pending",
+        "evidence": [
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+        ]
+      }
     }
   ],
   "separate_action_ids": [
@@ -1939,7 +2105,7 @@
     "N08"
   ],
   "implementation_started": true,
-  "implementation_status": "VERIFIED_STAGING_PRODUCTION_PENDING",
+  "implementation_status": "DEPLOYED_PRODUCTION_SMOKE_PASSED_OBSERVATION_PENDING",
   "additional_findings": [
     {
       "issue_id": "C11-discovered",
@@ -1953,5 +2119,59 @@
       "baselineRequestsIn3500ms": 79,
       "candidateSessionRequestsIncludingFixtureChecks": 4
     }
-  ]
+  ],
+  "production": {
+    "source": "e50a5b4a242c407041cab88db8c6052b66345dde",
+    "release": "/var/www/glitz-releases/20261201-e50a5b4a242c",
+    "previousSource": "c1750dad3c09649f9c4bd80b7046b1b1db773702",
+    "previousBuild": "g_ec7jHY6Kv-n8cmFGSqg",
+    "build": "9Am59rP3nKcsLMiQNC_UM",
+    "backup": {
+      "file": "/var/backups/glitz/20261201-e50a5b4a242c/glitzdb.dump",
+      "bytes": 1489987,
+      "sha256": "75a60ad90a2e518478d6a08c188e9aea4663d903738cfe428b8bc0e84a3f302b",
+      "verifiedAt": "2026-12-01T07:18:57.649Z"
+    },
+    "migratedAt": "2026-12-01T07:18:57.775Z",
+    "canaryReadyAt": "2026-12-01T07:22:16.677Z",
+    "canaryCutoverAt": "2026-12-01T07:30:22.684Z",
+    "releasedAt": "2026-12-01T07:30:32.339Z",
+    "columns": [
+      {
+        "table_name": "bookings",
+        "column_name": "analyticsAttribution",
+        "data_type": "jsonb",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "special_event_inquiries",
+        "column_name": "analyticsAttribution",
+        "data_type": "jsonb",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "page_views",
+        "column_name": "entryPath",
+        "data_type": "text",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "page_views",
+        "column_name": "entryReferrer",
+        "data_type": "text",
+        "is_nullable": "YES"
+      }
+    ],
+    "flags": {
+      "mode": "legacy",
+      "leads": "0"
+    },
+    "process": {
+      "name": "glitz",
+      "port": 3002
+    },
+    "nginxRoutingRestored": true,
+    "unrelatedProcessesUntouched": true,
+    "observationReviewAfter": "2026-12-02T07:30:22.684Z"
+  }
 }
