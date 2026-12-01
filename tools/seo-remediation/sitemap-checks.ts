@@ -14,10 +14,10 @@ async function main(){
  for(const slug of Object.keys(FALLBACK_BLOGS)){const entry=first.find(r=>r.url.endsWith('/blogs/'+slug));assert(entry);assert.equal(new Date(entry.lastModified!).toISOString(),FALLBACK_BLOGS[slug].updatedAt.toISOString());}
  const unpublished=await prisma.blogPost.create({data:{slug:'fixture-unpublished-sitemap',title:'Unpublished fixture',content:'fixture',published:false}});
  try {assert(!(await sitemap()).some(r=>r.url.endsWith('/'+unpublished.slug)));} finally{await prisma.blogPost.delete({where:{id:unpublished.id}});}
- const published=await prisma.blogPost.findMany({where:{published:true},select:{id:true}});
+ const published=await prisma.blogPost.findMany({where:{published:true},select:{id:true,updatedAt:true}});
  await prisma.blogPost.updateMany({where:{id:{in:published.map(p=>p.id)}},data:{published:false}});
  let emptyCount=0;
- try{const empty=await sitemap();emptyCount=empty.filter(r=>r.url.includes('/blogs/')).length;assert.equal(emptyCount,Object.keys(FALLBACK_BLOGS).length);}finally{await prisma.blogPost.updateMany({where:{id:{in:published.map(p=>p.id)}},data:{published:true}});}
+ try{const empty=await sitemap();emptyCount=empty.filter(r=>r.url.includes('/blogs/')).length;assert.equal(emptyCount,Object.keys(FALLBACK_BLOGS).length);}finally{for(const post of published)await prisma.blogPost.update({where:{id:post.id},data:{published:true,updatedAt:post.updatedAt}});}
  await prisma.$executeRawUnsafe('ALTER TABLE blog_posts RENAME TO seo_fixture_posts_unavailable');
  let rejected=false;
  try{await assert.rejects(sitemap());rejected=true;}finally{await prisma.$executeRawUnsafe('ALTER TABLE seo_fixture_posts_unavailable RENAME TO blog_posts');}

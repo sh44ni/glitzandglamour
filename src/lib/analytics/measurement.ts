@@ -1,4 +1,4 @@
-import { attributionContext, campaignFromSearch, campaignValues, opaqueId, parseVisit, publicPath, safeReferrer, type Consent, type EntryContext, type LeadType, type Visit } from './contract';
+import { attributionContext, campaignFromSearch, campaignValues, gaCampaign, opaqueId, parseVisit, publicPath, safeReferrer, type Consent, type EntryContext, type LeadType, type Visit } from './contract';
 
 type Store = Pick<Storage,'getItem'|'setItem'|'removeItem'>;
 type QueueItem = { payload: Visit; queuedAt: number };
@@ -55,7 +55,7 @@ export class Measurement {
     const referrer=this.current?this.options.origin+this.current.path:this.entry.entryReferrer;
     this.current={version:1,pageViewId:this.options.id(),sessionId:this.sessionId,path,entryPath:this.entry.entryPath,entryReferrer:this.entry.entryReferrer,campaign:{...this.entry.campaign},referrer,device:this.options.device,startedAt:new Date(this.options.now()).toISOString()};
     this.visibleMs=0;this.activeSince=visible?this.options.now():null;this.lastDuration=-1;this.enqueue({...this.current});
-    if(this.options.mode==='explicit')this.ga('page_view',{page_location:this.options.origin+path,page_referrer:referrer||'',...this.entry.campaign,event_id:this.current.pageViewId});
+    if(this.options.mode==='explicit')this.ga('page_view',{page_location:this.options.origin+path,page_referrer:referrer||'',...gaCampaign(this.entry.campaign),event_id:this.current.pageViewId});
   }
   visibility(visible:boolean){
     if(!this.permitted||!this.current)return;

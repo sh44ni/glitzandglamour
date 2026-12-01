@@ -1,5 +1,9 @@
 export const CAMPAIGN_KEYS = ['utm_source','utm_medium','utm_campaign','utm_term','utm_content'] as const;
 export type Campaign = Partial<Record<typeof CAMPAIGN_KEYS[number], string>>;
+export function gaCampaign(campaign: Campaign): Record<string, string> {
+  const names = { utm_source: 'campaign_source', utm_medium: 'campaign_medium', utm_campaign: 'campaign_name', utm_term: 'campaign_term', utm_content: 'campaign_content' } as const;
+  return Object.fromEntries(CAMPAIGN_KEYS.flatMap(key => campaign[key] ? [[names[key], campaign[key]!]] : []));
+}
 export type EntryContext = { entryPath: string; entryReferrer: string | null; campaign: Campaign };
 export type Visit = EntryContext & { version: 1; pageViewId: string; sessionId: string; path: string; referrer: string | null; device: string; startedAt: string; duration?: number };
 export type Consent = 'unknown' | 'denied' | 'permitted' | 'revoked';

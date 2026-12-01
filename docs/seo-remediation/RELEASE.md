@@ -2,6 +2,8 @@
 
 Status: local release qualification in progress. No production migration or deployment has been performed. The final gate register and release-readiness artifact identify the tested source commit, source manifest and build ID.
 
+The isolated `.next` build contains disposable fixture content and a mock analytics stream. It is a validation artifact, not a production deployment artifact. The hosting provider must rebuild the tested source using the authorized production database and configuration. Never copy the fixture build to production.
+
 ## Deployment configuration
 
 Preserve existing production business, authentication and notification configuration. Never copy the isolated test environment, fixture database, dummy secrets, notification sink, or `G-SEOLOCAL01` into a deployment. The test wrapper deliberately creates a separate environment rather than reading production secrets.

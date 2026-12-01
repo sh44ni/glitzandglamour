@@ -2,13 +2,21 @@
 import { useEffect, useRef, useState } from 'react';
 import Script from 'next/script';
 import { GA_MODE, analyticsConsent, getMeasurementClient } from '@/lib/analytics/client';
+function emitGaEvent(name: string, params: Record<string, unknown>) {
+    if (name === 'page_view') {
+        // Apply the queued visit's sanitized context before its event, using
+        // Google's campaign_* configuration fields rather than custom utm_* fields.
+        window.gtag?.('set', Object.fromEntries(Object.entries(params).filter(([key]) => key !== 'event_id')));
+    }
+    window.gtag?.('event', name, params);
+}
 // Explicit mode requires verified stream/history settings (account gate E1).
 export default function GoogleAnalyticsLazy({ gaId }: { gaId: string }) {
     const [load, setLoad] = useState(false);
     const ready = useRef(false);
     const connect = () => {
         if (analyticsConsent() === 'permitted')
-            getMeasurementClient().connectGa((name, params) => window.gtag?.('event', name, params));
+            getMeasurementClient().connectGa(emitGaEvent);
     };
     useEffect(() => {
         if (GA_MODE === 'off' || !/^G-[A-Z0-9]+$/.test(gaId)) return;
@@ -33,7 +41,7 @@ export default function GoogleAnalyticsLazy({ gaId }: { gaId: string }) {
             }
             // Keep the bounded, expiring application queue until the script is
             // ready instead of moving unbounded pre-load events into dataLayer.
-            if (ready.current) measurement.connectGa((name, params) => window.gtag?.('event', name, params));
+            if (ready.current) measurement.connectGa(emitGaEvent);
             setLoad(true);
         };
         update();

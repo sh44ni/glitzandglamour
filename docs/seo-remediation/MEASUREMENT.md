@@ -15,3 +15,5 @@ Legacy start messages receive independent generated IDs with sanitized context. 
 Additive SQL is kept in `prisma/sql`, following this repository's existing deployment convention. Apply it before deploying code that reads the new columns. Do not apply unrelated initial migrations, reset the database, or drop columns during rollback. Production execution and E1 require their own recorded evidence.
 
 The adapter retains bounded events until the script reports ready, then uses the documented Arguments command queue: https://developers.google.com/tag-platform/tag-manager/datalayer. Migration diagnostics contain only bounded outcome labels, minute windows and aggregate counts; no visitor identifiers or rejected payloads.
+
+Explicit mode maps permitted UTMs to Google's campaign_source, campaign_medium, campaign_name, campaign_term and campaign_content configuration fields before dispatching each queued page view. See https://developers.google.com/analytics/devguides/collection/ga4/reference/config. First-party storage retains the versioned UTM field names.
