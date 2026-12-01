@@ -1,6 +1,6 @@
 const fs=require('node:fs'),path=require('node:path');const {run}=require('./environment.cjs');const {complete}=require('./gate-log.cjs');
 const unit=JSON.parse(fs.readFileSync(path.join(run,'measurement-results.json'))),browser=JSON.parse(fs.readFileSync(path.join(run,'measurement-browser.json'))),baseline=JSON.parse(fs.readFileSync(path.join(run,'baseline-six-second-counterexample.json')));
-if(unit.passed!==9||browser.cases.length!==4||baseline.baselinePass!==false)throw Error('Measurement evidence incomplete');
+if(unit.passed!==9||browser.cases.length!==5||baseline.baselinePass!==false)throw Error('Measurement evidence incomplete');
 const write=(name,data)=>fs.writeFileSync(path.join(run,name),JSON.stringify(data,null,2));
 write('visit-ingestion-assertions.json',{cases:unit.cases.filter(x=>/PostgreSQL|HTTP|offline/.test(x)),browserVisits:browser.cases.slice(0,3),database:'disposable PostgreSQL, actual atomic SQL and HTTP route'});
 write('lifecycle-timelines.json',{source:'measurement-checks.ts fake clock and real Chrome measurement-browser.cjs',cases:unit.cases.slice(0,5),browser:browser.cases,baseline});

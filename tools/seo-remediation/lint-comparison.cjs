@@ -1,6 +1,6 @@
 const fs=require('node:fs'),path=require('node:path'),assert=require('node:assert/strict');const {run}=require('./environment.cjs');
 const baseline=JSON.parse(fs.readFileSync(path.join(run,'baseline-lint.json'))),candidate=JSON.parse(fs.readFileSync(path.join(run,'candidate-lint.json')));
-const relative=p=>p.replaceAll('\\','/').replace(/^.*?\/(?:glitzandglamourmvp|seo-remediation-baseline)\//,'');
+const relative=p=>p.replaceAll('\\','/').replace(/^.*?\/(?:glitzandglamourmvp|seo-remediation-baseline|seo-remediation-preview)\//,'');
 // React diagnostics embed absolute worktree paths and source excerpts. Compare
 // their semantic message, retaining occurrence counts, without location noise.
 const semantic=message=>message.split(/\n\n[A-Za-z]:[\\/]/)[0];

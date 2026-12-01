@@ -1,10 +1,15 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import Script from 'next/script';
 import { GA_MODE, analyticsConsent, getMeasurementClient } from '@/lib/analytics/client';
 // Explicit mode requires verified stream/history settings (account gate E1).
 export default function GoogleAnalyticsLazy({ gaId }: { gaId: string }) {
     const [load, setLoad] = useState(false);
+    const ready = useRef(false);
+    const connect = () => {
+        if (analyticsConsent() === 'permitted')
+            getMeasurementClient().connectGa((name, params) => window.gtag?.('event', name, params));
+    };
     useEffect(() => {
         if (GA_MODE === 'off' || !/^G-[A-Z0-9]+$/.test(gaId)) return;
         const measurement = getMeasurementClient();
@@ -22,7 +27,9 @@ export default function GoogleAnalyticsLazy({ gaId }: { gaId: string }) {
                 window.gtag('js', new Date());
                 window.gtag('config', gaId, GA_MODE === 'explicit' ? { send_page_view: false } : { page_path: location.pathname });
             }
-            measurement.connectGa((name, params) => window.gtag?.('event', name, params));
+            // Keep the bounded, expiring application queue until the script is
+            // ready instead of moving unbounded pre-load events into dataLayer.
+            if (ready.current) measurement.connectGa((name, params) => window.gtag?.('event', name, params));
             setLoad(true);
         };
         update();
@@ -34,5 +41,5 @@ export default function GoogleAnalyticsLazy({ gaId }: { gaId: string }) {
             window.removeEventListener('storage', update);
         };
     }, [gaId]);
-    return load ? <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" /> : null;
+    return load ? <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" onReady={() => { ready.current = true; connect(); }} /> : null;
 }

@@ -25,6 +25,8 @@ async function main(){
  up=false;const expired=new Measurement({...options,storage:undefined});expired.navigate('/');const expiredId=expired.visit!.pageViewId;await expired.drain();now+=31*60*1000;up=true;await expired.drain();assert.equal(delivered.some(v=>v.pageViewId===expiredId),false);
  up=false;const bounded=new Measurement({...options,storage});for(let i=0;i<65;i++)bounded.navigate('/services/test-'+i);assert.ok(JSON.parse(memory.get('gg_measurement_v1')!).queue.length<=50);await bounded.drain();up=true;
  cases.push('offline recovery delivers same ID; expired drops; queue bounded to 50; outage never blocks navigation');
+ const pendingGa=new Measurement({...options,storage:undefined});for(let i=0;i<65;i++)pendingGa.navigate('/services/queued-'+i);const limitedGa:unknown[]=[];pendingGa.connectGa((name,params)=>limitedGa.push({name,params}));assert.equal(limitedGa.length,50);
+ const expiredGa=new Measurement({...options,storage:undefined});expiredGa.navigate('/');now+=31*60*1000;let expiredCalls=0;expiredGa.connectGa(()=>{expiredCalls++;});assert.equal(expiredCalls,0);
  const snapshot:Visit={...a,pageViewId:randomUUID(),startedAt:new Date().toISOString(),duration:6};
  assert.equal(await ingestVisit(db,snapshot),true);await Promise.all([ingestVisit(db,{...snapshot,duration:2}),ingestVisit(db,{...snapshot,duration:10}),ingestVisit(db,{...snapshot,duration:undefined})]);
  assert.equal(await db.pageView.count({where:{id:snapshot.pageViewId}}),1);assert.equal((await db.pageView.findUniqueOrThrow({where:{id:snapshot.pageViewId}})).duration,10);assert.equal(await ingestVisit(db,{...snapshot,path:'/reviews'}),false);assert.equal(await ingestVisit(db,{...snapshot,sessionId:randomUUID()}),false);
