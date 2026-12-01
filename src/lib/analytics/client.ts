@@ -1,7 +1,7 @@
 import { Measurement } from './measurement';
 import type { Consent } from './contract';
 
-declare global { interface Window { glitzMeasurement?:Measurement; dataLayer?:unknown[][]; gtag?:(...args:unknown[])=>void; } }
+declare global { interface Window { glitzMeasurement?:Measurement; dataLayer?:Array<unknown[]|IArguments>; gtag?:(...args:unknown[])=>void; } }
 export const GA_MODE = process.env.NEXT_PUBLIC_GA4_MODE==='explicit'?'explicit':process.env.NEXT_PUBLIC_GA4_MODE==='off'?'off':'legacy';
 export function analyticsConsent():Consent {
   if((navigator as Navigator & {globalPrivacyControl?:boolean}).globalPrivacyControl||navigator.doNotTrack==='1')return 'denied';

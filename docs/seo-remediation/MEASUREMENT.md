@@ -13,3 +13,5 @@ The first-party queue holds at most 50 latest snapshots and expires after 30 min
 Legacy start messages receive independent generated IDs with sanitized context. Ambiguous legacy duration-only messages return 202 without modifying rows. Existing CUID rows remain readable. Receipt deduplication is an application enqueue guard, not a promise of exactly-once GA4 processing.
 
 Additive SQL is kept in `prisma/sql`, following this repository's existing deployment convention. Apply it before deploying code that reads the new columns. Do not apply unrelated initial migrations, reset the database, or drop columns during rollback. Production execution and E1 require their own recorded evidence.
+
+The adapter retains bounded events until the script reports ready, then uses the documented Arguments command queue: https://developers.google.com/tag-platform/tag-manager/datalayer. Migration diagnostics contain only bounded outcome labels, minute windows and aggregate counts; no visitor identifiers or rejected payloads.

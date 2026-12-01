@@ -20,7 +20,11 @@ export default function GoogleAnalyticsLazy({ gaId }: { gaId: string }) {
             flags['ga-disable-' + gaId] = !permitted;
             if (!permitted) { measurement.connectGa(null); return; }
             window.dataLayer = window.dataLayer || [];
-            window.gtag = window.gtag || ((...args: unknown[]) => { window.dataLayer!.push(args); });
+            window.gtag = window.gtag || function () {
+                // Google's command queue uses the Arguments object.
+                // eslint-disable-next-line prefer-rest-params -- Match the documented Google tag bootstrap protocol.
+                window.dataLayer!.push(arguments);
+            };
             const key = '__glitz_ga_' + gaId;
             if (!flags[key]) {
                 flags[key] = true;
