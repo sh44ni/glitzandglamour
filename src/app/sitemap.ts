@@ -30,15 +30,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }));
 
   // ── Blog posts (DB + FALLBACK_BLOGS deduplicated, excluding accidental asset slugs) ──
-  let posts: { slug: string; updatedAt: Date }[] = [];
-  try {
-    posts = await prisma.blogPost.findMany({
-      where: { published: true },
-      select: { slug: true, updatedAt: true },
-    });
-  } catch {
-    posts = [];
-  }
+  // A failed lookup must fail generation, not publish a shortened successful sitemap.
+  const posts = await prisma.blogPost.findMany({
+    where: { published: true },
+    select: { slug: true, updatedAt: true },
+  });
 
   const seenBlogSlugs = new Set<string>();
   const blogUrls: MetadataRoute.Sitemap = [];

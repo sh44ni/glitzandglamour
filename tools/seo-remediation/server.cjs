@@ -1,0 +1,10 @@
+const {spawn}=require('node:child_process');
+const fs=require('node:fs'),path=require('node:path');
+const {environment,run}=require('./environment.cjs');
+const [cwd,port='3210',label='server',fault]=process.argv.slice(2);
+fs.mkdirSync(run,{recursive:true});const log=fs.openSync(path.join(run,label+'.log'),'w');
+const overrides={NEXTAUTH_URL:`http://localhost:${port}`,NEXT_PUBLIC_APP_URL:`http://localhost:${port}`};
+if(fault==='database-down')overrides.DATABASE_URL='postgresql://glitz_test:glitz_test_local_only@127.0.0.1:55433/glitz_seo_fixture?connect_timeout=1';
+const child=spawn(process.execPath,['node_modules/next/dist/bin/next','start','--hostname','127.0.0.1','--port',port],{cwd,env:environment(overrides),stdio:['ignore',log,log],windowsHide:true});
+fs.writeFileSync(path.join(run,label+'.pid'),String(child.pid));console.log('Starting isolated '+label+' on '+port);
+child.on('exit',code=>{fs.closeSync(log);process.exitCode=code||0;});

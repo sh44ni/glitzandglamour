@@ -15,19 +15,20 @@ import { resolveImageUrl } from '@/lib/imageUrl';
 import { getDynamicReviewStats } from '@/lib/googleReviews';
 import { SERVICES_DETAILED } from '@/data/servicesDetailed';
 import HomeClient from '@/components/HomeClient';
+import type { ReviewSnapshot } from '@/lib/seo/reviewStatistics';
 
 export const revalidate = 300;
 
 export const metadata: Metadata = {
   title: 'Glitz & Glamour Studio | Nail & Hair Salon San Marcos, CA',
-  description: '5.0★ nail & hair salon by Jojo at 935 W San Marcos Blvd, San Marcos, CA. Gel-X $60+, acrylics, pedicures, balayage, facials & waxing. Book online!',
+  description: 'Nail & hair salon by Jojo at 935 W San Marcos Blvd, San Marcos, CA. Gel-X $60+, acrylics, pedicures, balayage, facials & waxing. Book online!',
   keywords: 'nail salon san marcos ca, hair salon san marcos ca, gel x nails san marcos, pedicure san marcos ca, balayage san marcos, waxing san marcos ca, facials san marcos ca, bridal hair and makeup san diego',
   alternates: {
     canonical: 'https://www.glitzandglamours.com/',
   },
   openGraph: {
     title: 'Glitz & Glamour Studio | Nail & Hair Salon San Marcos, CA',
-    description: '5.0★ nail & hair salon by Jojo at 935 W San Marcos Blvd, San Marcos, CA. Gel-X $60+, acrylics, pedicures, balayage, facials & waxing. Book online!',
+    description: 'Nail & hair salon by Jojo at 935 W San Marcos Blvd, San Marcos, CA. Gel-X $60+, acrylics, pedicures, balayage, facials & waxing. Book online!',
     url: 'https://www.glitzandglamours.com/',
     type: 'website',
     images: [
@@ -42,7 +43,7 @@ export const metadata: Metadata = {
   twitter: {
     card: 'summary_large_image',
     title: 'Glitz & Glamour Studio | Nail & Hair Salon San Marcos, CA',
-    description: '5.0★ nail & hair salon by Jojo at 935 W San Marcos Blvd, San Marcos, CA. Gel-X $60+, acrylics, pedicures, balayage, facials & waxing. Book online!',
+    description: 'Nail & hair salon by Jojo at 935 W San Marcos Blvd, San Marcos, CA. Gel-X $60+, acrylics, pedicures, balayage, facials & waxing. Book online!',
     images: ['/herobg.jpeg'],
   },
 };
@@ -115,12 +116,7 @@ interface HomeCachedData {
   sliderImages: { id: string; url: string }[];
   featuredServices: CachedFeaturedService[];
   reviews: CachedReviewItem[];
-  reviewStats?: {
-    rating: number;
-    totalCount: number;
-    googleTotalCount: number;
-    setmoreTotalCount: number;
-  };
+  reviewStats?: ReviewSnapshot;
 }
 
 async function fetchHomeDataFromDB(): Promise<HomeCachedData> {
@@ -204,7 +200,7 @@ export default async function HomePage() {
       initialSliderImages={cached && cached.sliderImages.length > 0 ? cached.sliderImages : undefined}
       initialFeaturedServices={cached ? cached.featuredServices : INITIAL_FEATURED}
       initialReviews={cached && cached.reviews.length > 0 ? cached.reviews : undefined}
-      initialReviewStats={cached?.reviewStats}
+      initialReviewStats={await getDynamicReviewStats()}
     />
   );
 }

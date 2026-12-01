@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { buildPingram } from '@/lib/pingramClient';
+import { attributionContext } from '@/lib/analytics/contract';
+import { leadReceipt } from '@/lib/analytics/receipt';
 
 const OWNER_PHONE  = process.env.OWNER_PHONE_NUMBER  || '+17602905910';
 const OWNER_ID     = process.env.OWNER_NOTIFICATION_ID || 'info@glitzandglamours.com';
@@ -43,6 +45,7 @@ export async function POST(req: NextRequest) {
                 inspiration: inspiration || null,
                 budget: budget || null,
                 referral: referral || null,
+                analyticsAttribution: attributionContext(body.analyticsAttribution, req.nextUrl.origin) || undefined,
                 notes: notes || null,
             },
         });
@@ -65,7 +68,7 @@ export async function POST(req: NextRequest) {
         const adminMsg = `✨ New Event Inquiry!\n${firstName} ${lastName} | ${eventType}\n📅 ${fmtDate} | 👥 ${guestCount}\n📍 ${location}\n💅 ${svcList}\n📞 ${phone}\n✉️ ${email}\n\nView in admin: ${adminPanelUrl}`;
         await sendSms(OWNER_ID, OWNER_PHONE, adminMsg, 'booking_request');
 
-        return NextResponse.json({ success: true, id: inquiry.id });
+        return NextResponse.json({ success: true, id: inquiry.id, analyticsReceipt: leadReceipt('special_event_inquiry', inquiry.id) });
     } catch (err) {
         console.error('[INQUIRY API ERROR]', err);
         return NextResponse.json({ error: 'Server error' }, { status: 500 });

@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
-import { notFound, redirect } from 'next/navigation';
-import { prisma } from '@/lib/prisma';
+import { permanentRedirect } from 'next/navigation';
+import { resolveSpecialEvent } from '@/lib/seo/resolveSpecialEvent';
+import { plainContent } from '@/lib/seo/contentText';
 import { SALON_PROVIDER } from '@/lib/schema';
 import {
   getSpecialEventBySlug,
@@ -28,7 +29,7 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const detailed = getSpecialEventBySlug(slug);
+  const { detailed, dbCategory } = await resolveSpecialEvent(slug);
 
   if (detailed) {
     const canonical = canonicalUrl(detailed.slug);
@@ -57,22 +58,7 @@ export async function generateMetadata({
     };
   }
 
-  let cat: any = null;
-  try {
-    cat = await prisma.specialEventCategory.findFirst({
-      where: { slug, isActive: true },
-      select: { name: true, slug: true, description: true, imageUrl: true, tag: true },
-    });
-  } catch {
-    cat = null;
-  }
-
-  if (!cat) {
-    return {
-      title: 'Event Not Found | Glitz & Glamour Studio',
-      robots: { index: false, follow: false },
-    };
-  }
+  const cat = dbCategory!;
 
   const title = `${cat.name} in San Marcos, CA | Glitz & Glamour`.slice(0, 60);
   const description = (
@@ -93,26 +79,11 @@ export default async function SpecialEventPage({
   params: Promise<{ slug: string }>;
 }) {
   const { slug } = await params;
-  const detailed = getSpecialEventBySlug(slug);
+  const { detailed, dbCategory } = await resolveSpecialEvent(slug);
 
   // If accessed by an alias, 301 redirect to canonical slug
   if (detailed && slug !== detailed.slug) {
-    redirect(`/special-events/${detailed.slug}`);
-  }
-
-  // If not found in static dataset, check database fallback
-  let dbCategory: any = null;
-  if (!detailed) {
-    try {
-      dbCategory = await prisma.specialEventCategory.findFirst({
-        where: { slug, isActive: true },
-      });
-    } catch {
-      dbCategory = null;
-    }
-    if (!dbCategory) {
-      notFound();
-    }
+    permanentRedirect(`/special-events/${detailed.slug}`);
   }
 
   const eventName = detailed ? detailed.name : dbCategory.name;
@@ -186,7 +157,7 @@ export default async function SpecialEventPage({
               mainEntity: faqs.map((f) => ({
                 '@type': 'Question',
                 name: f.q,
-                acceptedAnswer: { '@type': 'Answer', text: f.a },
+                acceptedAnswer: { '@type': 'Answer', text: plainContent(f.a) },
               })),
             },
           ]

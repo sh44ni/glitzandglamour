@@ -5,6 +5,8 @@ import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
+import { getMeasurementClient } from '@/lib/analytics/client';
+import { acknowledgedLead, emitAcknowledgedLead } from '@/lib/analytics/acknowledgement';
 import {
     CheckCircle,
     CheckCircle2,
@@ -1875,6 +1877,7 @@ export default function BookingClient({ preSelectedService, preBooked }: { preSe
                 payload.guestEmail = form.guestEmail;
                 payload.guestPhone = form.phone;
             }
+            payload.analyticsAttribution = getMeasurementClient().attribution();
             const res = await fetch('/api/bookings', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -1882,6 +1885,9 @@ export default function BookingClient({ preSelectedService, preBooked }: { preSe
             });
 
             if (res.ok) {
+                const acknowledgement: unknown = await res.json().catch(() => null);
+                if (!acknowledgedLead('booking_request', acknowledgement)) throw new Error('Invalid booking acknowledgement');
+                emitAcknowledgedLead(getMeasurementClient(), 'booking_request', acknowledgement);
                 if (session && needsHealthIntake) {
                     fetch('/api/profile/health', {
                         method: 'POST',
@@ -1915,6 +1921,8 @@ export default function BookingClient({ preSelectedService, preBooked }: { preSe
                     setStep(3);
                 }
             }
+        } catch {
+            alert('We could not confirm your request. Please contact the studio before submitting again.');
         } finally {
             setLoading(false);
         }

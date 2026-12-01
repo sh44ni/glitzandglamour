@@ -1,4 +1,5 @@
 import { prisma } from './prisma';
+import { getReviewSnapshot } from './seo/reviewSnapshot';
 
 const PLACE_ID = 'ChIJ3RFOSkV33IARbgQMG_K-XHY';
 const GOOGLE_MAPS_PLACE_URL =
@@ -529,30 +530,7 @@ export async function ensureDailyReviewSync() {
  * and website reviews.
  */
 export async function getDynamicReviewStats() {
-    await ensureDailyReviewSync();
-    const [googleStoredCount, setmoreStoredCount, websiteStoredCount] = await Promise.all([
-        prisma.review.count({ where: { source: 'google' } }),
-        prisma.review.count({ where: { source: 'setmore' } }),
-        prisma.review.count({ where: { source: 'website' } }),
-    ]);
-
-    const googleTotalCount = Math.max(
-        gState.__glitzGoogleTotalCount || FALLBACK_GOOGLE_REVIEW_COUNT,
-        googleStoredCount,
-        FALLBACK_GOOGLE_REVIEW_COUNT
-    );
-    const setmoreTotalCount = Math.max(SETMORE_BASE_REVIEW_COUNT, setmoreStoredCount);
-    const totalCount = setmoreTotalCount + googleTotalCount + websiteStoredCount;
-
-    return {
-        rating: 5.0,
-        totalCount,
-        googleTotalCount,
-        setmoreTotalCount,
-        googleStoredCount,
-        setmoreStoredCount,
-        websiteStoredCount,
-    };
+    return getReviewSnapshot();
 }
 
 /**

@@ -8,6 +8,8 @@ import { getBookingOrigin } from '@/lib/bookingOrigin';
 import { getMobileOrWebUser } from '@/lib/mobileAuth';
 import { checkSlotAvailable, getServiceDurationMins, normalizeDateYmd } from '@/lib/availability';
 import { isMarineBallBooking } from '@/lib/marineBall';
+import { attributionContext } from '@/lib/analytics/contract';
+import { leadReceipt } from '@/lib/analytics/receipt';
 
 
 export async function POST(req: NextRequest) {
@@ -220,6 +222,7 @@ export async function POST(req: NextRequest) {
                 bookingLatitude: origin.latitude,
                 bookingLongitude: origin.longitude,
                 heardFrom: heardFrom ? String(heardFrom).trim() : null,
+                analyticsAttribution: attributionContext(body.analyticsAttribution, req.nextUrl.origin) || undefined,
                 bookingChannel: 'WEBSITE',
             } as any,
         });
@@ -280,7 +283,7 @@ export async function POST(req: NextRequest) {
         const marineBallNote = isMarineBallBooking({ serviceId: primaryServiceId, service, additionalServiceIds: extraIds.join(',') }) ? ' 🎖️ MARINE BALL / FORMAL EVENT BOOKING.' : '';
         sendBookingSMS(booking.id, name, allServiceNames, normalizedPreferredDate, normalizedPreferredTime, ((notes ? notes + promoNote : promoNote) + marineBallNote).trim() || undefined, customerPhone).catch(console.error);
 
-        return NextResponse.json({ success: true, bookingId: booking.id }, { status: 201 });
+        return NextResponse.json({ success: true, bookingId: booking.id, analyticsReceipt: leadReceipt('booking_request', booking.id) }, { status: 201 });
     } catch (error) {
         console.error('[BOOKING CREATE ERROR]', error);
         return NextResponse.json({ error: 'Failed to create booking' }, { status: 500 });

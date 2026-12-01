@@ -1,0 +1,7 @@
+const {spawn}=require('node:child_process'),fs=require('node:fs'),path=require('node:path');const {repo,run,environment}=require('./environment.cjs');
+const name=process.argv[2],tsx='node_modules/tsx/dist/cli.mjs';
+const suites={routing:[[tsx,'tools/seo-remediation/routing-checks.ts']],sitemap:[[tsx,'tools/seo-remediation/sitemap-checks.ts']],reviews:[[tsx,'tools/seo-remediation/review-checks.ts'],['tools/seo-remediation/review-browser.cjs']],visits:[[tsx,'tools/seo-remediation/measurement-checks.ts'],['tools/seo-remediation/measurement-browser.cjs']],leads:[[tsx,'tools/seo-remediation/lead-checks.ts'],['tools/seo-remediation/lead-browser.cjs']]};
+if(name==='release')suites.release=['routing','sitemap','reviews','visits','leads'].map(n=>['tools/seo-remediation/check.cjs',n]);
+if(!suites[name])throw Error('Choose routing/sitemap/reviews/visits/leads/release');
+fs.mkdirSync(run,{recursive:true});
+(async()=>{for(const [i,args] of suites[name].entries())await new Promise((resolve,reject)=>{const file=path.join(run,`G6-${name}-${i+1}.log`),fd=fs.openSync(file,'w');const child=spawn(process.execPath,args,{cwd:repo,env:environment(),stdio:['ignore',fd,fd],windowsHide:true});child.on('error',reject);child.on('exit',code=>{fs.closeSync(fd);if(code!==0)reject(Error(`${name} check ${i+1} failed; ${file}`));else {console.log(`${name} check ${i+1} passed`);resolve();}});});})().catch(e=>{console.error(e.message);process.exitCode=1;});

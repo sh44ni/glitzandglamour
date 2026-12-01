@@ -1,63 +1,38 @@
 'use client';
-
 import { useEffect, useState } from 'react';
 import Script from 'next/script';
-
-interface GoogleAnalyticsLazyProps {
-    gaId: string;
-}
-
-export default function GoogleAnalyticsLazy({ gaId }: GoogleAnalyticsLazyProps) {
-    const [shouldLoad, setShouldLoad] = useState(false);
-
+import { GA_MODE, analyticsConsent, getMeasurementClient } from '@/lib/analytics/client';
+// Explicit mode requires verified stream/history settings (account gate E1).
+export default function GoogleAnalyticsLazy({ gaId }: { gaId: string }) {
+    const [load, setLoad] = useState(false);
     useEffect(() => {
-        let loaded = false;
-
-        const load = () => {
-            if (loaded) return;
-            loaded = true;
-            setShouldLoad(true);
-            cleanup();
+        if (GA_MODE === 'off' || !/^G-[A-Z0-9]+$/.test(gaId)) return;
+        const measurement = getMeasurementClient();
+        const update = () => {
+            const permitted = analyticsConsent() === 'permitted';
+            measurement.setConsent(analyticsConsent());
+            const flags = window as unknown as Record<string, unknown>;
+            flags['ga-disable-' + gaId] = !permitted;
+            if (!permitted) { measurement.connectGa(null); return; }
+            window.dataLayer = window.dataLayer || [];
+            window.gtag = window.gtag || ((...args: unknown[]) => { window.dataLayer!.push(args); });
+            const key = '__glitz_ga_' + gaId;
+            if (!flags[key]) {
+                flags[key] = true;
+                window.gtag('js', new Date());
+                window.gtag('config', gaId, GA_MODE === 'explicit' ? { send_page_view: false } : { page_path: location.pathname });
+            }
+            measurement.connectGa((name, params) => window.gtag?.('event', name, params));
+            setLoad(true);
         };
-
-        const cleanup = () => {
-            window.removeEventListener('pointerdown', load, { capture: true });
-            window.removeEventListener('keydown', load, { capture: true });
-            window.removeEventListener('touchstart', load, { capture: true });
-            window.removeEventListener('wheel', load, { capture: true });
-            window.removeEventListener('mousemove', load, { capture: true });
-            clearTimeout(fallbackTimer);
+        update();
+        window.addEventListener('glitz:analytics-consent', update);
+        window.addEventListener('storage', update);
+        return () => {
+            measurement.connectGa(null);
+            window.removeEventListener('glitz:analytics-consent', update);
+            window.removeEventListener('storage', update);
         };
-
-        // Load on first genuine user interaction
-        window.addEventListener('pointerdown', load, { capture: true, passive: true });
-        window.addEventListener('keydown', load, { capture: true });
-        window.addEventListener('touchstart', load, { capture: true, passive: true });
-        window.addEventListener('wheel', load, { capture: true, passive: true });
-        window.addEventListener('mousemove', load, { capture: true, passive: true });
-
-        // Fallback: load after 25 seconds if user hasn't interacted
-        const fallbackTimer = setTimeout(load, 25000);
-
-        return cleanup;
-    }, []);
-
-    if (!shouldLoad) return null;
-
-    return (
-        <>
-            <Script
-                src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`}
-                strategy="afterInteractive"
-            />
-            <Script id="ga4-init" strategy="afterInteractive">
-                {`
-                    window.dataLayer = window.dataLayer || [];
-                    function gtag(){dataLayer.push(arguments);}
-                    gtag('js', new Date());
-                    gtag('config', '${gaId}', { page_path: window.location.pathname });
-                `}
-            </Script>
-        </>
-    );
+    }, [gaId]);
+    return load ? <Script src={`https://www.googletagmanager.com/gtag/js?id=${gaId}`} strategy="afterInteractive" /> : null;
 }

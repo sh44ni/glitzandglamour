@@ -1,4 +1,5 @@
 'use client';
+import { EMPTY_REVIEW_SNAPSHOT, type ReviewSnapshot } from '@/lib/seo/reviewStatistics';
 
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
@@ -123,12 +124,7 @@ interface HomeClientProps {
   initialSliderImages?: SliderImage[];
   initialFeaturedServices?: FeaturedService[];
   initialReviews?: ReviewItem[];
-  initialReviewStats?: {
-    rating?: number;
-    totalCount: number;
-    googleTotalCount: number;
-    setmoreTotalCount: number;
-  };
+  initialReviewStats?: ReviewSnapshot;
 }
 
 export default function HomeClient({ initialSliderImages, initialFeaturedServices, initialReviews, initialReviewStats }: HomeClientProps = {}) {
@@ -166,8 +162,8 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
   const [reviewsList, setReviewsList] = useState<ReviewItem[]>(
     initialReviews && initialReviews.length >= 8 ? initialReviews : INITIAL_REVIEWS
   );
-  const [reviewStats, setReviewStats] = useState<{ totalCount: number; googleTotalCount: number; setmoreTotalCount: number }>(
-    initialReviewStats ?? { totalCount: 167, googleTotalCount: 51, setmoreTotalCount: 116 }
+  const [reviewStats, setReviewStats] = useState<ReviewSnapshot>(
+    initialReviewStats ?? EMPTY_REVIEW_SNAPSHOT
   );
 
   // Loyalty card scroll-in, interactive preview stamps, and 3D tilt state
@@ -185,13 +181,7 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
       fetch('/api/reviews')
         .then(r => (r.ok ? r.json() : null))
         .then(d => {
-          if (d?.stats?.totalCount) {
-            setReviewStats({
-              totalCount: d.stats.totalCount,
-              googleTotalCount: d.stats.googleTotalCount ?? 51,
-              setmoreTotalCount: d.stats.setmoreTotalCount ?? 116,
-            });
-          }
+          if (d?.stats?.available) setReviewStats(d.stats);
           if (Array.isArray(d?.reviews) && d.reviews.length >= 8) {
             setReviewsList(
               d.reviews.slice(0, 12).map((r: {
@@ -579,20 +569,20 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
                   style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover' }}
                 />
               </div>
-              <div className="reviews-giant-score">5.0</div>
+              {reviewStats.rating !== null && <div className="reviews-giant-score">{reviewStats.rating.toFixed(1)}</div>}
               <div style={{ display: 'flex', gap: '6px', marginBottom: '14px' }} aria-hidden="true">
                 {Array.from({ length: 5 }).map((_, i) => (
-                  <Star key={i} size={24} fill="#ffb800" color="#ffb800" />
+                  <Star key={i} size={24} fill={i < Math.round(reviewStats.rating ?? 0) ? '#ffb800' : 'none'} color="#ffb800" />
                 ))}
               </div>
-              <div className="reviews-verified-pill">
-                <span style={{ fontWeight: 800, color: '#ffb800', fontSize: '15px' }}>5.0</span>
+              <div className="reviews-verified-pill" data-review-total={reviewStats.available ? reviewStats.totalCount : undefined}>
+                <span style={{ fontWeight: 800, color: '#ffb800', fontSize: '15px' }}>{reviewStats.rating?.toFixed(1) ?? ''}</span>
                 <span style={{ color: '#e8e0e5', fontSize: '14px', fontWeight: 600 }}>
-                  {t('home.ratingSuffix', { count: reviewStats.totalCount })}
+                  {reviewStats.available ? `${reviewStats.totalCount} recorded reviews` : 'Client experiences'}
                 </span>
               </div>
               <div style={{ marginTop: '10px', fontFamily: 'Poppins, sans-serif', fontSize: '12px', color: '#dfd2d9', fontWeight: 600, letterSpacing: '0.2px' }}>
-                {reviewStats.setmoreTotalCount}+ on Setmore · {reviewStats.googleTotalCount}+ on Google
+                {reviewStats.available ? `${reviewStats.setmoreTotalCount} on Setmore · ${reviewStats.googleTotalCount} on Google` : ''}
               </div>
             </div>
           </div>
@@ -733,7 +723,7 @@ export default function HomeClient({ initialSliderImages, initialFeaturedService
                         </p>
                         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', fontSize: '11px', fontFamily: 'Poppins, sans-serif' }}>
                           <strong style={{ color: '#fff' }}>{rev.name}</strong>
-                          <span style={{ color: '#ffb800', letterSpacing: '1px', fontWeight: 800 }}>5.0 / 5</span>
+                          <span style={{ color: '#ffb800', letterSpacing: '1px', fontWeight: 800 }}>{(rev.rating || 5).toFixed(1)} / 5</span>
                         </div>
                       </button>
                     );

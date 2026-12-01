@@ -120,6 +120,7 @@ model Booking {
   bookingLatitude      String?
   bookingLongitude     String?
   heardFrom            String?       // "How did you hear about us?" response for this booking
+  analyticsAttribution Json?         // Optional allowlisted measurement context; no customer identity
   bookingChannel       String?       // "WEBSITE" | "HELLO_KITTY" | "ADMIN" | "MOBILE"
   createdAt            DateTime      @default(now())
   updatedAt            DateTime      @updatedAt
@@ -324,6 +325,8 @@ model PageView {
   sessionId String              // random ID per browser session (unique visitor proxy)
   referrer  String?             // document.referrer
   referrerHost String?          // derived host from referrer
+  entryPath String?             // original public landing path
+  entryReferrer String?         // original sanitized external referrer
   device    String?             // "mobile" | "desktop" | "tablet"
   duration  Int?                // seconds on page (sent on unload)
   queryString String?           // window.location.search (no leading "?")
@@ -648,6 +651,7 @@ model SpecialEventInquiry {
   inspiration String?
   budget      String?
   referral    String?
+  analyticsAttribution Json?
   notes       String?
   status      String   @default("new") // "new" | "contacted" | "converted" | "closed"
   createdAt   DateTime @default(now())

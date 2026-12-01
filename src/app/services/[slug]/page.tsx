@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { notFound, redirect } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { prisma } from '@/lib/prisma';
 import { SALON_PROVIDER } from '@/lib/schema';
 import {
@@ -163,7 +163,7 @@ export default async function ServicePage({
   const categoryHub = getServiceCategoryBySlug(slug);
   if (categoryHub) {
     if (slug !== categoryHub.slug) {
-      redirect(`/services/${categoryHub.slug}`);
+      permanentRedirect(`/services/${categoryHub.slug}`);
     }
 
     const canonicalUrl = serviceCanonical(categoryHub.slug);
@@ -296,7 +296,7 @@ export default async function ServicePage({
 
   // If accessed via an alias, permanently redirect to canonical slug
   if (detailed && slug !== detailed.slug) {
-    redirect(`/services/${detailed.slug}`);
+    permanentRedirect(`/services/${detailed.slug}`);
   }
 
   // Only query Prisma if slug is not in static SERVICES_DETAILED catalog

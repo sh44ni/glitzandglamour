@@ -9,6 +9,7 @@
 /out/
 /build
 /coverage
+/artifacts/
 /www/
 *.tsbuildinfo
 next-env.d.ts

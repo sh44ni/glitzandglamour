@@ -2,7 +2,7 @@
 
 import { useSession, signOut } from 'next-auth/react';
 import { usePathname } from 'next/navigation';
-import { useState, useEffect, FormEvent } from 'react';
+import { useState, useEffect, useRef, FormEvent } from 'react';
 import { Sparkles, Calendar, Phone } from 'lucide-react';
 import { useTranslation } from '@/lib/i18n';
 
@@ -37,25 +37,29 @@ export default function OnboardingGuard({ children }: { children?: React.ReactNo
     const { t } = useTranslation();
     const pathname = usePathname();
     const { data: session, status, update } = useSession();
+    // NextAuth replaces update when session/loading changes. Refresh once per
+    // route instead of retriggering this effect after its own refresh response.
+    const updateRef = useRef(update);
+    useEffect(() => { updateRef.current = update; }, [update]);
 
     useEffect(() => {
         const isAuthRoute = /^\/(profile|loyalty|book|admin|sign|card)/.test(pathname || '');
         if (isAuthRoute) {
-            update();
+            void updateRef.current();
             return;
         }
         let synced = false;
         const syncOnce = () => {
             if (synced) return;
             synced = true;
-            update();
+            void updateRef.current();
         };
         const events = ['pointerdown', 'touchstart', 'keydown'] as const;
         events.forEach(ev => window.addEventListener(ev, syncOnce, { once: true, passive: true }));
         return () => {
             events.forEach(ev => window.removeEventListener(ev, syncOnce));
         };
-    }, [pathname, update]);
+    }, [pathname]);
 
     const isCustomer = status === 'authenticated' && session?.user && (session.user as any).role === 'CUSTOMER';
     const user = session?.user as any;

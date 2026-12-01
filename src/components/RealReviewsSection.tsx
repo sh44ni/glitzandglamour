@@ -10,13 +10,14 @@ interface RealReviewsSectionProps {
 export default function RealReviewsSection({
   title,
   city,
-  eyebrow = 'Real Brides & Clients',
+  eyebrow = 'Client Experiences',
   reviews,
 }: RealReviewsSectionProps) {
   const defaultTitle = city
-    ? `What Our ${city} Brides & Clients Say`
-    : 'What Our Brides & Clients Say';
+    ? `What Our ${city} Clients Say`
+    : 'What Our Clients Say';
   const headingText = title || defaultTitle;
+  if (!reviews.length) return null;
 
   return (
     <div className="real-rev-wrap">

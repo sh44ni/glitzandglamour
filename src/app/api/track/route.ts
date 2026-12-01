@@ -1,64 +1,23 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { randomUUID } from 'node:crypto';
 import { prisma } from '@/lib/prisma';
 import { rateLimit, getClientIp } from '@/lib/rateLimit';
-
-function safeParseUrl(u: string | null): URL | null {
-    if (!u) return null;
-    try {
-        return new URL(u);
-    } catch {
-        return null;
-    }
-}
+import { parseVisit, publicPath } from '@/lib/analytics/contract';
+import { ingestVisit } from '@/lib/analytics/ingest';
 
 export async function POST(request: NextRequest) {
-    try {
-        // Rate limit: 100 page views per IP per hour
-        const rl = rateLimit(getClientIp(request), 'track', { limit: 100, windowMs: 60 * 60 * 1000 });
-        if (!rl.ok) {
-            return NextResponse.json({ ok: false }, { status: 429 });
-        }
-
-        const body = await request.json();
-        const { path, sessionId, referrer, device, duration, queryString, utmSource, utmMedium, utmCampaign, utmTerm, utmContent } = body;
-
-        if (!path || !sessionId) {
-            return NextResponse.json({ ok: false }, { status: 400 });
-        }
-
-        const refUrl = safeParseUrl(referrer || null);
-        const referrerHost = refUrl?.host ? refUrl.host.slice(0, 120) : null;
-
-        const qs = typeof queryString === 'string' ? queryString.replace(/^\?/, '').slice(0, 800) : null;
-        const norm = (v: unknown, max = 120) => (typeof v === 'string' && v.trim() ? v.trim().slice(0, max) : null);
-
-        // If duration is provided, update the existing page view instead of creating new
-        if (duration !== undefined) {
-            await prisma.pageView.updateMany({
-                where: { sessionId, path, duration: null },
-                data: { duration: Math.min(duration, 3600) }, // cap at 1hr
-            });
-            return NextResponse.json({ ok: true });
-        }
-
-        await prisma.pageView.create({
-            data: {
-                path: path.slice(0, 255),
-                sessionId,
-                referrer: referrer?.slice(0, 500) || null,
-                referrerHost,
-                device: device || 'unknown',
-                queryString: qs,
-                utmSource: norm(utmSource),
-                utmMedium: norm(utmMedium),
-                utmCampaign: norm(utmCampaign),
-                utmTerm: norm(utmTerm, 200),
-                utmContent: norm(utmContent, 200),
-            },
-        });
-
-        return NextResponse.json({ ok: true });
-    } catch {
-        return NextResponse.json({ ok: false }, { status: 500 });
-    }
+  const limit=rateLimit(getClientIp(request),'track',{limit:100,windowMs:60*60*1000});
+  if(!limit.ok)return NextResponse.json({ok:false},{status:429});
+  let body: Record<string,unknown>;
+  try { body=await request.json(); } catch { return NextResponse.json({ok:false},{status:400}); }
+  if(!body||typeof body!=='object')return NextResponse.json({ok:false},{status:400});
+  // Legacy duration messages cannot identify one visit and must never bulk-update rows.
+  if(body.version===undefined){
+    if(body.duration!==undefined||!publicPath(body.path))return NextResponse.json({ok:true,legacyIgnored:true},{status:202});
+    body={...body,version:1,pageViewId:randomUUID(),entryPath:body.path,entryReferrer:body.referrer,startedAt:new Date().toISOString(),campaign:{utm_source:body.utmSource,utm_medium:body.utmMedium,utm_campaign:body.utmCampaign,utm_term:body.utmTerm,utm_content:body.utmContent}};
+  }
+  const visit=parseVisit(body,request.nextUrl.origin);
+  if(!visit)return NextResponse.json({ok:false},{status:400});
+  try { const accepted=await ingestVisit(prisma,visit);return NextResponse.json({ok:accepted},{status:accepted?200:409}); }
+  catch { return NextResponse.json({ok:false},{status:500}); }
 }
