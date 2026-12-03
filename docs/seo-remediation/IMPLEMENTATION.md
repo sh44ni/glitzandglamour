@@ -2,7 +2,7 @@
 
 P0-P6 and gates G0-G6 passed in the isolated environment, in phase order. Application/build evidence is tied to candidate c55d329111a76a710c286ec9facc1ce4e23e7eed, build plk1W7jvUeXQk_5NcAWRk, and the runtime source manifest. The compiled source (d7c84d3) is byte-identical to the candidate across 581 application/config/asset files; subsequent changes refine verification tooling only.
 
-Production deployed on 1 December 2026 at 12:30 PKT from e50a5b4a242c407041cab88db8c6052b66345dde, build 9Am59rP3nKcsLMiQNC_UM, using the real production configuration and database. The production build was rebuilt on the VPS; the disposable fixture build was not deployed. Four nullable columns were applied after a verified protected backup. Full public smoke passed. G7 remains RUNNING until at least 24 hours of evidence is reviewed; E1 remains pending with new external modes disabled. See PRODUCTION.md.
+Production deployed on 1 December 2026 at 12:30 PKT from e50a5b4a242c407041cab88db8c6052b66345dde, build 9Am59rP3nKcsLMiQNC_UM, using the real production configuration and database. The production build was rebuilt on the VPS; the disposable fixture build was not deployed. Four nullable columns were applied after a verified protected backup. Full public smoke passed. G7 passed after the completed production observation review; E1 remains pending with new external modes disabled. See PRODUCTION.md.
 
 | Finding | Audited issue | Verified state |
 |---|---|---|
