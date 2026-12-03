@@ -6,16 +6,16 @@ Production deployed on 1 December 2026 at 12:30 PKT from e50a5b4a242c407041cab88
 
 | Finding | Audited issue | Verified state |
 |---|---|---|
-| C01 | Missing special-event URLs return HTTP 200 | VERIFIED_STAGING |
-| C02 | 23 aliases lack permanent HTTP redirects | VERIFIED_STAGING |
-| C03 | 27 revised service pages publish stale sitemap dates | VERIFIED_STAGING |
-| C04 | Review totals are duplicated and inconsistent | VERIFIED_STAGING |
-| C05 | Review rotation overrides relevance scoring | VERIFIED_STAGING |
+| C01 | Missing special-event URLs return HTTP 200 | VERIFIED_PRODUCTION |
+| C02 | 23 aliases lack permanent HTTP redirects | VERIFIED_PRODUCTION |
+| C03 | 27 revised service pages publish stale sitemap dates | VERIFIED_PRODUCTION |
+| C04 | Review totals are duplicated and inconsistent | VERIFIED_PRODUCTION |
+| C05 | Review rotation overrides relevance scoring | VERIFIED_PRODUCTION |
 | C06 | Delayed analytics loses short, passive visits | VERIFIED_STAGING |
-| C07 | Bridal service references render as raw paths | VERIFIED_STAGING |
+| C07 | Bridal service references render as raw paths | VERIFIED_PRODUCTION |
 | C08 | No explicit successful booking/inquiry GA4 event | VERIFIED_STAGING |
-| C09 | Sitemap silently loses database-only posts on query failure | VERIFIED_STAGING |
-| C10 | Special-event database errors are converted to missing pages | VERIFIED_STAGING |
+| C09 | Sitemap silently loses database-only posts on query failure | VERIFIED_PRODUCTION |
+| C10 | Special-event database errors are converted to missing pages | VERIFIED_PRODUCTION |
 | C11-discovered | Stop authenticated session-refresh feedback loop (R05.8) | VERIFIED_STAGING |
 
 Verification: 69 canonical pages, 95 aliases, 11 preserved consolidations, 72 internal targets and zero broken targets. Actual PostgreSQL fault/idempotency tests and Chrome consent, lifecycle, review hydration, contextual links and acknowledgement checks pass. The full combined check command passes. Lab LCP medians: home 204 ms, nails 256 ms, bridal 240 ms; CLS 0. This is a lab regression check, not field Core Web Vitals.

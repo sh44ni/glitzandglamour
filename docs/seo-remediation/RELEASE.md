@@ -1,6 +1,6 @@
 # SEO remediation release procedure
 
-Status: deployed to production; immediate smoke passed. The 24-hour observation gate remains running. See PRODUCTION.md for the actual release, backup, runtime configuration and rollback procedure.
+Status: deployed to production; immediate smoke passed. The original SEO release observation gate has passed; actual GA4 account acceptance remains pending. See PRODUCTION.md for the actual release, backup, runtime configuration and rollback procedure.
 
 The isolated `.next` build contains disposable fixture content and a mock analytics stream. It is a validation artifact, not a production deployment artifact. The hosting provider must rebuild the tested source using the authorized production database and configuration. Never copy the fixture build to production.
 
