@@ -19,6 +19,21 @@ async function isAdminAuthenticated(req: NextRequest): Promise<boolean> {
     }
 }
 
+function requestOrigin(req: NextRequest): string {
+    const forwardedHost = (req.headers.get('x-forwarded-host') || req.headers.get('host') || '').split(',')[0].trim();
+    if (!forwardedHost) {
+        return process.env.NODE_ENV === 'production' ? 'https://www.glitzandglamours.com' : req.nextUrl.origin;
+    }
+    const hostOnly = forwardedHost.split(':')[0].toLowerCase();
+    if (process.env.NODE_ENV === 'production' && (hostOnly === 'localhost' || hostOnly === '127.0.0.1') && req.headers.get('x-forwarded-proto') === 'https') {
+        return 'https://www.glitzandglamours.com';
+    }
+    const canonicalHost = hostOnly === 'glitzandglamours.com' ? 'www.glitzandglamours.com' : forwardedHost;
+    const proto = (req.headers.get('x-forwarded-proto') || '').split(',')[0].trim()
+        || (/^(localhost|127\.0\.0\.1)(:|$)/i.test(canonicalHost) ? 'http' : 'https');
+    return `${proto}://${canonicalHost}`;
+}
+
 /**
  * Middleware:
  * - /admin routes: checked via standalone admin_session JWT cookie (NOT NextAuth)
@@ -63,7 +78,7 @@ export default async function middleware(req: NextRequest) {
             const authed = await isAdminAuthenticated(req);
             if (pathname === '/admin/login') {
                 return authed
-                    ? NextResponse.redirect(new URL('/admin', req.url))
+                    ? NextResponse.redirect(new URL('/admin', requestOrigin(req)))
                     : NextResponse.next();
             }
             // /api/admin/auth (login POST / logout DELETE) — always pass through
@@ -76,7 +91,7 @@ export default async function middleware(req: NextRequest) {
             if (pathname.startsWith('/api/admin')) {
                 return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
             }
-            return NextResponse.redirect(new URL('/admin/login', req.url));
+            return NextResponse.redirect(new URL('/admin/login', requestOrigin(req)));
         }
     }
 
