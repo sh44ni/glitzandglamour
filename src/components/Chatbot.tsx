@@ -749,7 +749,7 @@ export default function Chatbot() {
       const isUploadingAny = pendingAttachments.some((a) => a.status === 'uploading');
 
       const currentInput = (explicitText ?? input).trim();
-      if ((!currentInput && readyAttachments.length === 0) || isUploadingAny || isLoading || isExhausted) {
+      if ((!currentInput && readyAttachments.length === 0) || isUploadingAny || isLoading || isLoadingRef.current || isExhausted) {
         return;
       }
 
@@ -786,7 +786,7 @@ export default function Chatbot() {
       // Clear old quick replies
       const strippedHistory = messages.map((m) => ({ ...m, quickReplies: undefined }));
 
-      // Quick local name greeting when visitor introduces themselves with text only
+      // Infer the name locally, but persist and answer through the server.
       let updatedGuestName = guestName;
       if (!hasAskedName && !session && currentInput && readyAttachments.length === 0) {
         const inferred = inferGuestName(currentInput);
@@ -794,24 +794,6 @@ export default function Chatbot() {
           updatedGuestName = inferred;
           setGuestName(inferred);
           setHasAskedName(true);
-          const first = inferred.split(/\s+/)[0];
-          setMessages([
-            ...strippedHistory,
-            { role: 'user', content: currentInput, isVoice: wasVoice, timestamp: Date.now() },
-            {
-              role: 'assistant',
-              emote: 'love',
-              content: `Aww, nice to meet you ${first}! 🐱💕 How can I help you today? Feel free to upload any inspo pics with the 📷 button! ✨`,
-              timestamp: Date.now(),
-              quickReplies: [
-                { label: '💅 View Services', message: 'Show me your services' },
-                { label: '📅 Book Now', message: "I'd like to book an appointment" },
-              ],
-            },
-          ]);
-          setMessageCount((prev) => prev + 1);
-          setIsLoading(false);
-          return;
         }
         setHasAskedName(true);
       }
@@ -897,7 +879,7 @@ export default function Chatbot() {
             {
               role: 'assistant',
               emote: 'apologetic',
-              content: 'Oops! Something went wrong 🐱 Please try again!',
+              content: typeof data.error === 'string' ? data.error : 'Kitty is unavailable. Please book directly at https://www.glitzandglamours.com/book or call (760) 290-5910.',
               timestamp: Date.now(),
             },
           ]);
@@ -913,6 +895,7 @@ export default function Chatbot() {
           },
         ]);
       } finally {
+        isLoadingRef.current = false;
         setIsLoading(false);
       }
     },
