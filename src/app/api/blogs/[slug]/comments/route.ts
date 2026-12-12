@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
@@ -21,7 +22,7 @@ async function resolveUserId(req: NextRequest): Promise<string | null> {
 }
 
 // GET /api/blogs/[slug]/comments — public
-export async function GET(
+async function handleGET(
     _req: NextRequest,
     { params }: { params: Promise<{ slug: string }> }
 ) {
@@ -39,7 +40,7 @@ export async function GET(
 }
 
 // POST /api/blogs/[slug]/comments — requires auth (web session OR mobile Bearer token)
-export async function POST(
+async function handlePOST(
     req: NextRequest,
     { params }: { params: Promise<{ slug: string }> }
 ) {
@@ -69,7 +70,7 @@ export async function POST(
 }
 
 // DELETE /api/blogs/[slug]/comments?commentId=xxx — owner only
-export async function DELETE(
+async function handleDELETE(
     req: NextRequest,
     { params }: { params: Promise<{ slug: string }> }
 ) {
@@ -93,3 +94,7 @@ export async function DELETE(
     await (prisma as any).blogComment.delete({ where: { id: commentId } });
     return NextResponse.json({ success: true });
 }
+
+export const GET=withPublicOperation(handleGET,{"route":"/api/blogs/[slug]/comments","method":"GET"});
+export const POST=withPublicOperation(handlePOST,{"route":"/api/blogs/[slug]/comments","method":"POST"});
+export const DELETE=withPublicOperation(handleDELETE,{"route":"/api/blogs/[slug]/comments","method":"DELETE"});

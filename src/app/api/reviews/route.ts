@@ -1,10 +1,11 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
 import { getDynamicReviewStats } from '@/lib/googleReviews';
 
 // GET /api/reviews — public list of all reviews + dynamic stats + eligibility for current user
-export async function GET() {
+async function handleGET() {
     const session = await auth();
 
     // Ensure daily Google & Setmore review sync is up to date and compute dynamic counts
@@ -57,7 +58,7 @@ export async function GET() {
 }
 
 // POST /api/reviews — submit a review (website users only)
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     const session = await auth();
     if (!session?.user?.email) {
         return NextResponse.json({ error: 'Sign in to leave a review' }, { status: 401 });
@@ -118,3 +119,6 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ review }, { status: 201 });
 }
+
+export const GET=withPublicOperation(handleGET,{"route":"/api/reviews","method":"GET"});
+export const POST=withPublicOperation(handlePOST,{"route":"/api/reviews","method":"POST"});

@@ -1,3 +1,4 @@
+import {withCrm} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { isAdminRequest } from '@/lib/adminAuth';
@@ -14,7 +15,7 @@ function isActiveBlock(block: { liftedAt: Date | null; expiresAt: Date | null })
 }
 
 // ── GET — list all blocks ─────────────────────────────────────────────────────
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { searchParams } = new URL(req.url);
@@ -60,7 +61,7 @@ export async function GET(req: NextRequest) {
 }
 
 // ── POST — create a block ─────────────────────────────────────────────────────
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const body = await req.json();
@@ -139,7 +140,7 @@ export async function POST(req: NextRequest) {
 }
 
 // ── PATCH — lift or edit a block ──────────────────────────────────────────────
-export async function PATCH(req: NextRequest) {
+async function handlePATCH(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const body = await req.json();
@@ -196,7 +197,7 @@ export async function PATCH(req: NextRequest) {
 }
 
 // ── DELETE — hard delete a block record ────────────────────────────────────────
-export async function DELETE(req: NextRequest) {
+async function handleDELETE(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { searchParams } = new URL(req.url);
@@ -206,3 +207,8 @@ export async function DELETE(req: NextRequest) {
     await (prisma as any).clientBlock.delete({ where: { id: blockId } });
     return NextResponse.json({ success: true });
 }
+
+export const GET=withCrm(handleGET,{"route":"/api/admin/blocklist","method":"GET"});
+export const POST=withCrm(handlePOST,{"route":"/api/admin/blocklist","method":"POST"});
+export const PATCH=withCrm(handlePATCH,{"route":"/api/admin/blocklist","method":"PATCH"});
+export const DELETE=withCrm(handleDELETE,{"route":"/api/admin/blocklist","method":"DELETE"});

@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { load } from 'cheerio';
@@ -18,7 +19,7 @@ type Ctx = { params: Promise<{ token: string }> };
 /**
  * Pre-rendered agreement slices for the native sign wizard (admin-filled, same markup as PDF).
  */
-export async function GET(_req: NextRequest, ctx: Ctx) {
+async function handleGET(_req: NextRequest, ctx: Ctx) {
     const { token } = await ctx.params;
     if (!token || token.length < 8) {
         return NextResponse.json({ error: 'Not found' }, { status: 404 });
@@ -100,3 +101,5 @@ export async function GET(_req: NextRequest, ctx: Ctx) {
         requiredInitialIds,
     });
 }
+
+export const GET=withPublicOperation(handleGET,{"route":"/api/contracts/sign/[token]/wizard","method":"GET"});

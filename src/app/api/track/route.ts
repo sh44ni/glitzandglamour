@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { randomUUID } from 'node:crypto';
 import { prisma } from '@/lib/prisma';
@@ -6,7 +7,7 @@ import { parseVisit, publicPath } from '@/lib/analytics/contract';
 import { ingestVisit } from '@/lib/analytics/ingest';
 import { measurementOutcome } from '@/lib/analytics/diagnostics';
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
   const limit=rateLimit(getClientIp(request),'track',{limit:100,windowMs:60*60*1000});
   if(!limit.ok)return NextResponse.json({ok:false},{status:429});
   let body: Record<string,unknown>;
@@ -23,3 +24,5 @@ export async function POST(request: NextRequest) {
   try { const accepted=await ingestVisit(prisma,visit);if(!accepted)measurementOutcome('conflict');return NextResponse.json({ok:accepted},{status:accepted?200:409}); }
   catch { measurementOutcome('unavailable');return NextResponse.json({ok:false},{status:500}); }
 }
+
+export const POST=withPublicOperation(handlePOST,{"route":"/api/track","method":"POST"});

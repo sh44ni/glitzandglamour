@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound, permanentRedirect } from 'next/navigation';
-import { prisma } from '@/lib/prisma';
+import { publicData } from "@/lib/publicData";
 import { SALON_PROVIDER } from '@/lib/schema';
 import {
   getDetailedServiceBySlug,
@@ -102,7 +102,7 @@ export async function generateMetadata({
   // Fallback to database lookup
   // Let database failures return an error, rather than misreporting a valid
   // CMS service as permanently missing during a temporary outage.
-  const svc = await prisma.service.findUnique({
+  const svc = await publicData.service.findUnique({
     where: { slug },
     select: {
       name: true,
@@ -304,9 +304,9 @@ export default async function ServicePage({
   let relatedDb: any[] = [];
   if (!detailed) {
     try {
-      dbService = await prisma.service.findUnique({ where: { slug } });
+      dbService = await publicData.service.findUnique({ where: { slug } });
       if (dbService?.category) {
-        relatedDb = await prisma.service.findMany({
+        relatedDb = await publicData.service.findMany({
           where: {
             isActive: true,
             category: dbService.category,

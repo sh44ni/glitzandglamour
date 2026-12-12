@@ -11,6 +11,7 @@ export const ORIGIN_PRESETS = [
     { key: 'Instagram', label: 'Instagram', emoji: '📸' },
     { key: 'TikTok', label: 'TikTok', emoji: '🎵' },
     { key: 'Google', label: 'Google Search', emoji: '🔍' },
+    { key: 'ChatGPT', label: 'ChatGPT', emoji: '💬' },
     { key: 'Word of Mouth', label: 'Friend / Word of Mouth', emoji: '💕' },
     { key: 'Walked / Drove By', label: 'Walked / Drove By', emoji: '🚶‍♀️' },
     { key: 'Yelp', label: 'Yelp', emoji: '⭐' },

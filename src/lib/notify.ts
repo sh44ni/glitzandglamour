@@ -3,6 +3,7 @@
 
 import { logNotification, detectPingramSoftWarning } from './notifLogger';
 import { buildPingram } from './pingramClient';
+import {deferNotification} from './crm/notificationQueue';
 import type { PingramSendResult } from './sms';
 
 const FROM_EMAIL = process.env.PINGRAM_FROM_EMAIL || 'info@glitzandglamours.com';
@@ -20,6 +21,7 @@ export interface EmailDispatchOpts {
 }
 
 export async function dispatchEmail(opts: EmailDispatchOpts): Promise<PingramSendResult> {
+    const queued=deferNotification('EMAIL',opts);if(queued)return queued;
     const { bookingId, event, to, subject, html, previewText, attachments } = opts;
 
     const pingram = await buildPingram();

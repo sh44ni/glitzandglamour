@@ -1,3 +1,4 @@
+import {trackAsync} from './crm/operation';
 import { dispatchEmail } from './notify';
 import { generateReviewMessage } from './reviewAI';
 
@@ -61,7 +62,7 @@ async function sendAndLog(opts: {
   });
 }
 
-export async function sendCustomEmail(to: string, subject: string, html: string, event: string = 'manual_email') {
+async function handlesendCustomEmail(to: string, subject: string, html: string, event: string = 'manual_email') {
   return sendAndLog({
     bookingId: 'manual',
     event,
@@ -77,7 +78,7 @@ export async function sendCustomEmail(to: string, subject: string, html: string,
   });
 }
 
-export async function sendBookingReceived(bookingId: string, to: string, name: string, service: string, date: string, time: string) {
+async function handlesendBookingReceived(bookingId: string, to: string, name: string, service: string, date: string, time: string) {
   return sendAndLog({
     bookingId, event: 'booking_received', to,
     subject: `Got your booking, ${esc(name)}! 💅`,
@@ -95,7 +96,7 @@ export async function sendBookingReceived(bookingId: string, to: string, name: s
   });
 }
 
-export async function sendBookingConfirmed(bookingId: string, to: string, name: string, service: string, date: string) {
+async function handlesendBookingConfirmed(bookingId: string, to: string, name: string, service: string, date: string) {
   return sendAndLog({
     bookingId, event: 'booking_confirmed', to,
     subject: `You're all set! See you ${esc(date)} 🌸`,
@@ -112,7 +113,7 @@ export async function sendBookingConfirmed(bookingId: string, to: string, name: 
   });
 }
 
-export async function sendBookingRescheduled(bookingId: string, to: string, name: string, service: string, date: string) {
+async function handlesendBookingRescheduled(bookingId: string, to: string, name: string, service: string, date: string) {
   return sendAndLog({
     bookingId, event: 'booking_rescheduled', to,
     subject: `🗓️ Appointment Update: Your booking has been rescheduled!`,
@@ -130,7 +131,7 @@ export async function sendBookingRescheduled(bookingId: string, to: string, name
   });
 }
 
-export async function sendStampEarned(bookingId: string, to: string, name: string, currentStamps: number, totalStamps: number = 10) {
+async function handlesendStampEarned(bookingId: string, to: string, name: string, currentStamps: number, totalStamps: number = 10) {
   const isMax = currentStamps >= totalStamps;
   return sendAndLog({
     bookingId, event: 'stamp_earned', to,
@@ -153,7 +154,7 @@ export async function sendStampEarned(bookingId: string, to: string, name: strin
 
 const SITE_URL = (process.env.NEXT_PUBLIC_APP_URL || process.env.NEXTAUTH_URL || 'https://www.glitzandglamours.com').replace(/\/$/, '');
 
-export async function sendGuestStampWaiting(bookingId: string, to: string, name: string, expiryDate: string) {
+async function handlesendGuestStampWaiting(bookingId: string, to: string, name: string, expiryDate: string) {
   return sendAndLog({
     bookingId, event: 'stamp_earned', to,
     subject: `Your stamp is waiting, ${name} 🐱`,
@@ -172,13 +173,13 @@ export async function sendGuestStampWaiting(bookingId: string, to: string, name:
   });
 }
 
-export async function sendOtpEmail(to: string, name: string, code: string) {
+async function handlesendOtpEmail(to: string, name: string, code: string) {
   const firstName = name.trim().split(' ')[0] || 'there';
   return dispatchEmail({
     bookingId: 'otp',
     event: 'email_otp',
     to,
-    subject: `${code} — your Glitz & Glamour code 💅`,
+    subject: 'Your Glitz & Glamour verification code',
     previewText: `Your verification code is ${code}. It expires in 10 minutes.`,
     html: baseHtml(`
       <div class="card" style="text-align:center">
@@ -195,7 +196,7 @@ export async function sendOtpEmail(to: string, name: string, code: string) {
   });
 }
 
-export async function sendVerificationEmail(bookingId: string, to: string, name: string, token: string) {
+async function handlesendVerificationEmail(bookingId: string, to: string, name: string, token: string) {
   const verifyUrl = `${SITE_URL}/api/auth/verify-email?token=${token}`;
   return sendAndLog({
     bookingId, event: 'email_verification', to,
@@ -216,7 +217,7 @@ export async function sendVerificationEmail(bookingId: string, to: string, name:
   });
 }
 
-export async function sendReviewRequestEmail(
+async function handlesendReviewRequestEmail(
   bookingId: string,
   to: string,
   name: string,
@@ -255,3 +256,13 @@ export async function sendReviewRequestEmail(
     `),
   });
 }
+
+export const sendCustomEmail=trackAsync(handlesendCustomEmail);
+export const sendBookingReceived=trackAsync(handlesendBookingReceived);
+export const sendBookingConfirmed=trackAsync(handlesendBookingConfirmed);
+export const sendBookingRescheduled=trackAsync(handlesendBookingRescheduled);
+export const sendStampEarned=trackAsync(handlesendStampEarned);
+export const sendGuestStampWaiting=trackAsync(handlesendGuestStampWaiting);
+export const sendOtpEmail=trackAsync(handlesendOtpEmail);
+export const sendVerificationEmail=trackAsync(handlesendVerificationEmail);
+export const sendReviewRequestEmail=trackAsync(handlesendReviewRequestEmail);

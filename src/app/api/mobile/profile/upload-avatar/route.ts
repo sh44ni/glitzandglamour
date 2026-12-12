@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import sharp from 'sharp';
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
@@ -23,7 +24,7 @@ const BUCKET = process.env.MINIO_BUCKET || 'glitz-images';
  * Accepts multipart/form-data with a 'file' field.
  * Supports mobile JWT Bearer tokens + NextAuth sessions.
  */
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     try {
         const session = await auth();
         const mobileUser = await getMobileOrWebUser(req, session?.user?.email);
@@ -88,3 +89,5 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Failed to upload avatar' }, { status: 500 });
     }
 }
+
+export const POST=withPublicOperation(handlePOST,{"route":"/api/mobile/profile/upload-avatar","method":"POST"});

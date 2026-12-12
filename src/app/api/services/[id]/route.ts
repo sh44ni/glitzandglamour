@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { getServiceContent } from '@/lib/serviceContent';
@@ -12,7 +13,7 @@ function asFaqs(value: unknown): Faq[] {
         .filter(x => x.q && x.a);
 }
 
-export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
+async function handleGET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
     try {
         const { id } = await params;
 
@@ -57,3 +58,5 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ id: 
         return NextResponse.json({ error: 'Failed to fetch service' }, { status: 500 });
     }
 }
+
+export const GET=withPublicOperation(handleGET,{"route":"/api/services/[id]","method":"GET"});

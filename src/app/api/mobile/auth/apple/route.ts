@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { signMobileTokenPair } from '@/lib/mobileAuth';
@@ -14,7 +15,7 @@ import { resolveImageUrl } from '@/lib/imageUrl';
  * token against Apple's JWKS, find-or-create the user, and return a mobile
  * JWT pair.
  */
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     try {
         const rl = rateLimit(getClientIp(req), 'mobile-apple', { limit: 20, windowMs: 60 * 60 * 1000 });
         if (!rl.ok) {
@@ -84,3 +85,5 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Internal server error.' }, { status: 500 });
     }
 }
+
+export const POST=withPublicOperation(handlePOST,{"route":"/api/mobile/auth/apple","method":"POST"});

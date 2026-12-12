@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/auth';
@@ -12,7 +13,8 @@ import {
 import { policyPromptBlock } from '@/lib/studioPolicies';
 import { getPacificNow, minutesToTime12 } from '@/lib/availability';
 import { getMobileOrWebUser } from '@/lib/mobileAuth';
-import { minioGetBuffer } from '@/lib/minioGetBuffer';
+import {mayReadImage,readImage} from '@/lib/crm/media';
+import {operationContext} from '@/lib/crm/context';
 import {
     extractKittyEmote,
     extractUploadKey,
@@ -291,7 +293,7 @@ const ANTHROPIC_TOOLS = TOOL_DEFINITIONS.map((t) => ({
     input_schema: t.function.parameters,
 }));
 
-async function buildAnthropicMessagesWithVision(rawMessages: IncomingChatMessage[]): Promise<{
+async function buildAnthropicMessagesWithVision(rawMessages: IncomingChatMessage[],request:Request): Promise<{
     apiMessages: AnthropicMessage[];
     conversationInspoUrls: string[];
 }> {
@@ -320,9 +322,10 @@ async function buildAnthropicMessagesWithVision(rawMessages: IncomingChatMessage
             visionUrls.map(async (url) => {
                 const key = extractUploadKey(url);
                 if (!key) return null;
-                const obj = await minioGetBuffer(key);
-                if (!obj || obj.buffer.length === 0) return null;
-                return { url, buffer: obj.buffer, contentType: obj.contentType };
+                if(!(await mayReadImage(request,key)).allowed)return null;
+                const obj=await readImage(key).catch(()=>null);
+                if(!obj||obj.body.length===0)return null;
+                return {url,buffer:Buffer.from(obj.body),contentType:obj.type};
             })
         );
 
@@ -400,7 +403,8 @@ async function buildAnthropicMessagesWithVision(rawMessages: IncomingChatMessage
 }
 
 // ── Main handler ─────────────────────────────────────────────────────
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
+    const deadline=Date.now()+80_000;
     let retainedConversationId: string | undefined;
     let acknowledgedBooking: BookingCardData | undefined;
     try {
@@ -427,12 +431,13 @@ export async function POST(req: NextRequest) {
             return NextResponse.json({ error: 'No user message provided.' }, { status: 400 });
         }
 
-        // Parallelize session auth and conversation lookup
+        const actor=operationContext.getStore()?.actor;
+        // A conversation ID alone is not permission to append to its transcript.
         const [session, existingConv] = await Promise.all([
             Promise.resolve().then(() => auth()).catch(() => null),
             conversationId
                 ? prisma.chatConversation.findUnique({
-                    where: { id: conversationId },
+                    where: { id: conversationId,...(actor?.type==='STAFF'?{}:actor?.type==='CUSTOMER'?{userId:actor.id}:{ownerHash:actor?.id||'no-owner'}) },
                     select: { id: true, isTakenOver: true, takenOverBy: true },
                 }).catch(() => null)
                 : Promise.resolve(null),
@@ -454,7 +459,7 @@ export async function POST(req: NextRequest) {
         let currentConversationId: string | undefined = existingConv?.id;
         if (!currentConversationId) {
             const newConv = await prisma.chatConversation.create({
-                data: { userId: dbUser?.id || null, guestName: dbUser ? null : finalUserName },
+                data: { userId: dbUser?.id || null, guestName: dbUser ? null : finalUserName,ownerHash:actor?.type==='GUEST'?actor.id:null },
             });
             currentConversationId = newConv.id;
         }
@@ -503,7 +508,7 @@ export async function POST(req: NextRequest) {
         }
 
         // Build normalized alternating message history with Vision image blocks
-        const { apiMessages, conversationInspoUrls } = await buildAnthropicMessagesWithVision(messages);
+        const { apiMessages, conversationInspoUrls } = await buildAnthropicMessagesWithVision(messages,req);
         if (apiMessages.length === 0) {
             return NextResponse.json({ error: 'No user message provided.' }, { status: 400 });
         }
@@ -519,6 +524,7 @@ export async function POST(req: NextRequest) {
         const systemPrompt = getSystemPrompt(finalUserName);
 
         for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
+            if(Date.now()>=deadline){providerFailed=true;break;}
             const response = await fetch('https://api.anthropic.com/v1/messages', {
                 method: 'POST',
                 headers: {
@@ -534,7 +540,7 @@ export async function POST(req: NextRequest) {
                     messages: apiMessages,
                     tools: ANTHROPIC_TOOLS,
                 }),
-                signal: AbortSignal.timeout(30_000),
+                signal: AbortSignal.timeout(Math.max(1,Math.min(30_000,deadline-Date.now()))),
             }).catch(() => null);
 
             if (!response?.ok) {
@@ -667,3 +673,5 @@ export async function POST(req: NextRequest) {
         }, { status: 500 });
     }
 }
+
+export const POST=withPublicOperation(handlePOST,{"route":"/api/chat","method":"POST"});

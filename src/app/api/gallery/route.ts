@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { resolveImageUrl } from '@/lib/imageUrl';
@@ -9,7 +10,7 @@ const PAGE_SIZE = 24;
 //   ?all=true      — returns ALL images (for website)
 //   ?cursor=<id>   — cursor-based pagination (for mobile app)
 //   ?tag=<tag>     — filter by tag
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     try {
         const { searchParams } = new URL(req.url);
         const tag = searchParams.get('tag');
@@ -73,3 +74,5 @@ function extractTags(images: { tags: string | null }[]): string[] {
     });
     return Array.from(set).sort();
 }
+
+export const GET=withPublicOperation(handleGET,{"route":"/api/gallery","method":"GET"});

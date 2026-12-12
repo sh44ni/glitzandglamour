@@ -1,16 +1,19 @@
+import {operationContext} from '@/lib/crm/context';
+import {withCrm} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { isAdminRequest } from '@/lib/adminAuth';
 
 // POST: Agent takes over a chat
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     try {
         const admin = await isAdminRequest(req);
         if (!admin) {
             return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
         }
 
-        const { conversationId, agentName } = await req.json();
+        const { conversationId } = await req.json();
+        const agentName=operationContext.getStore()?.actor.name;
         if (!conversationId || !agentName) {
             return NextResponse.json({ error: 'Missing conversationId or agentName' }, { status: 400 });
         }
@@ -42,7 +45,7 @@ export async function POST(req: NextRequest) {
 }
 
 // DELETE: Agent releases chat back to Kitty
-export async function DELETE(req: NextRequest) {
+async function handleDELETE(req: NextRequest) {
     try {
         const admin = await isAdminRequest(req);
         if (!admin) {
@@ -85,3 +88,6 @@ export async function DELETE(req: NextRequest) {
         return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
     }
 }
+
+export const POST=withCrm(handlePOST,{"route":"/api/admin/chats/takeover","method":"POST"});
+export const DELETE=withCrm(handleDELETE,{"route":"/api/admin/chats/takeover","method":"DELETE"});

@@ -58,6 +58,10 @@ export async function renderHtmlToPdfLetter(html: string): Promise<Uint8Array | 
         });
         try {
             const page = await browser.newPage();
+            if(process.env.CRM_LOCAL_MODE==='1'){
+                await page.setRequestInterception(true);
+                page.on('request',request=>{const url=new URL(request.url());return ['localhost','127.0.0.1'].includes(url.hostname)||url.protocol==='data:'?request.continue():request.abort();});
+            }
             // networkidle0 often never resolves when the document pulls Google Fonts or other long-lived requests.
             await page.setContent(html, { waitUntil: 'load', timeout: 120_000 });
             try {

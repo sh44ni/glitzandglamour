@@ -1,4 +1,6 @@
 'use client';
+import {publicRequest} from '@/lib/publicRequest';
+import {uploadImage} from '@/lib/directUpload';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
@@ -1354,7 +1356,7 @@ function InspoUploader({ urls, setUrls }: { urls: string[]; setUrls: (urls: stri
             try {
                 const formData = new FormData();
                 formData.append('file', file);
-                const res = await fetch('/api/upload', { method: 'POST', body: formData });
+                const res = await uploadImage(formData);
                 if (!res.ok) {
                     const data = await res.json().catch(() => ({}));
                     errors.push(data.error || `Upload failed (${res.status})`);
@@ -1878,7 +1880,7 @@ export default function BookingClient({ preSelectedService, preBooked }: { preSe
                 payload.guestPhone = form.phone;
             }
             payload.analyticsAttribution = getMeasurementClient().attribution();
-            const res = await fetch('/api/bookings', {
+            const res = await publicRequest('/api/bookings', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),

@@ -1,8 +1,9 @@
+import {withCrm} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
 // GET — List all blocked dates
-export async function GET() {
+async function handleGET() {
     try {
         const blocked = await prisma.blockedDate.findMany({
             orderBy: { date: 'asc' },
@@ -15,7 +16,7 @@ export async function GET() {
 }
 
 // POST — Block a date ("No More Bookings")
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     try {
         const { date, reason } = await req.json();
 
@@ -38,7 +39,7 @@ export async function POST(req: NextRequest) {
 }
 
 // DELETE — Unblock a date
-export async function DELETE(req: NextRequest) {
+async function handleDELETE(req: NextRequest) {
     try {
         const { date } = await req.json();
 
@@ -53,3 +54,7 @@ export async function DELETE(req: NextRequest) {
         return NextResponse.json({ error: 'Failed to unblock date' }, { status: 500 });
     }
 }
+
+export const GET=withCrm(handleGET,{"route":"/api/admin/blocked-dates","method":"GET"});
+export const POST=withCrm(handlePOST,{"route":"/api/admin/blocked-dates","method":"POST"});
+export const DELETE=withCrm(handleDELETE,{"route":"/api/admin/blocked-dates","method":"DELETE"});

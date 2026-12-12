@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { syncGoogleReviewsToDb } from '@/lib/googleReviews';
 
@@ -6,11 +7,11 @@ import { syncGoogleReviewsToDb } from '@/lib/googleReviews';
  * Automated daily background job to fetch new Google reviews and keep
  * them continuously accumulating in the database.
  */
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     return handleSync(req);
 }
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     return handleSync(req);
 }
 
@@ -18,15 +19,7 @@ async function handleSync(req: NextRequest) {
     const cronSecret = process.env.CRON_SECRET;
     const authHeader = req.headers.get('authorization');
 
-    // If CRON_SECRET is configured, require it unless requested from localhost
-    const host = req.headers.get('host') || '';
-    const isLocalhost = host.includes('localhost') || host.includes('127.0.0.1');
-
-    if (cronSecret && !isLocalhost) {
-        if (authHeader !== `Bearer ${cronSecret}`) {
-            return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-        }
-    }
+    if(!cronSecret||cronSecret.length<32||authHeader!==`Bearer ${cronSecret}`)return NextResponse.json({error:'Unauthorized'},{status:401});
 
     try {
         console.log('[cron-sync-reviews] Starting daily Google review sync...');
@@ -43,3 +36,6 @@ async function handleSync(req: NextRequest) {
         return NextResponse.json({ error: 'Sync failed', details: String(e) }, { status: 500 });
     }
 }
+
+export const GET=withPublicOperation(handleGET,{"route":"/api/cron/sync-reviews","method":"GET"});
+export const POST=withPublicOperation(handlePOST,{"route":"/api/cron/sync-reviews","method":"POST"});

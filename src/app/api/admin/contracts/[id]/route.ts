@@ -1,3 +1,4 @@
+import {withCrm} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 import { isAdminRequest } from '@/lib/adminAuth';
@@ -8,7 +9,7 @@ import { logContractAudit } from '@/lib/contracts/contractAuditLog';
 type Ctx = { params: Promise<{ id: string }> };
 
 /** PATCH — update draft admin payload only */
-export async function PATCH(req: NextRequest, ctx: Ctx) {
+async function handlePATCH(req: NextRequest, ctx: Ctx) {
     if (!(await isAdminRequest(req))) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -47,3 +48,5 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
 
     return NextResponse.json({ ok: true });
 }
+
+export const PATCH=withCrm(handlePATCH,{"route":"/api/admin/contracts/[id]","method":"PATCH"});

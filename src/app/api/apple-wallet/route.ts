@@ -1,3 +1,5 @@
+import {walletBanner} from '@/lib/crm/assets';
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/auth';
@@ -6,7 +8,7 @@ import fs from 'fs';
 import path from 'path';
 import { getMobileOrWebUser } from '@/lib/mobileAuth';
 
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     try {
         const session = await auth();
         const mobileUser = await getMobileOrWebUser(req, session?.user?.email);
@@ -32,9 +34,9 @@ export async function GET(req: NextRequest) {
             user.loyaltyCard = loyaltyCard;
         }
 
-        const certPath = path.join(process.cwd(), 'certs', 'pass-cert.pem');
-        const keyPath = path.join(process.cwd(), 'certs', 'pass-key.pem');
-        const wwdrPath = path.join(process.cwd(), 'certs', 'wwdr.pem');
+        const certPath = path.join(process.env.CRM_CERT_DIR || path.join(process.cwd(),'certs'), 'pass-cert.pem');
+        const keyPath = path.join(process.env.CRM_CERT_DIR || path.join(process.cwd(),'certs'), 'pass-key.pem');
+        const wwdrPath = path.join(process.env.CRM_CERT_DIR || path.join(process.cwd(),'certs'), 'wwdr.pem');
 
         if (!fs.existsSync(certPath) || !fs.existsSync(keyPath) || !fs.existsSync(wwdrPath)) {
             console.error('Apple Wallet certificates not found in certs/ directory.');
@@ -120,6 +122,8 @@ export async function GET(req: NextRequest) {
         if (fs.existsSync(path.join(publicDir, 'loyaltycardbanner2.png'))) {
             passBuffers["strip.png"] = fs.readFileSync(path.join(publicDir, 'loyaltycardbanner2.png'));
         }
+        const managedBanner=await walletBanner();if(managedBanner)passBuffers['strip.png']=managedBanner;
+
 
         // Initialize pass
         const pkpass = new PKPass(passBuffers, {
@@ -145,3 +149,5 @@ export async function GET(req: NextRequest) {
         return new NextResponse('Failed to generate Wallet pass', { status: 500 });
     }
 }
+
+export const GET=withPublicOperation(handleGET,{"route":"/api/apple-wallet","method":"GET"});

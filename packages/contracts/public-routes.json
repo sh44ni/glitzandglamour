@@ -1,0 +1,369 @@
+[
+  {
+    "pattern": "/api/apple-wallet",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "pattern": "/api/apple-wallet/v1/devices/[^/]+/registrations/[^/]+",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "pattern": "/api/apple-wallet/v1/devices/[^/]+/registrations/[^/]+/[^/]+",
+    "methods": [
+      "POST",
+      "DELETE"
+    ]
+  },
+  {
+    "pattern": "/api/apple-wallet/v1/log",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/apple-wallet/v1/passes/[^/]+/[^/]+",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "pattern": "/api/auth/resend-verification",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/auth/signup",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/auth/verify-email",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "pattern": "/api/auth/.+",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/availability",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "pattern": "/api/birthday-check",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/blogs/featured",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "pattern": "/api/blogs",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "pattern": "/api/blogs/[^/]+/comments",
+    "methods": [
+      "GET",
+      "POST",
+      "DELETE"
+    ]
+  },
+  {
+    "pattern": "/api/blogs/[^/]+",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "pattern": "/api/blogs/[^/]+/view",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/bookings",
+    "methods": [
+      "POST",
+      "GET"
+    ]
+  },
+  {
+    "pattern": "/api/chat",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/chat/status",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "pattern": "/api/contact",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/contracts/sign/[^/]+/document",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "pattern": "/api/contracts/sign/[^/]+/pdf",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "pattern": "/api/contracts/sign/[^/]+",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/contracts/sign/[^/]+/wizard",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "pattern": "/api/gallery",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "pattern": "/api/images/.+",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "pattern": "/api/legal",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "pattern": "/api/loyalty",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "pattern": "/api/mobile/auth/apple",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/mobile/auth/exchange",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/mobile/auth/google",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/mobile/auth/login",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/mobile/auth/refresh",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/mobile/auth/register",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/mobile/auth/reset-password",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/mobile/auth/send-otp",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/mobile/auth/verify-otp",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/mobile/profile/change-email",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/mobile/profile/upload-avatar",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/mobile/push/register",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/profile/health",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/profile",
+    "methods": [
+      "GET",
+      "PATCH",
+      "DELETE"
+    ]
+  },
+  {
+    "pattern": "/api/reviews/guest-token",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/reviews",
+    "methods": [
+      "GET",
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/reviews/submit-token",
+    "methods": [
+      "POST",
+      "GET"
+    ]
+  },
+  {
+    "pattern": "/api/services",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "pattern": "/api/services/[^/]+",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "pattern": "/api/slider",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "pattern": "/api/special-events",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "pattern": "/api/special-events-content",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "pattern": "/api/special-events-inquiry",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/track",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/trending",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "pattern": "/api/upload",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/wallet",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "pattern": "/app/auth/callback",
+    "methods": [
+      "GET"
+    ]
+  },
+  {
+    "pattern": "/api/upload/grant",
+    "methods": [
+      "POST"
+    ]
+  },
+  {
+    "pattern": "/api/upload/intake",
+    "methods": [
+      "POST",
+      "OPTIONS"
+    ]
+  },
+  {
+    "pattern": "/api/assets/wallet-banner",
+    "methods": [
+      "GET"
+    ]
+  }
+]

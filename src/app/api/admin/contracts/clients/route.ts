@@ -1,3 +1,4 @@
+import {withCrm} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminRequest } from '@/lib/adminAuth';
 import { prisma } from '@/lib/prisma';
@@ -6,7 +7,7 @@ import { prisma } from '@/lib/prisma';
  * GET /api/admin/contracts/clients?q=searchTerm
  * Returns special-event clients with their linked contracts.
  */
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     if (!(await isAdminRequest(req))) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -135,3 +136,5 @@ export async function GET(req: NextRequest) {
 
     return NextResponse.json({ ok: true, clients: result });
 }
+
+export const GET=withCrm(handleGET,{"route":"/api/admin/contracts/clients","method":"GET"});

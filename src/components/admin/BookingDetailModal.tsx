@@ -1,4 +1,5 @@
 'use client';
+import RecordHistory from './RecordHistory';
 
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import {
@@ -2460,7 +2461,8 @@ ID: ${booking.id}`;
                         </button>
                     </div>
 
-                    {/* Footer Nav & Close Row */}
+                    <div style={{padding:"0 20px 16px"}}><RecordHistory entityType="Booking" entityId={booking.id} /></div>
+{/* Footer Nav & Close Row */}
                     <div
                         className="bdm-footer-bottom-row"
                         style={{

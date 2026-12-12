@@ -1,10 +1,11 @@
+import {withCrm} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminRequest } from '@/lib/adminAuth';
 import { __diagnosticSend } from '@/lib/sms';
 import { dispatchEmail } from '@/lib/notify';
 
 // GET — env snapshot only (safe, no outbound call)
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const apiKey = process.env.PINGRAM_API_KEY;
@@ -49,7 +50,7 @@ export async function GET(req: NextRequest) {
 // POST — live test-send.
 // Body: { channel?: 'sms' | 'email', toNumber?: string, toId?: string, toEmail?: string }
 // channel defaults to 'sms' for backward compatibility.
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     let body: { channel?: 'sms' | 'email'; toNumber?: string; toId?: string; toEmail?: string } = {};
@@ -102,3 +103,6 @@ export async function POST(req: NextRequest) {
         serverTime: new Date().toISOString(),
     });
 }
+
+export const GET=withCrm(handleGET,{"route":"/api/admin/notifications/health","method":"GET"});
+export const POST=withCrm(handlePOST,{"route":"/api/admin/notifications/health","method":"POST"});

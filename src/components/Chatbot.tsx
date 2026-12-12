@@ -1,4 +1,6 @@
 'use client';
+import {publicRequest} from '@/lib/publicRequest';
+import {uploadImage} from '@/lib/directUpload';
 
 import React, { useState, useRef, useEffect, useCallback, useMemo } from 'react';
 import dynamic from 'next/dynamic';
@@ -703,7 +705,7 @@ export default function Chatbot() {
           try {
             const fd = new FormData();
             fd.append('file', file);
-            const res = await fetch('/api/upload', { method: 'POST', body: fd });
+            const res = await uploadImage(fd);
             if (!res.ok) {
               const errData = await res.json().catch(() => ({}));
               const errMsg = errData.error || `Upload failed (${res.status})`;
@@ -811,7 +813,7 @@ export default function Chatbot() {
       setMessageCount((prev) => prev + 1);
 
       try {
-        const res = await fetch('/api/chat', {
+        const res = await publicRequest('/api/chat', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({

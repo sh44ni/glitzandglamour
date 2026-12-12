@@ -986,28 +986,9 @@ async function toolTransferToHuman(
         }).catch(err => console.error('[chat] Failed to create transfer message:', err));
     }
 
-    // Fire SMS directly via Pingram (bypasses notification log which requires a bookingId)
-    const { buildPingram } = await import('./pingramClient');
-    const pingram = await buildPingram();
-    let sent = 0;
-
-    if (pingram) {
-        const results = await Promise.allSettled(
-            TAKEOVER_NUMBERS.map(async ({ name, phone }) => {
-                console.log(`[chat] Sending takeover SMS to ${name} (${phone})`);
-                await pingram.send({
-                    type: 'booking_request',
-                    to: { id: phone, number: phone },
-                    sms: { message: smsBody },
-                });
-            })
-        );
-        sent = results.filter(r => r.status === 'fulfilled').length;
-    } else {
-        console.log('[chat] No Pingram key — SMS skipped');
-    }
-
-    console.log(`[chat] Transfer SMS sent to ${sent}/${TAKEOVER_NUMBERS.length} recipients`);
+    const {dispatchSms}=await import('./sms');
+    const results=await Promise.all(TAKEOVER_NUMBERS.map(({phone})=>dispatchSms({bookingId:'handoff',event:'chat_handoff',toId:phone,toNumber:phone,message:smsBody,type:'booking_request'})));
+    const sent=results.filter(result=>result.success).length;
 
     if (sent === 0) {
         // Never claim the team was notified when no text actually went out.
@@ -1020,7 +1001,7 @@ async function toolTransferToHuman(
 
     return JSON.stringify({
         success: true,
-        message: `Transfer initiated! SMS sent to ${sent} team member(s). The team has been notified and will take over this chat shortly. Let the client know help is on the way.`,
+        message: `Transfer requested. Notifications to ${sent} team member(s) are queued. Tell the client the request was saved, and provide the studio phone number; do not promise that a team member has received it yet.`,
         reason,
     });
 }

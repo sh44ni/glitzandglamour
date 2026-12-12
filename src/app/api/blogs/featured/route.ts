@@ -1,10 +1,11 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { resolveImageUrl } from '@/lib/imageUrl';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+async function handleGET() {
     try {
         const post = await prisma.blogPost.findFirst({
             where: { published: true },
@@ -31,3 +32,5 @@ export async function GET() {
         return NextResponse.json({ error: 'Failed to fetch featured post' }, { status: 500 });
     }
 }
+
+export const GET=withPublicOperation(handleGET,{"route":"/api/blogs/featured","method":"GET"});

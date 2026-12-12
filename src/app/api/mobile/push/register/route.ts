@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/auth';
@@ -9,7 +10,7 @@ import { rateLimit, getClientIp } from '@/lib/rateLimit';
  * Saves an Expo push token for the authenticated user.
  * Body: { token: string, platform?: "ios" | "android" }
  */
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     try {
         const session = await auth();
         const mobileUser = await getMobileOrWebUser(req, session?.user?.email);
@@ -43,3 +44,5 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
     }
 }
+
+export const POST=withPublicOperation(handlePOST,{"route":"/api/mobile/push/register","method":"POST"});

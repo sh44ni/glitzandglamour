@@ -33,7 +33,7 @@ export default function SmsComposerModal({
     const [includeSignature, setIncludeSignature] = useState(true);
     const [isSending, setIsSending] = useState(false);
     const [error, setError] = useState<string | null>(null);
-    const [successInfo, setSuccessInfo] = useState<{ trackingId?: string } | null>(null);
+    const [successInfo, setSuccessInfo] = useState<{ trackingId?: string; queued?: boolean } | null>(null);
 
     const textareaRef = useRef<HTMLTextAreaElement>(null);
 
@@ -108,7 +108,7 @@ export default function SmsComposerModal({
             if (!res.ok || !data.success) {
                 setError(data.error || 'Failed to dispatch SMS via Pingram.');
             } else {
-                setSuccessInfo({ trackingId: data.trackingId });
+                setSuccessInfo({ trackingId: data.trackingId, queued: data.queued });
                 onSmsSent?.(data);
 
                 // Auto-close after 2.4s
@@ -537,9 +537,9 @@ export default function SmsComposerModal({
                         >
                             <Check size={18} style={{ flexShrink: 0 }} />
                             <div style={{ flex: 1 }}>
-                                <strong>SMS Dispatched Successfully!</strong>
+                                <strong>{successInfo.queued?'SMS queued':'SMS accepted by provider'}</strong>
                                 <p style={{ margin: '2px 0 0', fontSize: '11px', color: '#a7f3d0' }}>
-                                    Delivered to Pingram gateway.
+                                    {successInfo.queued?'Delivery status will appear in Activity.':'Provider acceptance does not confirm delivery.'}
                                     {successInfo.trackingId && (
                                         <span> Tracking ID: <code style={{ fontFamily: 'monospace' }}>{successInfo.trackingId.slice(0, 14)}…</code></span>
                                     )}

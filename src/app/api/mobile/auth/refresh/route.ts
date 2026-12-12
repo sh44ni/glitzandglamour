@@ -1,8 +1,9 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { verifyMobileToken, signMobileToken } from '@/lib/mobileAuth';
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     try {
         const tokenPayload = await verifyMobileToken(req, 'refresh');
         if (!tokenPayload) {
@@ -29,3 +30,5 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Internal server error.' }, { status: 500 });
     }
 }
+
+export const POST=withPublicOperation(handlePOST,{"route":"/api/mobile/auth/refresh","method":"POST"});

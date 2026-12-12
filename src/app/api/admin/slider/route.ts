@@ -1,9 +1,10 @@
+import {withCrm} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { isAdminRequest } from '@/lib/adminAuth';
 
 // GET: Retrieve all slider images sorted by order
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     try {
         const images = await prisma.sliderImage.findMany({
             orderBy: { order: 'asc' },
@@ -15,7 +16,7 @@ export async function GET(req: NextRequest) {
 }
 
 // POST: Save a newly uploaded image URL
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     try {
@@ -39,7 +40,7 @@ export async function POST(req: NextRequest) {
 }
 
 // DELETE: Remove an image
-export async function DELETE(req: NextRequest) {
+async function handleDELETE(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     try {
@@ -53,3 +54,7 @@ export async function DELETE(req: NextRequest) {
         return NextResponse.json({ error: 'Failed to delete slider image.' }, { status: 500 });
     }
 }
+
+export const GET=withCrm(handleGET,{"route":"/api/admin/slider","method":"GET"});
+export const POST=withCrm(handlePOST,{"route":"/api/admin/slider","method":"POST"});
+export const DELETE=withCrm(handleDELETE,{"route":"/api/admin/slider","method":"DELETE"});

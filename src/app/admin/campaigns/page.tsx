@@ -102,7 +102,7 @@ export default function CampaignsPage() {
                 {[
                     { icon: <Megaphone size={16} color="#FF2D78" />, label: 'Campaigns', val: campaigns.length },
                     { icon: <Users size={16} color="#7928CA" />, label: 'Total Reached', val: totalContacts },
-                    { icon: <CheckCircle size={16} color="#00D478" />, label: 'Delivered', val: totalSent, color: '#00D478' },
+                    { icon: <CheckCircle size={16} color="#00D478" />, label: 'Accepted', val: totalSent, color: '#00D478' },
                     { icon: <TrendingUp size={16} color="#FFB700" />, label: 'Delivery Rate', val: `${deliveryRate}%`, color: deliveryRate > 80 ? '#00D478' : deliveryRate > 50 ? '#FFB700' : '#FF2D78' },
                 ].map(({ icon, label, val, color }) => (
                     <div key={label} style={{ background: 'rgba(255,255,255,0.03)', border: '1px solid rgba(255,255,255,0.06)', borderRadius: 14, padding: '16px 18px' }}>

@@ -1,4 +1,4 @@
-import { prisma } from './prisma';
+import { publicData } from "./publicData";
 
 export interface RealReviewItem {
   id: string;
@@ -146,7 +146,7 @@ async function refreshRealReviewsCache(): Promise<void> {
   if (reviewsFetchInFlight) return;
   reviewsFetchInFlight = true;
   try {
-    const dbReviews = await prisma.review.findMany({
+    const dbReviews = await publicData.review.findMany({
       where: { rating: { gte: 4 } },
       orderBy: { createdAt: 'desc' },
       take: 200,

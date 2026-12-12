@@ -1,3 +1,4 @@
+import {withCrm} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminRequest } from '@/lib/adminAuth';
 import { prisma } from '@/lib/prisma';
@@ -15,7 +16,7 @@ function appOrigin(req: NextRequest): string {
 type Ctx = { params: Promise<{ id: string }> };
 
 /** POST — release draft: DRAFT → SENT, email client (legacy second step) */
-export async function POST(req: NextRequest, ctx: Ctx) {
+async function handlePOST(req: NextRequest, ctx: Ctx) {
     if (!(await isAdminRequest(req))) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -50,3 +51,5 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         clientEmailed,
     });
 }
+
+export const POST=withCrm(handlePOST,{"route":"/api/admin/contracts/[id]/send","method":"POST"});

@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
@@ -10,7 +11,7 @@ function getJwtSecret() {
     return new TextEncoder().encode(secret);
 }
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     try {
         const rl = rateLimit(getClientIp(req), 'mobile-reset-password', { limit: 5, windowMs: 60 * 60 * 1000 });
         if (!rl.ok) {
@@ -72,3 +73,5 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Internal server error.' }, { status: 500 });
     }
 }
+
+export const POST=withPublicOperation(handlePOST,{"route":"/api/mobile/auth/reset-password","method":"POST"});

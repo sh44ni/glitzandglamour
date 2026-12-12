@@ -1,4 +1,4 @@
-import { prisma } from '@/lib/prisma';
+import { publicData } from "@/lib/publicData";
 import { notFound } from 'next/navigation';
 import { Metadata } from 'next';
 import Link from 'next/link';
@@ -55,7 +55,7 @@ function buildCleanBlogDesc(excerpt: string | null | undefined, cleanTitle: stri
 }
 
 export async function generateStaticParams() {
-    const dbPosts = await prisma.blogPost
+    const dbPosts = await publicData.blogPost
         .findMany({ where: { published: true }, select: { slug: true } })
         .catch(() => []);
     const slugs = new Set<string>([
@@ -73,7 +73,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     const fbBlog = FALLBACK_BLOGS[slug];
     const dbBlog = fbBlog
         ? null
-        : await prisma.blogPost.findFirst({ where: { slug, published: true } });
+        : await publicData.blogPost.findFirst({ where: { slug, published: true } });
     const blog = dbBlog && fbBlog
         ? {
               ...dbBlog,
@@ -249,7 +249,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
     const fbBlog = FALLBACK_BLOGS[slug];
     const dbBlog = fbBlog
         ? null
-        : await prisma.blogPost.findFirst({ where: { slug, published: true } });
+        : await publicData.blogPost.findFirst({ where: { slug, published: true } });
     const blog = dbBlog && fbBlog
         ? {
               ...dbBlog,

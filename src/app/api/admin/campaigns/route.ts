@@ -1,3 +1,4 @@
+import {withCrm} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { isAdminRequest } from '@/lib/adminAuth';
@@ -6,7 +7,7 @@ export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 // GET — list all campaigns with summary
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const campaigns = await (prisma as any).smsCampaign.findMany({
@@ -20,7 +21,7 @@ export async function GET(req: NextRequest) {
 }
 
 // POST — create a new campaign (DRAFT)
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const body = await req.json();
@@ -55,7 +56,7 @@ export async function POST(req: NextRequest) {
 }
 
 // DELETE — delete a campaign
-export async function DELETE(req: NextRequest) {
+async function handleDELETE(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { searchParams } = new URL(req.url);
@@ -65,3 +66,7 @@ export async function DELETE(req: NextRequest) {
     await (prisma as any).smsCampaign.delete({ where: { id } });
     return NextResponse.json({ success: true });
 }
+
+export const GET=withCrm(handleGET,{"route":"/api/admin/campaigns","method":"GET"});
+export const POST=withCrm(handlePOST,{"route":"/api/admin/campaigns","method":"POST"});
+export const DELETE=withCrm(handleDELETE,{"route":"/api/admin/campaigns","method":"DELETE"});

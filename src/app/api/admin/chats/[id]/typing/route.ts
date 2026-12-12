@@ -1,9 +1,11 @@
+import {operationContext} from '@/lib/crm/context';
+import {withCrm} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminRequest } from '@/lib/adminAuth';
 import { setAgentTyping, clearAgentTyping } from '@/lib/typingState';
 
 // POST: Agent is typing — ping this while typing (debounced from admin UI)
-export async function POST(
+async function handlePOST(
     req: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
@@ -14,7 +16,7 @@ export async function POST(
         }
 
         const { id } = await params;
-        const { agentName } = await req.json();
+        const agentName=operationContext.getStore()?.actor.name||'Team Member';
 
         setAgentTyping(id, agentName || 'Team Member');
 
@@ -26,7 +28,7 @@ export async function POST(
 }
 
 // DELETE: Agent stopped typing / sent message
-export async function DELETE(
+async function handleDELETE(
     req: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
@@ -45,3 +47,6 @@ export async function DELETE(
         return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
     }
 }
+
+export const POST=withCrm(handlePOST,{"route":"/api/admin/chats/[id]/typing","method":"POST"});
+export const DELETE=withCrm(handleDELETE,{"route":"/api/admin/chats/[id]/typing","method":"DELETE"});

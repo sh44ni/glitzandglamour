@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/auth';
@@ -12,7 +13,7 @@ import { attributionContext } from '@/lib/analytics/contract';
 import { leadReceipt } from '@/lib/analytics/receipt';
 
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     try {
         // Rate limit: 10 bookings per IP per hour
         const rl = rateLimit(getClientIp(req), 'bookings', { limit: 10, windowMs: 60 * 60 * 1000 });
@@ -245,9 +246,7 @@ export async function POST(req: NextRequest) {
         // ────────────────────────────────────────────────────────────────────
 
         // ── Persist consent records (immutable audit trail) ──────────────────
-        const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-            || req.headers.get('x-real-ip')
-            || null;
+        const clientIp = getClientIp(req);
         const clientUa = req.headers.get('user-agent') || null;
 
         const consentRows = [
@@ -290,7 +289,7 @@ export async function POST(req: NextRequest) {
     }
 }
 
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     try {
         const session = await auth();
         const mobileUser = await getMobileOrWebUser(req, session?.user?.email);
@@ -309,3 +308,6 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ error: 'Failed to fetch bookings' }, { status: 500 });
     }
 }
+
+export const POST=withPublicOperation(handlePOST,{"route":"/api/bookings","method":"POST"});
+export const GET=withPublicOperation(handleGET,{"route":"/api/bookings","method":"GET"});

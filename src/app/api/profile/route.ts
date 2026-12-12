@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { auth } from '@/auth';
 import { prisma } from '@/lib/prisma';
@@ -5,7 +6,7 @@ import { getMobileOrWebUser } from '@/lib/mobileAuth';
 import { resolveImageUrl } from '@/lib/imageUrl';
 
 // GET — fetch current user profile data
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     const session = await auth();
     const mobileUser = await getMobileOrWebUser(req, session?.user?.email);
     if (!mobileUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -20,7 +21,7 @@ export async function GET(req: NextRequest) {
 }
 
 // PATCH — update profile (name + phone + avatar)
-export async function PATCH(req: NextRequest) {
+async function handlePATCH(req: NextRequest) {
     const session = await auth();
     const mobileUser = await getMobileOrWebUser(req, session?.user?.email);
     if (!mobileUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -57,7 +58,7 @@ export async function PATCH(req: NextRequest) {
 }
 
 // DELETE — delete user account
-export async function DELETE(req: NextRequest) {
+async function handleDELETE(req: NextRequest) {
     const session = await auth();
     const mobileUser = await getMobileOrWebUser(req, session?.user?.email);
     if (!mobileUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -101,3 +102,7 @@ export async function DELETE(req: NextRequest) {
         return NextResponse.json({ error: 'Failed to delete account' }, { status: 500 });
     }
 }
+
+export const GET=withPublicOperation(handleGET,{"route":"/api/profile","method":"GET"});
+export const PATCH=withPublicOperation(handlePATCH,{"route":"/api/profile","method":"PATCH"});
+export const DELETE=withPublicOperation(handleDELETE,{"route":"/api/profile","method":"DELETE"});

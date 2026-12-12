@@ -1,8 +1,9 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
 // GET: Retrieve all public special event page content
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     try {
         const [hero, heroImages, categories, services] = await Promise.all([
             prisma.specialEventHero.findFirst({ where: { isActive: true } }),
@@ -16,3 +17,5 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ error: 'Failed to fetch content.' }, { status: 500 });
     }
 }
+
+export const GET=withPublicOperation(handleGET,{"route":"/api/special-events","method":"GET"});

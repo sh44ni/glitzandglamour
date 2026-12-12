@@ -1,10 +1,11 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { randomBytes } from 'crypto';
 import { auth } from '@/auth';
 
 // GET /api/reviews/guest-token?token=xxx — validate without submitting
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     const token = new URL(req.url).searchParams.get('token');
     if (!token) return NextResponse.json({ error: 'token required' }, { status: 400 });
 
@@ -21,7 +22,7 @@ export async function GET(req: NextRequest) {
 }
 
 // POST /api/reviews/guest-token — submit review via guest link
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     try {
         const body = await req.json();
         const { token, rating, text, displayName } = body;
@@ -74,3 +75,6 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Failed to submit review' }, { status: 500 });
     }
 }
+
+export const GET=withPublicOperation(handleGET,{"route":"/api/reviews/guest-token","method":"GET"});
+export const POST=withPublicOperation(handlePOST,{"route":"/api/reviews/guest-token","method":"POST"});

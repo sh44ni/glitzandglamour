@@ -1,0 +1,12 @@
+const http=require('node:http'),fs=require('node:fs'),path=require('node:path');
+const {artifacts}=require('./environment.cjs');
+if(process.env.CRM_LOCAL_MODE!=='1'||process.env.CRM_EMAIL_TRANSPORT!=='sink')throw Error('Local mailbox requires fixture mode');
+const folder=path.join(artifacts,'mailbox');fs.mkdirSync(folder,{recursive:true});
+const esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+http.createServer((req,res)=>{
+ if(req.headers.host!=='localhost:3412'||(req.headers.origin&&req.headers.origin!=='http://localhost:3412')||(req.headers['sec-fetch-site']&& !['none','same-origin','same-site'].includes(req.headers['sec-fetch-site']))){res.writeHead(403);return res.end();}
+ res.setHeader('Cache-Control','no-store');res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'");
+ if(req.method!=='GET'||req.url!=='/'){res.writeHead(404);return res.end();}
+ const messages=fs.readdirSync(folder).filter(f=>/^[\w-]+\.json$/.test(f)).map(f=>{try{return JSON.parse(fs.readFileSync(path.join(folder,f),'utf8'));}catch{return null;}}).filter(Boolean).sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,100);
+ res.setHeader('Content-Type','text/html; charset=utf-8');res.end(`<!doctype html><html lang="en"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Local test mailbox</title><style>body{background:#100e16;color:#eee;font:15px system-ui;max-width:850px;margin:40px auto;padding:20px}article{padding:22px;border:1px solid #44334d;border-radius:14px;margin:20px 0}small{color:#c5b4cd}pre{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.8}a{color:#e3accf}</style><h1>Local test mailbox</h1><p>Synthetic preview only. No messages are sent to real inboxes. Refresh after requesting a code.</p><a href="http://localhost:3411/admin/setup">CRM account setup</a>${messages.map(m=>`<article><small>${esc(m.at)} · ${esc(m.from||m.sender||'Local notification')}</small><h2>${esc(m.subject||m.type||'Local test notification')}</h2><p>To: ${esc(m.to?.email||m.to)}</p><pre>${esc(m.text||'Business notification captured in the local sink.')}</pre></article>`).join('')||'<p>No test messages yet.</p>'}</html>`);
+}).listen(3412,'127.0.0.1',()=>console.log('Local test mailbox: http://localhost:3412'));

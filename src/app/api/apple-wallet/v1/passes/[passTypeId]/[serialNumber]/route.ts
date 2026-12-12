@@ -1,3 +1,5 @@
+import {walletBanner} from '@/lib/crm/assets';
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { PKPass } from 'passkit-generator';
@@ -10,7 +12,7 @@ function isAuthorized(req: Request): boolean {
 }
 
 // GET — Apple Wallet fetches the latest version of a pass
-export async function GET(
+async function handleGET(
     req: Request,
     { params }: { params: Promise<{ passTypeId: string; serialNumber: string }> }
 ) {
@@ -30,9 +32,9 @@ export async function GET(
 
         if (!card) return new NextResponse('Pass not found', { status: 404 });
 
-        const certPath = path.join(process.cwd(), 'certs', 'pass-cert.pem');
-        const keyPath = path.join(process.cwd(), 'certs', 'pass-key.pem');
-        const wwdrPath = path.join(process.cwd(), 'certs', 'wwdr.pem');
+        const certPath = path.join(process.env.CRM_CERT_DIR || path.join(process.cwd(),'certs'), 'pass-cert.pem');
+        const keyPath = path.join(process.env.CRM_CERT_DIR || path.join(process.cwd(),'certs'), 'pass-key.pem');
+        const wwdrPath = path.join(process.env.CRM_CERT_DIR || path.join(process.cwd(),'certs'), 'wwdr.pem');
 
         if (!fs.existsSync(certPath) || !fs.existsSync(keyPath) || !fs.existsSync(wwdrPath)) {
             return new NextResponse('Server configuration error', { status: 500 });
@@ -113,6 +115,8 @@ export async function GET(
         if (fs.existsSync(path.join(publicDir, 'loyaltycardbanner2.png'))) {
             passBuffers['strip.png'] = fs.readFileSync(path.join(publicDir, 'loyaltycardbanner2.png'));
         }
+        const managedBanner=await walletBanner();if(managedBanner)passBuffers['strip.png']=managedBanner;
+
 
         const pkpass = new PKPass(passBuffers, {
             wwdr: fs.readFileSync(wwdrPath),
@@ -134,3 +138,5 @@ export async function GET(
         return new NextResponse('Failed to generate pass', { status: 500 });
     }
 }
+
+export const GET=withPublicOperation(handleGET,{"route":"/api/apple-wallet/v1/passes/[passTypeId]/[serialNumber]","method":"GET"});

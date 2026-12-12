@@ -1,0 +1,174 @@
+[
+  {
+    "name": "User",
+    "table": "users"
+  },
+  {
+    "name": "ServiceCategory",
+    "table": "service_categories"
+  },
+  {
+    "name": "Service",
+    "table": "services"
+  },
+  {
+    "name": "Booking",
+    "table": "bookings"
+  },
+  {
+    "name": "StaffBookingLog",
+    "table": "staff_booking_logs"
+  },
+  {
+    "name": "ReviewToken",
+    "table": "review_tokens"
+  },
+  {
+    "name": "GuestReviewLink",
+    "table": "guest_review_links"
+  },
+  {
+    "name": "DiscountCode",
+    "table": "discount_codes"
+  },
+  {
+    "name": "LoyaltyCard",
+    "table": "loyalty_cards"
+  },
+  {
+    "name": "Referral",
+    "table": "referrals"
+  },
+  {
+    "name": "Stamp",
+    "table": "stamps"
+  },
+  {
+    "name": "Review",
+    "table": "reviews"
+  },
+  {
+    "name": "SliderImage",
+    "table": "slider_images"
+  },
+  {
+    "name": "GalleryImage",
+    "table": "gallery_images"
+  },
+  {
+    "name": "CustomerNote",
+    "table": "customer_notes"
+  },
+  {
+    "name": "ChatConversation",
+    "table": "chat_conversations"
+  },
+  {
+    "name": "ChatMessage",
+    "table": "chat_messages"
+  },
+  {
+    "name": "BlogPost",
+    "table": "blog_posts"
+  },
+  {
+    "name": "BlogComment",
+    "table": "blog_comments"
+  },
+  {
+    "name": "ContractSigningInvite",
+    "table": "contract_signing_invites"
+  },
+  {
+    "name": "ContractAuditLog",
+    "table": "contract_audit_logs"
+  },
+  {
+    "name": "SpecialEventClient",
+    "table": "special_event_clients"
+  },
+  {
+    "name": "SpecialEventClientContract",
+    "table": "special_event_client_contracts"
+  },
+  {
+    "name": "SpecialEventCategory",
+    "table": "special_event_categories"
+  },
+  {
+    "name": "SpecialEventService",
+    "table": "special_event_services"
+  },
+  {
+    "name": "SpecialEventHero",
+    "table": "special_event_hero"
+  },
+  {
+    "name": "SpecialEventHeroImage",
+    "table": "special_event_hero_images"
+  },
+  {
+    "name": "SpecialEventGalleryPhoto",
+    "table": "special_event_gallery_photos"
+  },
+  {
+    "name": "SpecialEventInquiry",
+    "table": "special_event_inquiries"
+  },
+  {
+    "name": "HealthForm",
+    "table": "health_forms"
+  },
+  {
+    "name": "HealthFormLog",
+    "table": "health_form_logs"
+  },
+  {
+    "name": "ClientBlock",
+    "table": "client_blocks"
+  },
+  {
+    "name": "BlockLog",
+    "table": "block_logs"
+  },
+  {
+    "name": "BookingConsent",
+    "table": "booking_consents"
+  },
+  {
+    "name": "SmsCampaign",
+    "table": "sms_campaigns"
+  },
+  {
+    "name": "SmsCampaignRecipient",
+    "table": "sms_campaign_recipients"
+  },
+  {
+    "name": "BlockedDate",
+    "table": "blocked_dates"
+  },
+  {
+    "name": "ManualBlock",
+    "table": "manual_blocks"
+  },
+  {
+    "name": "PushCampaign",
+    "table": "push_campaigns"
+  },
+  {
+    "name": "Task",
+    "table": "tasks"
+  },
+  {
+    "name": "TaskUpdate",
+    "table": "task_updates"
+  },
+  {
+    "name": "ManagedAsset",
+    "table": "crm_managed_assets"
+  },
+  {
+    "name": "MediaAsset",
+    "table": "crm_media_assets"
+  }
+]

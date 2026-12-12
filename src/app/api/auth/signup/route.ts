@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
@@ -5,7 +6,7 @@ import { prisma } from '@/lib/prisma';
 import { sendVerificationEmail } from '@/lib/email';
 import { rateLimit, getClientIp } from '@/lib/rateLimit';
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     try {
         // Rate limit: 5 sign-ups per IP per hour
         const rl = rateLimit(getClientIp(req), 'signup', { limit: 5, windowMs: 60 * 60 * 1000 });
@@ -120,3 +121,5 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Something went wrong. Please try again.' }, { status: 500 });
     }
 }
+
+export const POST=withPublicOperation(handlePOST,{"route":"/api/auth/signup","method":"POST"});

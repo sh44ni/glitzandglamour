@@ -1,3 +1,6 @@
+import {operationContext} from './crm/context';
+import {enqueue} from './crm/outbox';
+import {trackAsync} from './crm/operation';
 /**
  * Sends a silent push notification to all Apple Wallet devices
  * registered for a given loyalty card.
@@ -10,7 +13,9 @@ import { prisma } from './prisma';
 import fs from 'fs';
 import path from 'path';
 
-export async function pushAppleWalletUpdate(loyaltyCardId: string): Promise<void> {
+async function handlePushAppleWalletUpdate(loyaltyCardId: string,heartbeat?:()=>Promise<unknown>): Promise<{state:'ACCEPTED'|'FAILED'|'UNKNOWN';errorCode?:string}> {
+    const context=operationContext.getStore();
+    if(context&&context.action!=='worker.dispatch'){await enqueue('WALLET_CARD',{cardId:loyaltyCardId},{dedupeKey:context.requestId+':wallet:'+loyaltyCardId});return {state:'ACCEPTED',errorCode:'queued_for_worker'};}
     try {
         const devices = await prisma.appleWalletDevice.findMany({
             where: { loyaltyCardId },
@@ -18,7 +23,7 @@ export async function pushAppleWalletUpdate(loyaltyCardId: string): Promise<void
 
         if (devices.length === 0) {
             console.log(`[Apple Push] No registered devices for card ${loyaltyCardId}`);
-            return;
+            return {state:'FAILED',errorCode:'no_registered_devices'};
         }
 
         // eslint-disable-next-line @typescript-eslint/no-require-imports
@@ -27,8 +32,8 @@ export async function pushAppleWalletUpdate(loyaltyCardId: string): Promise<void
         let provider;
 
         // 1. Try Proven Certificates first (proven to work in previous logs)
-        const certPath = path.join(process.cwd(), 'certs', 'pass-cert.pem');
-        const keyPath = path.join(process.cwd(), 'certs', 'pass-key.pem');
+        const certPath = path.join(process.env.CRM_CERT_DIR || path.join(process.cwd(),'certs'), 'pass-cert.pem');
+        const keyPath = path.join(process.env.CRM_CERT_DIR || path.join(process.cwd(),'certs'), 'pass-key.pem');
 
         if (fs.existsSync(certPath) && fs.existsSync(keyPath)) {
             console.log('[Apple Push] Using proven certificate authentication (pass-cert.pem)');
@@ -39,11 +44,11 @@ export async function pushAppleWalletUpdate(loyaltyCardId: string): Promise<void
             });
         } 
         // 2. Fallback to Dedicated Push Certs
-        else if (fs.existsSync(path.join(process.cwd(), 'certs', 'apple-push-cert.pem'))) {
+        else if (fs.existsSync(path.join(process.env.CRM_CERT_DIR || path.join(process.cwd(),'certs'), 'apple-push-cert.pem'))) {
             console.log('[Apple Push] Using dedicated apple-push-cert.pem');
             provider = new apn.Provider({
-                cert: path.join(process.cwd(), 'certs', 'apple-push-cert.pem'),
-                key: path.join(process.cwd(), 'certs', 'apple-push.key'),
+                cert: path.join(process.env.CRM_CERT_DIR || path.join(process.cwd(),'certs'), 'apple-push-cert.pem'),
+                key: path.join(process.env.CRM_CERT_DIR || path.join(process.cwd(),'certs'), 'apple-push.key'),
                 production: true,
             });
         }
@@ -62,10 +67,12 @@ export async function pushAppleWalletUpdate(loyaltyCardId: string): Promise<void
             });
         } else {
             console.warn('[Apple Push] No valid authentication credentials found (certs or .p8)');
-            return;
+            return {state:'FAILED',errorCode:'wallet_credentials_missing'};
         }
 
+        let accepted=0,failed=0,unknown=0;
         for (const device of devices) {
+            await heartbeat?.();
             try {
                 const notification = new apn.Notification();
                 notification.topic = 'pass.com.glitzandglamours.glitzglamour';
@@ -74,11 +81,14 @@ export async function pushAppleWalletUpdate(loyaltyCardId: string): Promise<void
                 notification.pushType = 'background';
                 notification.rawPayload = { aps: {} };
 
-                const result = await provider.send(notification, device.pushToken);
+                let timer:ReturnType<typeof setTimeout>|undefined;
+                const result=await Promise.race([provider.send(notification,device.pushToken),new Promise<never>((_,reject)=>{timer=setTimeout(()=>reject(new Error('APNs result timed out')),15000);})]).finally(()=>clearTimeout(timer));
 
                 if (result.sent?.length > 0) {
+                    accepted++;
                     console.log(`[Apple Push] ✅ Notified device ${device.deviceLibraryId}`);
                 } else if (result.failed?.length > 0) {
+                    failed++;
                     const err = result.failed[0];
                     if (err.error) {
                          console.warn(`[Apple Push] ⚠️ Internal Error for ${device.deviceLibraryId}: ${err.error.message || err.error}`);
@@ -89,15 +99,20 @@ export async function pushAppleWalletUpdate(loyaltyCardId: string): Promise<void
                         await prisma.appleWalletDevice.delete({ where: { id: device.id } });
                         console.log(`[Apple Push] Removed stale device ${device.deviceLibraryId}`);
                     }
-                }
+                }else unknown++;
             } catch (e: any) {
+                unknown++;
                 console.error(`[Apple Push] Error notifying ${device.deviceLibraryId}:`, e.message);
             }
         }
 
         provider.shutdown();
         console.log(`[Apple Push] Done for card ${loyaltyCardId}`);
+        return unknown||accepted&&failed?{state:'UNKNOWN',errorCode:'wallet_partial_or_unknown'}:failed?{state:'FAILED',errorCode:'wallet_provider_rejected'}:{state:'ACCEPTED'};
     } catch (e: any) {
         console.error('[Apple Push] pushAppleWalletUpdate error:', e.message);
+        return {state:'UNKNOWN',errorCode:'wallet_result_unknown'};
     }
 }
+
+export const pushAppleWalletUpdate=trackAsync(handlePushAppleWalletUpdate);

@@ -1,10 +1,11 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/auth';
 import { SignJWT, importPKCS8 } from 'jose';
 import { getMobileOrWebUser } from '@/lib/mobileAuth';
 
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     try {
         const session = await auth();
         const mobileUser = await getMobileOrWebUser(req, session?.user?.email);
@@ -47,7 +48,7 @@ export async function GET(req: NextRequest) {
                         contentDescription: { defaultValue: { language: 'en-US', value: 'Glitz & Glamour Logo' } }
                     },
                     heroImage: {
-                        sourceUri: { uri: 'https://raw.githubusercontent.com/sh44ni/glitzandglamour/master/public/loyaltycard-banner.png' },
+                        sourceUri: { uri: 'https://www.glitzandglamours.com/api/assets/wallet-banner' },
                         contentDescription: { defaultValue: { language: 'en-US', value: 'Glitz & Glamour Loyalty Card' } }
                     },
                     rewardsTier: 'Glam Member ✦',
@@ -94,3 +95,5 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ error: 'Failed to generate Wallet link' }, { status: 500 });
     }
 }
+
+export const GET=withPublicOperation(handleGET,{"route":"/api/wallet","method":"GET"});

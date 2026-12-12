@@ -10,9 +10,9 @@
 
 import { Metadata } from 'next';
 import { unstable_cache } from 'next/cache';
-import { prisma } from '@/lib/prisma';
+import { publicData } from "@/lib/publicData";
 import { resolveImageUrl } from '@/lib/imageUrl';
-import { getDynamicReviewStats } from '@/lib/googleReviews';
+import { getReviewSnapshot as getDynamicReviewStats } from '@/lib/seo/publicReviewSnapshot';
 import { SERVICES_DETAILED } from '@/data/servicesDetailed';
 import HomeClient from '@/components/HomeClient';
 import type { ReviewSnapshot } from '@/lib/seo/reviewStatistics';
@@ -121,9 +121,9 @@ interface HomeCachedData {
 
 async function fetchHomeDataFromDB(): Promise<HomeCachedData> {
   const [sliderResult, servicesResult, reviewsResult, statsResult] = await Promise.allSettled([
-    prisma.sliderImage.findMany({ orderBy: { order: 'asc' } }),
-    prisma.service.findMany({ where: { isActive: true }, select: { id: true, name: true, priceLabel: true, imageUrl: true } }),
-    prisma.review.findMany({
+    publicData.sliderImage.findMany({ orderBy: { order: 'asc' } }),
+    publicData.service.findMany({ where: { isActive: true }, select: { id: true, name: true, priceLabel: true, imageUrl: true } }),
+    publicData.review.findMany({
       where: { rating: { gte: 4 } },
       orderBy: { createdAt: 'desc' },
       take: 12,

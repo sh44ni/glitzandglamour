@@ -1,8 +1,9 @@
+import {withCrm} from '@/lib/crm/operation';
 import { NextResponse, NextRequest } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { isAdminRequest } from '@/lib/adminAuth';
 
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
   try {
     const admin = await isAdminRequest(req);
     if (!admin) {
@@ -61,7 +62,7 @@ export async function GET(req: NextRequest) {
   }
 }
 
-export async function DELETE(req: NextRequest) {
+async function handleDELETE(req: NextRequest) {
   try {
     const admin = await isAdminRequest(req);
     if (!admin) {
@@ -83,3 +84,6 @@ export async function DELETE(req: NextRequest) {
     return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
   }
 }
+
+export const GET=withCrm(handleGET,{"route":"/api/admin/chats","method":"GET"});
+export const DELETE=withCrm(handleDELETE,{"route":"/api/admin/chats","method":"DELETE"});

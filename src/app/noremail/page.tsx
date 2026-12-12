@@ -92,7 +92,7 @@ export default function NoremailComposerPage() {
             const data = await res.json();
 
             if (res.ok) {
-                setSuccessMessage('Email dispatched successfully!');
+                setSuccessMessage(data.queued?'Email queued. Check Activity for its delivery status.':'Email accepted by provider.');
                 setTo('');
                 setSubject('');
                 setHtml('');

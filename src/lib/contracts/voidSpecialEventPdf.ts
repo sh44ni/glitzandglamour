@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import { load } from 'cheerio';
 import { prisma } from '@/lib/prisma';
 import { minioGetBuffer } from '@/lib/minioGetBuffer';
@@ -109,7 +110,7 @@ export async function regenerateVoidedContractPdf(
 
     if (!wrappedHtml) return null;
 
-    const voidedHtmlKey = `contracts/exec-${inv.id}-voided.html`;
+    const voidedHtmlKey = `contracts/exec-${inv.id}-${createHash('sha256').update(wrappedHtml).digest('hex').slice(0,20)}-voided.html`;
     try {
         await uploadContractHtmlSnapshot(voidedHtmlKey, wrappedHtml);
     } catch (e) {
@@ -121,7 +122,7 @@ export async function regenerateVoidedContractPdf(
         return null;
     }
 
-    const voidedPdfKey = `contracts/signing-${inv.id}-voided.pdf`;
+    const voidedPdfKey = `contracts/signing-${inv.id}-${createHash('sha256').update(pdfBytes).digest('hex').slice(0,20)}-voided.pdf`;
     try {
         await uploadContractPdf(voidedPdfKey, pdfBytes);
     } catch (e) {

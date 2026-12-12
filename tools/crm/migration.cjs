@@ -1,0 +1,10 @@
+const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process'),assert=require('node:assert/strict');
+const {repo}=require('./environment.cjs');const url=new URL(process.env.DATABASE_URL);assert.equal(url.hostname,'127.0.0.1');assert.equal(url.port,'55433');assert.equal(url.pathname,'/glitz_crm_fixture');
+const schema=fs.readFileSync(path.join(repo,'prisma/schema.prisma'),'utf8'),models=[...schema.matchAll(/model (\w+) \{([\s\S]*?)^\}/gm)].filter(m=>/version Int @default\(0\)/.test(m[2])).map(m=>({name:m[1],table:m[2].match(/@@map\("([^"]+)"\)/)[1]}));
+const file=path.join(repo,'prisma/sql/20261210_01_crm_foundation.sql');
+const diff=cp.execFileSync(process.execPath,[require.resolve('prisma/build/index.js'),'migrate','diff','--from-url',process.env.DATABASE_URL,'--to-schema-datamodel','prisma/schema.prisma','--script'],{cwd:repo,env:process.env,encoding:'utf8'});
+assert(!/DROP TABLE|DROP COLUMN/.test(diff),'Only additive migration changes are permitted');
+const functions=fs.readFileSync(path.join(__dirname,'audit-functions.sql'),'utf8');
+const triggers=models.map(m=>`CREATE TRIGGER crm_version BEFORE UPDATE ON "${m.table}" FOR EACH ROW EXECUTE FUNCTION crm_bump_version();\nCREATE TRIGGER crm_audit AFTER INSERT OR UPDATE OR DELETE ON "${m.table}" FOR EACH ROW EXECUTE FUNCTION crm_capture_change('${m.name}');`).join('\n');
+fs.writeFileSync(file,'-- Additive CRM foundation. Apply through the controlled release process, never from a website build.\n'+diff+'\n'+functions+'\n'+triggers+'\nCREATE UNIQUE INDEX crm_admin_email_normalized ON admin_users (lower(trim(email)));\n');
+fs.writeFileSync(path.join(repo,'packages/contracts/audited-models.json'),JSON.stringify(models,null,2)+'\n');console.log(JSON.stringify({migration:path.relative(repo,file),auditedBusinessModels:models.length,destructiveChanges:false}));

@@ -1,3 +1,4 @@
+import {withCrm} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminRequest } from '@/lib/adminAuth';
 import sharp from 'sharp';
@@ -16,7 +17,7 @@ const minio = new S3Client({
 const BUCKET = process.env.MINIO_BUCKET || 'glitz-images';
 const PUBLIC_URL = process.env.MINIO_PUBLIC_URL || `http://${process.env.MINIO_ENDPOINT}:9000`;
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     try {
@@ -56,3 +57,5 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Failed to upload image' }, { status: 500 });
     }
 }
+
+export const POST=withCrm(handlePOST,{"route":"/api/admin/customers/note-image","method":"POST"});

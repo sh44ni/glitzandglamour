@@ -1,9 +1,10 @@
+import {withCrm} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminRequest } from '@/lib/adminAuth';
 
 export const dynamic = 'force-dynamic';
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     try {
@@ -63,3 +64,5 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'AI generation failed' }, { status: 500 });
     }
 }
+
+export const POST=withCrm(handlePOST,{"route":"/api/admin/blogs/seo","method":"POST"});

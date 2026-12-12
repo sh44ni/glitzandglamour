@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { resolveImageUrl } from '@/lib/imageUrl';
@@ -12,7 +13,7 @@ const CATEGORY_META: Record<string, { label: string; emoji: string; order: numbe
     'special-events': { label: 'Special Events', emoji: '🎖️', order: 6, imageUrl: '/special-events/ev-prom.webp' },
 };
 
-export async function GET() {
+async function handleGET() {
     try {
         const [services, dbCategories] = await Promise.all([
             prisma.service.findMany({
@@ -41,6 +42,7 @@ export async function GET() {
                     emoji:    meta?.emoji  ?? '✨',
                     imageUrl: meta?.imageUrl ?? null,
                     order:    meta?.order  ?? derived.length,
+                    version:  0,
                 });
             }
             derived.sort((a, b) => a.order - b.order);
@@ -55,3 +57,5 @@ export async function GET() {
         return NextResponse.json({ error: 'Failed to fetch services' }, { status: 500 });
     }
 }
+
+export const GET=withPublicOperation(handleGET,{"route":"/api/services","method":"GET"});

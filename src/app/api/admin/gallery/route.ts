@@ -1,9 +1,10 @@
+import {withCrm} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { isAdminRequest } from '@/lib/adminAuth';
 
 // POST: Save a newly uploaded gallery image URL and its comma-separated tags
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     try {
@@ -21,7 +22,7 @@ export async function POST(req: NextRequest) {
 }
 
 // DELETE: Remove a gallery image
-export async function DELETE(req: NextRequest) {
+async function handleDELETE(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     try {
@@ -35,3 +36,6 @@ export async function DELETE(req: NextRequest) {
         return NextResponse.json({ error: 'Failed to delete gallery image.' }, { status: 500 });
     }
 }
+
+export const POST=withCrm(handlePOST,{"route":"/api/admin/gallery","method":"POST"});
+export const DELETE=withCrm(handleDELETE,{"route":"/api/admin/gallery","method":"DELETE"});

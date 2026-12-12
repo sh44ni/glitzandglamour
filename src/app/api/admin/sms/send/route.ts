@@ -1,3 +1,4 @@
+import {withCrm} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminRequest } from '@/lib/adminAuth';
 import { dispatchSms } from '@/lib/sms';
@@ -5,7 +6,7 @@ import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     if (!(await isAdminRequest(req))) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -70,6 +71,7 @@ export async function POST(req: NextRequest) {
                     reason: result.reason,
                     errorCode: result.errorCode,
                     trackingId: result.trackingId,
+            queued: result.queued === true,
                 },
                 { status: 422 }
             );
@@ -121,3 +123,5 @@ export async function POST(req: NextRequest) {
         );
     }
 }
+
+export const POST=withCrm(handlePOST,{"route":"/api/admin/sms/send","method":"POST"});

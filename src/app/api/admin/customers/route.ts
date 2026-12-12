@@ -1,3 +1,4 @@
+import {withCrm} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { isAdminRequest } from '@/lib/adminAuth';
@@ -7,7 +8,7 @@ import { pushAppleWalletUpdate } from '@/lib/applePush';
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { searchParams } = new URL(req.url);
@@ -235,7 +236,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ customers: result, counts });
 }
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const body = await req.json();
@@ -394,7 +395,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
 }
 
-export async function DELETE(req: NextRequest) {
+async function handleDELETE(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     try {
@@ -439,3 +440,7 @@ export async function DELETE(req: NextRequest) {
         return NextResponse.json({ error: 'Failed to delete customer' }, { status: 500 });
     }
 }
+
+export const GET=withCrm(handleGET,{"route":"/api/admin/customers","method":"GET"});
+export const POST=withCrm(handlePOST,{"route":"/api/admin/customers","method":"POST"});
+export const DELETE=withCrm(handleDELETE,{"route":"/api/admin/customers","method":"DELETE"});

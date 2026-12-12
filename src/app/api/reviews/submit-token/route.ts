@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { validateReviewToken, markReviewTokenUsed } from '@/lib/reviewTokens';
@@ -5,7 +6,7 @@ import { generateDiscountCode } from '@/lib/discountCodes';
 
 // POST /api/reviews/submit-token
 // Body: { token, rating, text, photos?: string[] }
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     try {
         const body = await req.json();
         const { token, rating, text, photos } = body;
@@ -83,7 +84,7 @@ export async function POST(req: NextRequest) {
 }
 
 // GET /api/reviews/submit-token?token=xxx — validate without submitting
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     const token = new URL(req.url).searchParams.get('token');
     if (!token) return NextResponse.json({ error: 'token required' }, { status: 400 });
 
@@ -105,3 +106,6 @@ export async function GET(req: NextRequest) {
         userImage: booking.user?.image || null,
     });
 }
+
+export const POST=withPublicOperation(handlePOST,{"route":"/api/reviews/submit-token","method":"POST"});
+export const GET=withPublicOperation(handleGET,{"route":"/api/reviews/submit-token","method":"GET"});

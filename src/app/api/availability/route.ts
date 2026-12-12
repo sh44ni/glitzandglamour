@@ -1,10 +1,11 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { getDayAvailability, getServiceDurationMins, normalizeDateYmd } from '@/lib/availability';
 import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     try {
         const { searchParams } = new URL(req.url);
         const rawDate = searchParams.get('date') || '';
@@ -45,3 +46,5 @@ export async function GET(req: NextRequest) {
         );
     }
 }
+
+export const GET=withPublicOperation(handleGET,{"route":"/api/availability","method":"GET"});
