@@ -1,9 +1,11 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { isAgentTyping } from '@/lib/typingState';
+import {operationContext} from '@/lib/crm/context';
 
 // Client polls this to check if a human agent has taken over + get new agent messages
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     try {
         const url = new URL(req.url);
         const conversationId = url.searchParams.get('conversationId');
@@ -13,8 +15,9 @@ export async function GET(req: NextRequest) {
             return NextResponse.json({ error: 'Missing conversationId' }, { status: 400 });
         }
 
+        const actor=operationContext.getStore()?.actor;
         const conv = await prisma.chatConversation.findUnique({
-            where: { id: conversationId },
+            where: { id: conversationId,...(actor?.type==='STAFF'?{}:actor?.type==='CUSTOMER'?{userId:actor.id}:{ownerHash:actor?.id||'no-owner'}) },
             select: {
                 isTakenOver: true,
                 takenOverBy: true,
@@ -69,3 +72,5 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
     }
 }
+
+export const GET=withPublicOperation(handleGET,{"route":"/api/chat/status","method":"GET"});

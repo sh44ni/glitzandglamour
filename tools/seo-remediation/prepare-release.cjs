@@ -1,0 +1,4 @@
+const fs=require('node:fs');const p='package.json',json=JSON.parse(fs.readFileSync(p));
+for(const [name,suite] of Object.entries({'check:seo:routing':'routing','check:seo:sitemap':'sitemap','check:seo:reviews':'reviews','check:analytics:visits':'visits','check:analytics:leads':'leads','check:seo:release':'release'}))json.scripts[name]=`node tools/seo-remediation/check.cjs ${suite}`;
+fs.writeFileSync(p,JSON.stringify(json,null,2)+'\n');
+const file='tools/seo-remediation/lead-browser.cjs';let s=fs.readFileSync(file,'utf8');s=s.replace("await p.screenshot({path:path.join(run,'inquiry-success-mobile.png')","await p.evaluate(()=>document.querySelector('.inq-wrap').scrollIntoView({block:'center',behavior:'instant'}));await new Promise(r=>setTimeout(r,300));await p.screenshot({path:path.join(run,'inquiry-success-mobile.png')");fs.writeFileSync(file,s);

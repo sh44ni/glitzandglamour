@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
@@ -6,7 +7,7 @@ import { rateLimit, getClientIp } from '@/lib/rateLimit';
 
 const MAX_ATTEMPTS = 5;
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     try {
         const rl = rateLimit(getClientIp(req), 'mobile-verify-otp', { limit: 10, windowMs: 10 * 60 * 1000 });
         if (!rl.ok) {
@@ -92,3 +93,5 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Internal server error.' }, { status: 500 });
     }
 }
+
+export const POST=withPublicOperation(handlePOST,{"route":"/api/mobile/auth/verify-otp","method":"POST"});

@@ -7,6 +7,9 @@ import Apple from 'next-auth/providers/apple';
  * Imported by middleware.ts to keep the Edge Function bundle small.
  * The full auth.ts extends this with DB callbacks.
  */
+const localFixture=process.env.CRM_LOCAL_MODE==='1'&&process.env.CRM_EMAIL_TRANSPORT==='sink';
+const hostOnly=localFixture||process.env.CRM_CUSTOMER_COOKIE_MODE==='host';
+const secureCookies=!localFixture&&process.env.NODE_ENV==='production';
 export const authConfig: NextAuthConfig = {
     trustHost: true,
     providers: [
@@ -70,15 +73,15 @@ export const authConfig: NextAuthConfig = {
     },
     cookies: {
         sessionToken: {
-            name: 'next-auth.session-token',
+            name: hostOnly?(secureCookies?'__Host-gg_customer_session':'gg_customer_local_session'):'next-auth.session-token',
             options: {
                 httpOnly: true,
                 sameSite: 'lax',
                 path: '/',
-                secure: process.env.NODE_ENV === 'production',
+                secure: secureCookies,
                 maxAge: 30 * 24 * 60 * 60,
                 // Share session cookie across www/non-www subdomains
-                domain: process.env.NODE_ENV === 'production' ? '.glitzandglamours.com' : undefined,
+                domain: !hostOnly&&secureCookies ? '.glitzandglamours.com' : undefined,
             },
         },
         // OAuth state cookie — must be readable on both www. and non-www.
@@ -88,20 +91,20 @@ export const authConfig: NextAuthConfig = {
             name: 'authjs.state',
             options: {
                 httpOnly: true,
-                sameSite: 'none',
+                sameSite: localFixture?'lax':'none',
                 path: '/',
-                secure: true,
-                domain: process.env.NODE_ENV === 'production' ? '.glitzandglamours.com' : undefined,
+                secure: secureCookies,
+                domain: !hostOnly&&secureCookies ? '.glitzandglamours.com' : undefined,
             },
         },
         pkceCodeVerifier: {
             name: 'authjs.pkce.code_verifier',
             options: {
                 httpOnly: true,
-                sameSite: 'none',
+                sameSite: localFixture?'lax':'none',
                 path: '/',
-                secure: true,
-                domain: process.env.NODE_ENV === 'production' ? '.glitzandglamours.com' : undefined,
+                secure: secureCookies,
+                domain: !hostOnly&&secureCookies ? '.glitzandglamours.com' : undefined,
             },
         },
         callbackUrl: {
@@ -110,18 +113,18 @@ export const authConfig: NextAuthConfig = {
                 httpOnly: true,
                 sameSite: 'lax',
                 path: '/',
-                secure: process.env.NODE_ENV === 'production',
-                domain: process.env.NODE_ENV === 'production' ? '.glitzandglamours.com' : undefined,
+                secure: secureCookies,
+                domain: !hostOnly&&secureCookies ? '.glitzandglamours.com' : undefined,
             },
         },
         nonce: {
             name: 'authjs.nonce',
             options: {
                 httpOnly: true,
-                sameSite: 'none',
+                sameSite: localFixture?'lax':'none',
                 path: '/',
-                secure: true,
-                domain: process.env.NODE_ENV === 'production' ? '.glitzandglamours.com' : undefined,
+                secure: secureCookies,
+                domain: !hostOnly&&secureCookies ? '.glitzandglamours.com' : undefined,
             },
         },
     },

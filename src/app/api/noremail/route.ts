@@ -1,56 +1,15 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { Resend } from 'resend';
-import { isAdminRequest } from '@/lib/adminAuth';
-import { rateLimit, getClientIp } from '@/lib/rateLimit';
-
-// We initialize the Resend client with the secondary API key.
-// Ensure this environment variable is set on the VPS.
-const resend = new Resend(process.env.RESEND_API_KEY_SECONDARY);
-
-export async function POST(req: NextRequest) {
-  try {
-    // Require admin authentication (JWT cookie) — no more hardcoded passcode
-    if (!(await isAdminRequest(req))) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-    }
-
-    // Rate limit: 10 sends per hour even for admin
-    const rl = rateLimit(getClientIp(req), 'noremail', { limit: 10, windowMs: 60 * 60 * 1000 });
-    if (!rl.ok) {
-      return NextResponse.json(
-        { error: 'Too many emails sent. Please try again later.' },
-        { status: 429, headers: { 'Retry-After': String(Math.ceil((rl.resetAt - Date.now()) / 1000)) } }
-      );
-    }
-
-    const { to, subject, html } = await req.json();
-
-    if (!to || !subject || !html) {
-      return NextResponse.json({ error: 'Missing required fields: To, Subject, and Body are needed.' }, { status: 400 });
-    }
-
-    // Split 'to' by comma in case multiple recipients are provided
-    const recipients = to.split(',').map((email: string) => email.trim()).filter((email: string) => email);
-
-    // Cap recipients to prevent mass-mailing
-    if (recipients.length > 5) {
-      return NextResponse.json({ error: 'Maximum 5 recipients per send.' }, { status: 400 });
-    }
-
-    // Using the specifically requested sender address
-    const data = await resend.emails.send({
-      from: 'pakvisa.noreply@glitzandglamours.com',
-      to: recipients,
-      subject,
-      html,
-    });
-
-    return NextResponse.json({ success: true, data });
-  } catch (error: any) {
-    console.error('Secondary Resend API Error:', error);
-    return NextResponse.json(
-      { error: error?.message || 'Failed to send email through secondary client.' },
-      { status: 500 }
-    );
-  }
+import {NextRequest,NextResponse} from 'next/server';
+import {withCrm} from '@/lib/crm/operation';
+import {enqueue} from '@/lib/crm/outbox';
+import {operationContext} from '@/lib/crm/context';
+import {activity} from '@/lib/crm/events';
+import {rateLimit} from '@/lib/rateLimit';
+async function send(req:NextRequest){
+ const body=await req.json(),context=operationContext.getStore()!;
+ const recipients=typeof body.to==='string'?body.to.split(',').map((value:string)=>value.trim()).filter(Boolean):[];
+ if(!recipients.length||recipients.length>5||!recipients.every((email:string)=>/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))||typeof body.subject!=='string'||!body.subject||typeof body.html!=='string'||!body.html)return NextResponse.json({error:'Provide up to five valid recipients, a subject and a message'},{status:400});
+ if(!rateLimit(context.actor.id||'admin','noremail',{limit:10,windowMs:3600000}).ok)return NextResponse.json({error:'Too many emails. Please try again later.'},{status:429});
+ const jobs=[];for(const to of new Set<string>(recipients)){const job=await enqueue('RESEND_EMAIL',{to,subject:body.subject.slice(0,200),html:body.html.slice(0,100000)},{dedupeKey:'manual-mail:'+context.requestId+':'+to});jobs.push(job.id);}
+ await activity('email.queued','SUCCESS','Custom email queued',{metadata:{recipients:jobs.length}});return NextResponse.json({success:true,queued:true,jobIds:jobs,message:'Email queued'},{status:202});
 }
+export const POST=withCrm(send,{route:'/api/noremail',method:'POST'});

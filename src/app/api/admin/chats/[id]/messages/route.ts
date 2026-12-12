@@ -1,9 +1,11 @@
+import {operationContext} from '@/lib/crm/context';
+import {withCrm} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { isAdminRequest } from '@/lib/adminAuth';
 
 // GET: Fetch messages for a conversation (agent polling)
-export async function GET(
+async function handleGET(
     req: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
@@ -64,7 +66,7 @@ export async function GET(
 }
 
 // POST: Agent sends a message
-export async function POST(
+async function handlePOST(
     req: NextRequest,
     { params }: { params: Promise<{ id: string }> }
 ) {
@@ -75,7 +77,8 @@ export async function POST(
         }
 
         const { id } = await params;
-        const { content, agentName } = await req.json();
+        const {content}=await req.json();
+        const agentName=operationContext.getStore()?.actor.name||'Team Member';
 
         if (!content?.trim()) {
             return NextResponse.json({ error: 'Empty message' }, { status: 400 });
@@ -119,3 +122,6 @@ export async function POST(
         return NextResponse.json({ error: 'Internal Server Error' }, { status: 500 });
     }
 }
+
+export const GET=withCrm(handleGET,{"route":"/api/admin/chats/[id]/messages","method":"GET"});
+export const POST=withCrm(handlePOST,{"route":"/api/admin/chats/[id]/messages","method":"POST"});

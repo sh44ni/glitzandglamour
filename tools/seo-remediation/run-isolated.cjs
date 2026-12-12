@@ -1,0 +1,10 @@
+const {spawn}=require('node:child_process');
+const fs=require('node:fs'),path=require('node:path');
+const {environment,run}=require('./environment.cjs');
+fs.mkdirSync(run,{recursive:true});
+const [cwd,logName,script,...args]=process.argv.slice(2);
+if(!cwd||!script)throw Error('Usage: run-isolated.cjs <cwd> <log> <script> [args]');
+if(logName==='P2-build-two.log')fs.copyFileSync(path.join(cwd,'.next/server/app/sitemap.xml.body'),path.join(run,'P2-build-one-sitemap.xml'));
+const log=fs.openSync(path.join(run,logName),'w');
+const child=spawn(process.execPath,[script,...args],{cwd,env:environment(),stdio:['ignore',log,log],windowsHide:true});
+child.on('exit',code=>{fs.closeSync(log);if(logName==='P2-build-two.log'&&code===0)fs.copyFileSync(path.join(cwd,'.next/server/app/sitemap.xml.body'),path.join(run,'P2-build-two-sitemap.xml'));console.log(JSON.stringify({log:logName,exitCode:code}));process.exitCode=code||0;});

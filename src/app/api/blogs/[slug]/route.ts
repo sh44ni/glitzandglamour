@@ -1,9 +1,10 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(
+async function handleGET(
     _req: NextRequest,
     { params }: { params: Promise<{ slug: string }> },
 ) {
@@ -40,3 +41,5 @@ export async function GET(
         return NextResponse.json({ error: 'Failed to fetch post' }, { status: 500 });
     }
 }
+
+export const GET=withPublicOperation(handleGET,{"route":"/api/blogs/[slug]","method":"GET"});

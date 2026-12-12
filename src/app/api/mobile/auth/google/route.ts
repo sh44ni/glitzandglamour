@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { signMobileTokenPair } from '@/lib/mobileAuth';
 import { upsertOAuthUser } from '@/lib/oauthUser';
@@ -10,7 +11,7 @@ import { rateLimit, getClientIp } from '@/lib/rateLimit';
  * (@react-native-google-signin) and POSTs it here. We verify it against
  * Google's JWKS, find-or-create the user, and return a mobile JWT pair.
  */
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     try {
         const rl = rateLimit(getClientIp(req), 'mobile-google', { limit: 20, windowMs: 60 * 60 * 1000 });
         if (!rl.ok) {
@@ -54,3 +55,5 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Internal server error.' }, { status: 500 });
     }
 }
+
+export const POST=withPublicOperation(handlePOST,{"route":"/api/mobile/auth/google","method":"POST"});

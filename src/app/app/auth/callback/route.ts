@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { auth } from '@/auth';
@@ -7,7 +8,7 @@ function getDeepLinkBase() {
   return process.env.MOBILE_DEEP_LINK_BASE || 'glitzmember://auth/callback';
 }
 
-export async function GET(req: Request) {
+async function handleGET(req: Request) {
   const url = new URL(req.url);
 
   // NextAuth forwards OAuth errors to the callbackUrl as ?error=...
@@ -71,3 +72,5 @@ export async function GET(req: Request) {
 
   return NextResponse.redirect(deepLink.toString());
 }
+
+export const GET=withPublicOperation(handleGET,{"route":"/app/auth/callback","method":"GET"});

@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/auth';
@@ -8,9 +9,11 @@ import { getBookingOrigin } from '@/lib/bookingOrigin';
 import { getMobileOrWebUser } from '@/lib/mobileAuth';
 import { checkSlotAvailable, getServiceDurationMins, normalizeDateYmd } from '@/lib/availability';
 import { isMarineBallBooking } from '@/lib/marineBall';
+import { attributionContext } from '@/lib/analytics/contract';
+import { leadReceipt } from '@/lib/analytics/receipt';
 
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     try {
         // Rate limit: 10 bookings per IP per hour
         const rl = rateLimit(getClientIp(req), 'bookings', { limit: 10, windowMs: 60 * 60 * 1000 });
@@ -220,6 +223,7 @@ export async function POST(req: NextRequest) {
                 bookingLatitude: origin.latitude,
                 bookingLongitude: origin.longitude,
                 heardFrom: heardFrom ? String(heardFrom).trim() : null,
+                analyticsAttribution: attributionContext(body.analyticsAttribution, req.nextUrl.origin) || undefined,
                 bookingChannel: 'WEBSITE',
             } as any,
         });
@@ -242,9 +246,7 @@ export async function POST(req: NextRequest) {
         // ────────────────────────────────────────────────────────────────────
 
         // ── Persist consent records (immutable audit trail) ──────────────────
-        const clientIp = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim()
-            || req.headers.get('x-real-ip')
-            || null;
+        const clientIp = getClientIp(req);
         const clientUa = req.headers.get('user-agent') || null;
 
         const consentRows = [
@@ -280,14 +282,14 @@ export async function POST(req: NextRequest) {
         const marineBallNote = isMarineBallBooking({ serviceId: primaryServiceId, service, additionalServiceIds: extraIds.join(',') }) ? ' 🎖️ MARINE BALL / FORMAL EVENT BOOKING.' : '';
         sendBookingSMS(booking.id, name, allServiceNames, normalizedPreferredDate, normalizedPreferredTime, ((notes ? notes + promoNote : promoNote) + marineBallNote).trim() || undefined, customerPhone).catch(console.error);
 
-        return NextResponse.json({ success: true, bookingId: booking.id }, { status: 201 });
+        return NextResponse.json({ success: true, bookingId: booking.id, analyticsReceipt: leadReceipt('booking_request', booking.id) }, { status: 201 });
     } catch (error) {
         console.error('[BOOKING CREATE ERROR]', error);
         return NextResponse.json({ error: 'Failed to create booking' }, { status: 500 });
     }
 }
 
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     try {
         const session = await auth();
         const mobileUser = await getMobileOrWebUser(req, session?.user?.email);
@@ -306,3 +308,6 @@ export async function GET(req: NextRequest) {
         return NextResponse.json({ error: 'Failed to fetch bookings' }, { status: 500 });
     }
 }
+
+export const POST=withPublicOperation(handlePOST,{"route":"/api/bookings","method":"POST"});
+export const GET=withPublicOperation(handleGET,{"route":"/api/bookings","method":"GET"});

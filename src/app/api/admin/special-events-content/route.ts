@@ -1,9 +1,10 @@
+import {withCrm} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { isAdminRequest } from '@/lib/adminAuth';
 
 // GET: Retrieve all special event page content
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     try {
         const [hero, heroImages, categories, services] = await Promise.all([
@@ -19,7 +20,7 @@ export async function GET(req: NextRequest) {
 }
 
 // POST: Create a category, service, hero, or heroImage
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     try {
         const { type, ...data } = await req.json();
@@ -57,7 +58,7 @@ export async function POST(req: NextRequest) {
 }
 
 // PATCH: Update a category, service, or hero
-export async function PATCH(req: NextRequest) {
+async function handlePATCH(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     try {
         const { type, id, ...data } = await req.json();
@@ -80,7 +81,7 @@ export async function PATCH(req: NextRequest) {
 }
 
 // DELETE: Remove a category, service, or heroImage
-export async function DELETE(req: NextRequest) {
+async function handleDELETE(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     try {
         const { searchParams } = new URL(req.url);
@@ -101,3 +102,8 @@ export async function DELETE(req: NextRequest) {
         return NextResponse.json({ error: 'Failed to delete.' }, { status: 500 });
     }
 }
+
+export const GET=withCrm(handleGET,{"route":"/api/admin/special-events-content","method":"GET"});
+export const POST=withCrm(handlePOST,{"route":"/api/admin/special-events-content","method":"POST"});
+export const PATCH=withCrm(handlePATCH,{"route":"/api/admin/special-events-content","method":"PATCH"});
+export const DELETE=withCrm(handleDELETE,{"route":"/api/admin/special-events-content","method":"DELETE"});

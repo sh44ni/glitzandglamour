@@ -12,7 +12,17 @@
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
     "db:seed": "tsx prisma/seed.ts",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "check:seo:routing": "node tools/seo-remediation/check.cjs routing",
+    "check:seo:sitemap": "node tools/seo-remediation/check.cjs sitemap",
+    "check:seo:reviews": "node tools/seo-remediation/check.cjs reviews",
+    "check:analytics:visits": "node tools/seo-remediation/check.cjs visits",
+    "check:analytics:leads": "node tools/seo-remediation/check.cjs leads",
+    "check:seo:release": "node tools/seo-remediation/check.cjs release",
+    "crm:local": "node tools/crm/local.cjs",
+    "crm:inventory": "node tools/crm/inventory.cjs",
+    "build:web": "npm run build --workspace=@glitz/web",
+    "build:core": "npm run build --workspace=@glitz/core"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1000.0",
@@ -23,6 +33,7 @@
     "@capacitor/core": "^8.2.0",
     "@capacitor/splash-screen": "^8.0.1",
     "@capacitor/status-bar": "^8.0.1",
+    "@node-rs/argon2": "2.2.2",
     "@parse/node-apn": "^7.1.0",
     "@prisma/client": "^6.4.0",
     "bcryptjs": "^2.4.3",
@@ -64,5 +75,9 @@
     "tailwindcss": "^4",
     "tsx": "^4.7.0",
     "typescript": "^5"
-  }
+  },
+  "workspaces": [
+    "apps/web",
+    "apps/core"
+  ]
 }

@@ -1,4 +1,5 @@
 'use client';
+import {CrmIdentity} from '@/components/admin/CrmSessionProvider';
 
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
@@ -6,6 +7,7 @@ import { usePathname } from 'next/navigation';
 import Image from 'next/image';
 import {
     LayoutDashboard,
+    Activity,
     CalendarDays,
     Calendar as CalendarIcon,
     Users,
@@ -23,6 +25,7 @@ import {
     Tag,
     FileSignature,
     ShieldBan,
+    ShieldCheck,
     Megaphone,
     Smartphone
 } from 'lucide-react';
@@ -50,7 +53,18 @@ const navItems = [
     { href: '/admin/gallery', label: 'Gallery', Icon: ImageIcon },
     { href: '/admin/wallet', label: 'Wallet Push', Icon: CreditCard },
     { href: '/admin/manage', label: 'Manage', Icon: Settings },
+    { href: '/admin/security', label: 'Account Security', Icon: ShieldCheck },
+    { href: '/admin/activity', label: 'Activity', Icon: Activity },
 ];
+
+function SidebarItem({item,active}:{item:typeof navItems[number];active:boolean}){
+    return <Link href={item.href} aria-current={active?'page':undefined} style={{
+        display:'flex',alignItems:'center',gap:10,padding:'10px 14px',borderRadius:12,textDecoration:'none',marginBottom:3,
+        background:active?'linear-gradient(135deg, rgba(255,45,120,0.18) 0%, rgba(255,45,120,0.06) 100%)':'transparent',
+        border:active?'1px solid rgba(255,45,120,0.3)':'1px solid transparent',
+        boxShadow:active?'0 4px 14px rgba(255,45,120,0.15)':'none',transition:'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
+    }}><item.Icon size={16} strokeWidth={active?2.5:1.75} color={active?'#FF2D78':'#666'}/><span style={{fontFamily:'Poppins, sans-serif',fontSize:13,fontWeight:active?600:450,color:active?'#FF2D78':'#888'}}>{item.label}</span></Link>;
+}
 
 export default function AdminLayoutClient({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
@@ -76,7 +90,7 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
     const isActive = (item: typeof navItems[0]) =>
         item.exact ? pathname === item.href : pathname?.startsWith(item.href);
 
-    if (pathname === '/admin/login') {
+    if (['/admin/login','/admin/setup','/admin/forgot-password'].includes(pathname || '')) {
         return <>{children}</>;
     }
 
@@ -109,7 +123,7 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
                     backdropFilter: 'blur(24px) saturate(180%)',
                     WebkitBackdropFilter: 'blur(24px) saturate(180%)',
                     borderRight: '1px solid rgba(255,255,255,0.07)',
-                    padding: '24px 0', position: 'sticky', top: 0, height: '100vh', overflowY: 'auto',
+                    padding: '24px 0', position: 'sticky', top: 0, height: '100vh', overflowY: 'hidden',
                     zIndex: 40,
                 }}>
                     {/* Brand Header */}
@@ -126,29 +140,13 @@ export default function AdminLayoutClient({ children }: { children: React.ReactN
                         </Link>
                     </div>
 
-                    <nav style={{ flex: 1, padding: '16px 12px' }}>
-                        {navItems.map(item => {
-                            const active = isActive(item);
-                            return (
-                                <Link key={item.href} href={item.href} style={{
-                                    display: 'flex', alignItems: 'center', gap: '10px',
-                                    padding: '10px 14px', borderRadius: '12px', textDecoration: 'none',
-                                    marginBottom: '3px',
-                                    background: active ? 'linear-gradient(135deg, rgba(255,45,120,0.18) 0%, rgba(255,45,120,0.06) 100%)' : 'transparent',
-                                    border: active ? '1px solid rgba(255,45,120,0.3)' : '1px solid transparent',
-                                    boxShadow: active ? '0 4px 14px rgba(255,45,120,0.15)' : 'none',
-                                    transition: 'all 0.2s cubic-bezier(0.16, 1, 0.3, 1)',
-                                }}>
-                                    <item.Icon size={16} strokeWidth={active ? 2.5 : 1.75} color={active ? '#FF2D78' : '#666'} />
-                                    <span style={{ fontFamily: 'Poppins, sans-serif', fontSize: '13px', fontWeight: active ? 600 : 450, color: active ? '#FF2D78' : '#888' }}>
-                                        {item.label}
-                                    </span>
-                                </Link>
-                            );
-                        })}
+                    <CrmIdentity /><nav aria-label="CRM navigation" style={{ flex: 1, minHeight:0,overflowY:'auto',padding: '16px 12px' }}>
+                        {navItems.filter(item=>!['/admin/activity','/admin/security'].includes(item.href)).map(item=><SidebarItem key={item.href} item={item} active={!!isActive(item)}/>)}
                     </nav>
 
-                    <div style={{ padding: '14px 16px' }}>
+                    <div style={{ padding: '12px 12px 0',borderTop:'1px solid rgba(255,255,255,0.06)',flexShrink:0 }}>
+                        <SidebarItem item={navItems.find(item=>item.href==='/admin/security')!} active={pathname==='/admin/security'}/>
+                        <SidebarItem item={navItems[navItems.length-1]} active={pathname==='/admin/activity'}/>
                         <button onClick={adminSignOut} style={{
                             width: '100%', background: 'rgba(255,255,255,0.02)', border: '1px solid rgba(255,255,255,0.06)',
                             borderRadius: '12px', padding: '10px 14px', cursor: 'pointer',

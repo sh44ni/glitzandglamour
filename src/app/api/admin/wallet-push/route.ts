@@ -1,67 +1,10 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
-import { isAdminRequest } from '@/lib/adminAuth';
-import { pushAppleWalletUpdate } from '@/lib/applePush';
-import fs from 'fs';
-import path from 'path';
-
-// POST — upload new banner and/or push update to all wallet devices
-export async function POST(req: NextRequest) {
-    if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-
-    try {
-        const formData = await req.formData();
-        const file = formData.get('banner') as File | null;
-        const pushAll = formData.get('pushAll') === 'true';
-
-        // 1. If a banner file was uploaded, replace loyaltycardbanner2.png in public/
-        if (file && file.size > 0) {
-            const buffer = Buffer.from(await file.arrayBuffer());
-            const bannerPath = path.join(process.cwd(), 'public', 'loyaltycardbanner2.png');
-            fs.writeFileSync(bannerPath, buffer);
-            console.log('[Wallet Push] Banner updated on disk');
-        }
-
-        // 2. If pushAll requested, send APN push to every registered device
-        let pushedCount = 0;
-        if (pushAll) {
-            const allCards = await prisma.loyaltyCard.findMany({
-                select: { id: true },
-                where: {
-                    appleWalletDevices: { some: {} }
-                }
-            });
-
-            for (const card of allCards) {
-                await pushAppleWalletUpdate(card.id).catch(console.error);
-                pushedCount++;
-            }
-            console.log(`[Wallet Push] Pushed update to ${pushedCount} cards`);
-        }
-
-        // 3. Count registered devices for the response
-        const deviceCount = await prisma.appleWalletDevice.count();
-
-        return NextResponse.json({
-            success: true,
-            bannerUpdated: !!file && file.size > 0,
-            pushedCount,
-            deviceCount,
-        });
-    } catch (e: any) {
-        console.error('[Wallet Push] Error:', e.message);
-        return NextResponse.json({ error: e.message }, { status: 500 });
-    }
-}
-
-// GET — return stats (registered device count)
-export async function GET(req: NextRequest) {
-    if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-
-    const deviceCount = await prisma.appleWalletDevice.count();
-    const cardCount = await prisma.loyaltyCard.count({
-        where: { appleWalletDevices: { some: {} } }
-    });
-
-    return NextResponse.json({ deviceCount, cardCount });
-}
+import {NextRequest,NextResponse} from 'next/server';
+import sharp from 'sharp';
+import {prisma} from '@/lib/prisma';
+import {withCrm} from '@/lib/crm/operation';
+import {enqueue} from '@/lib/crm/outbox';
+import {operationContext} from '@/lib/crm/context';
+import {activity} from '@/lib/crm/events';
+async function send(req:NextRequest){const data=await req.formData(),file=data.get('banner') as File|null,pushAll=data.get('pushAll')==='true';const operation=operationContext.getStore()!.requestId;let bannerQueued=false;if(file?.size){if(file.size>5_000_000)return NextResponse.json({error:'Banner must be under 5 MB'},{status:413});let png:Buffer;try{png=await sharp(Buffer.from(await file.arrayBuffer()),{limitInputPixels:20_000_000}).resize({width:1200,height:500,fit:'inside',withoutEnlargement:true}).png().toBuffer();}catch{return NextResponse.json({error:'Invalid banner image'},{status:400});}await enqueue('WALLET_BANNER',{png:png.toString('base64')},{dedupeKey:'banner:'+operation});bannerQueued=true;await activity('wallet.banner_queued','SUCCESS','Wallet banner update queued',{entityType:'ManagedAsset',entityId:'wallet-banner'});}let pushedCount=0;if(pushAll){const cards=await prisma.loyaltyCard.findMany({where:{appleWalletDevices:{some:{}}},select:{id:true}});for(const card of cards){await enqueue('WALLET_CARD',{cardId:card.id},{dedupeKey:operation+':wallet:'+card.id});pushedCount++;}}return NextResponse.json({success:true,queued:true,bannerUpdated:false,bannerQueued,pushedCount,deviceCount:await prisma.appleWalletDevice.count()},{status:202});}
+async function stats(){return NextResponse.json({deviceCount:await prisma.appleWalletDevice.count(),cardCount:await prisma.loyaltyCard.count({where:{appleWalletDevices:{some:{}}}})});}
+export const POST=withCrm(send,{route:'/api/admin/wallet-push',method:'POST'}),GET=withCrm(stats,{route:'/api/admin/wallet-push',method:'GET'});

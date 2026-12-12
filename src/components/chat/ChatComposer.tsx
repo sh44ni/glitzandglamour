@@ -245,7 +245,7 @@ export default function ChatComposer({
       <p className="hk-footer-credit">
         Hello Kitty 2.0 AI • powered by{' '}
         <a
-          href="https://projektsvision.com"
+          href="https://projektsvision.com/?utm_source=glitzandglamours.com&utm_medium=referral&utm_campaign=powered_by&utm_content=chatbot"
           target="_blank"
           rel="noopener noreferrer"
           className="hk-footer-link"

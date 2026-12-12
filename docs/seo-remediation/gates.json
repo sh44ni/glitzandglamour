@@ -1,0 +1,2197 @@
+{
+  "spec_version": "1.0",
+  "prepared_date": "2026-12-01",
+  "specification": "SPEC.md",
+  "audit_baseline_commit": "c1750dad3c09649f9c4bd80b7046b1b1db773702",
+  "audit_source": "A:/Glitz/code-seo-audit-2026-12-01/audit-findings.json",
+  "status": "IN_PROGRESS",
+  "allowed_gate_states": [
+    "NOT_RUN",
+    "RUNNING",
+    "PASS",
+    "FAIL",
+    "BLOCKED"
+  ],
+  "evidence_root_template": "artifacts/seo-remediation/<run-id>/",
+  "pass_rule": "All required checks in scope pass for the recorded candidate and environment, with complete evidence. Missing or blocked checks never count as passing.",
+  "external_enablement_rule": "E1 must pass before enabling unverified explicit GA4 production behavior. Disabled external features remain a named production-verification gap.",
+  "phases": [
+    {
+      "id": "P0",
+      "title": "Establish the baseline",
+      "owner_role": "Implementation owner",
+      "entry_gates": [],
+      "exit_gate": "G0",
+      "issue_ids": [],
+      "requirement_ids": [
+        "R00.1",
+        "R00.2",
+        "R00.3",
+        "R00.4",
+        "R00.5",
+        "R00.6"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "P1",
+      "title": "Correct routing and lookup failures",
+      "owner_role": "Routing implementer",
+      "entry_gates": [
+        "G0"
+      ],
+      "exit_gate": "G1",
+      "issue_ids": [
+        "C01",
+        "C02",
+        "C10"
+      ],
+      "requirement_ids": [
+        "R01.1",
+        "R01.2",
+        "R01.3",
+        "R01.4",
+        "R01.5"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "P2",
+      "title": "Make the sitemap accurate and resilient",
+      "owner_role": "Sitemap implementer",
+      "entry_gates": [
+        "G1"
+      ],
+      "exit_gate": "G2",
+      "issue_ids": [
+        "C03",
+        "C09"
+      ],
+      "requirement_ids": [
+        "R02.1",
+        "R02.2",
+        "R02.3",
+        "R02.4",
+        "R02.5"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "P3",
+      "title": "Correct reviews and contextual links",
+      "owner_role": "Content and review implementer",
+      "entry_gates": [
+        "G2"
+      ],
+      "exit_gate": "G3",
+      "issue_ids": [
+        "C04",
+        "C05",
+        "C07"
+      ],
+      "requirement_ids": [
+        "R03.1",
+        "R03.2",
+        "R03.3",
+        "R03.4",
+        "R03.5",
+        "R03.6"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "P4",
+      "title": "Repair visit collection and attribution",
+      "owner_role": "Analytics implementer",
+      "entry_gates": [
+        "G3"
+      ],
+      "exit_gate": "G4",
+      "issue_ids": [
+        "C06"
+      ],
+      "requirement_ids": [
+        "R04.1",
+        "R04.2",
+        "R04.3",
+        "R04.4",
+        "R04.5",
+        "R04.6",
+        "R04.7",
+        "R04.8",
+        "R04.9",
+        "R04.10"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "P5",
+      "title": "Measure successful business requests",
+      "owner_role": "Business flow implementer",
+      "entry_gates": [
+        "G4"
+      ],
+      "exit_gate": "G5",
+      "issue_ids": [
+        "C08"
+      ],
+      "requirement_ids": [
+        "R05.1",
+        "R05.2",
+        "R05.3",
+        "R05.4",
+        "R05.5",
+        "R05.6",
+        "R05.7",
+        "R05.8"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "P6",
+      "title": "Verify the integrated release candidate",
+      "owner_role": "Release verifier",
+      "entry_gates": [
+        "G5"
+      ],
+      "exit_gate": "G6",
+      "issue_ids": [],
+      "requirement_ids": [
+        "R06.1",
+        "R06.2",
+        "R06.3",
+        "R06.4",
+        "R06.5",
+        "R06.6",
+        "R06.7"
+      ],
+      "status": "PASS"
+    },
+    {
+      "id": "P7",
+      "title": "Verify deployment and observe behavior",
+      "owner_role": "Deployment operator",
+      "entry_gates": [
+        "G6"
+      ],
+      "exit_gate": "G7",
+      "issue_ids": [],
+      "requirement_ids": [
+        "R07.1",
+        "R07.2",
+        "R07.3",
+        "R07.4"
+      ],
+      "status": "PASS"
+    }
+  ],
+  "gates": [
+    {
+      "id": "G0",
+      "phase": "P0",
+      "title": "Establish the baseline",
+      "required": true,
+      "depends_on": [],
+      "status": "PASS",
+      "source_commit": "c1750dad3c09649f9c4bd80b7046b1b1db773702",
+      "build_id": "ctXPJ9nCYHSDR4SN3bj70",
+      "environment": "isolated local PostgreSQL + production-style Next server; outbound effects intercepted",
+      "executed_at": "2026-12-01T04:58:09.886Z",
+      "verifier": "Codex",
+      "checks": [
+        {
+          "id": "G0.01",
+          "required": true,
+          "expected": "Source SHA, lockfile, working-tree delta and runtime are recorded; audit source drift is reconciled.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Audit source hashes match c1750da; isolated baseline build completed; baseline only app source retained.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/url-inventory.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/contracts.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/fixture-sink-configuration.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-http.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-business.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-performance.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-lint.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-policy.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-marine.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-availability.log"
+          ]
+        },
+        {
+          "id": "G0.02",
+          "required": true,
+          "expected": "Canonical/alias/consolidation inventory is complete and changes are explained.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Frozen 69 canonical URLs, all catalog aliases and configured redirects, 11 consolidation mappings and active/inactive database event fixtures.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/url-inventory.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/contracts.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/fixture-sink-configuration.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-http.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-business.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-performance.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-lint.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-policy.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-marine.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-availability.log"
+          ]
+        },
+        {
+          "id": "G0.03",
+          "required": true,
+          "expected": "Baseline checks and comparable mobile performance runs are recorded, including existing failures.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "TypeScript/policy/Marine Ball/availability/build pass; 335 existing lint errors and 233 warnings recorded; nine cold browser samples captured.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/url-inventory.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/contracts.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/fixture-sink-configuration.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-http.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-business.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-performance.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-lint.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-policy.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-marine.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-availability.log"
+          ]
+        },
+        {
+          "id": "G0.04",
+          "required": true,
+          "expected": "Disposable database and external write sinks are proven; production credentials are not used.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Dedicated database on 55432 and sanitized process environment; outbound POST sink demonstrated; external requests intercepted.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/url-inventory.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/contracts.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/fixture-sink-configuration.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-http.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-business.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-performance.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-lint.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-policy.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-marine.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-availability.log"
+          ]
+        },
+        {
+          "id": "G0.05",
+          "required": true,
+          "expected": "Business behavior snapshots and measurement/review/schema contracts are complete.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Guest/authenticated requests, 409 conflict, required policy consent and inquiry success passed against disposable records; contracts and policy/availability hashes frozen.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/url-inventory.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/contracts.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/fixture-sink-configuration.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-http.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-business.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-performance.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-lint.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-policy.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-marine.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-availability.log"
+          ]
+        }
+      ],
+      "required_artifact_names": [
+        "baseline.json",
+        "url-inventory.json",
+        "contracts.json",
+        "baseline-checks.log",
+        "fixture-sink-configuration.json"
+      ],
+      "execution_evidence": [
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/url-inventory.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/contracts.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/fixture-sink-configuration.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-http.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-business.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-performance.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-lint.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-policy.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-marine.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-availability.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-checks.log"
+      ],
+      "source_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "id": "G1",
+      "phase": "P1",
+      "title": "Correct routing and lookup failures",
+      "required": true,
+      "depends_on": [
+        "G0"
+      ],
+      "status": "PASS",
+      "source_commit": "c55d329111a76a710c286ec9facc1ce4e23e7eed",
+      "build_id": "plk1W7jvUeXQk_5NcAWRk",
+      "environment": "isolated local PostgreSQL + production-style Next server; outbound effects intercepted",
+      "executed_at": "2026-12-01T06:58:25.701Z",
+      "verifier": "Codex",
+      "checks": [
+        {
+          "id": "G1.01",
+          "required": true,
+          "expected": "All expected canonical pages and valid database-only event fixtures return canonical 200 without unintended noindex.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "69 canonical pages and active database event fixture return 200 without unintended noindex. Final candidate revalidated by the G6 focused suite. Final candidate revalidated by the G6 focused suite.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/routing-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/alias-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/routing-checks.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/fault-server.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P1-build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P1-types.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/routing-fault-injection.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/redirect-map-diff.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-routing-1.log"
+          ]
+        },
+        {
+          "id": "G1.02",
+          "required": true,
+          "expected": "Three invented event slugs return actual 404 for normal and Googlebot user agents; other missing-route controls remain 404.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Three invented event slugs plus service/blog/area/top-level controls and inactive event return actual 404 for both user agents. Final candidate revalidated by the G6 focused suite. Final candidate revalidated by the G6 focused suite.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/routing-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/alias-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/routing-checks.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/fault-server.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P1-build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P1-types.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/routing-fault-injection.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/redirect-map-diff.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-routing-1.log"
+          ]
+        },
+        {
+          "id": "G1.03",
+          "required": true,
+          "expected": "Missing/inactive database event fixtures return 404; lookup errors return 5xx without missing metadata.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Uncached event database failures return 500 without missing-page/noindex metadata, against a separately configured unavailable database endpoint. Final candidate revalidated by the G6 focused suite. Final candidate revalidated by the G6 focused suite.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/routing-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/alias-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/routing-checks.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/fault-server.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P1-build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P1-types.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/routing-fault-injection.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/redirect-map-diff.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-routing-1.log"
+          ]
+        },
+        {
+          "id": "G1.04",
+          "required": true,
+          "expected": "All declared aliases, including the 23 audited omissions, return 301/308 before rendering and reach the correct canonical target.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "All 95 declared aliases return permanent HTTP redirects and canonical targets return 200 for ordinary and Googlebot agents; 23 omissions resolved. Final candidate revalidated by the G6 focused suite. Final candidate revalidated by the G6 focused suite.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/routing-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/alias-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/routing-checks.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/fault-server.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P1-build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P1-types.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/routing-fault-injection.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/redirect-map-diff.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-routing-1.log"
+          ]
+        },
+        {
+          "id": "G1.05",
+          "required": true,
+          "expected": "Collisions, loops, invalid targets and unintended changes to consolidation/query/auth behavior are absent.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Collision, canonical-shadow, external-target and loop guards pass; query parameters, 11 consolidations, raw Host normalization and api/auth exemption pass. Final candidate revalidated by the G6 focused suite. Final candidate revalidated by the G6 focused suite.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/routing-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/alias-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/routing-checks.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/fault-server.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P1-build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P1-types.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/routing-fault-injection.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/redirect-map-diff.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-routing-1.log"
+          ]
+        }
+      ],
+      "required_artifact_names": [
+        "routing-results.json",
+        "alias-results.json",
+        "routing-fault-injection.log",
+        "redirect-map-diff.json"
+      ],
+      "execution_evidence": [
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/routing-results.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/alias-results.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/routing-checks.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/fault-server.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P1-build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P1-types.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/routing-fault-injection.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/redirect-map-diff.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-routing-1.log"
+      ],
+      "source_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_manifest_sha256": "cb6f492019a867eac0db47aba9163893094c2f045693a222872df9f2fe3d2c90"
+    },
+    {
+      "id": "G2",
+      "phase": "P2",
+      "title": "Make the sitemap accurate and resilient",
+      "required": true,
+      "depends_on": [
+        "G1"
+      ],
+      "status": "PASS",
+      "source_commit": "c55d329111a76a710c286ec9facc1ce4e23e7eed",
+      "build_id": "plk1W7jvUeXQk_5NcAWRk",
+      "environment": "isolated local PostgreSQL + production-style Next server; outbound effects intercepted",
+      "executed_at": "2026-12-01T06:58:26.561Z",
+      "verifier": "Codex",
+      "checks": [
+        {
+          "id": "G2.01",
+          "required": true,
+          "expected": "The healthy canonical sitemap matches the reviewed set with no duplicates, aliases or retired/unpublished/asset entries.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Healthy generation matches all 69 approved canonical URLs, with deduplication, unpublished filtering and preserved fallback precedence. Final candidate revalidated by the G6 focused suite. Final candidate revalidated by the G6 focused suite.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-checks.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-noop-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-one-sitemap.xml",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-two-sitemap.xml",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-one.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-two.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-types.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-set-diff.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/revision-provenance.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-failure-headers.txt",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-1.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json"
+          ]
+        },
+        {
+          "id": "G2.02",
+          "required": true,
+          "expected": "All 27 stale service revision dates have provenance and a resolution; served content and revision sources agree.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "27 stale service timestamps now use the recorded 0a0904b UTC source revision; explicit valid revisions remain intact; no deployment timestamp claim. Final candidate revalidated by the G6 focused suite. Final candidate revalidated by the G6 focused suite.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-checks.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-noop-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-one-sitemap.xml",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-two-sitemap.xml",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-one.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-two.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-types.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-set-diff.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/revision-provenance.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-failure-headers.txt",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-1.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json"
+          ]
+        },
+        {
+          "id": "G2.03",
+          "required": true,
+          "expected": "Two no-op builds preserve lastmod, with no invalid or future timestamps.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Two completed unchanged production-style builds emitted identical XML and lastmod values; dates are nonfuture and policy baseline unchanged. Final candidate revalidated by the G6 focused suite. Final candidate revalidated by the G6 focused suite.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-checks.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-noop-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-one-sitemap.xml",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-two-sitemap.xml",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-one.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-two.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-types.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-set-diff.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/revision-provenance.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-failure-headers.txt",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-1.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json"
+          ]
+        },
+        {
+          "id": "G2.04",
+          "required": true,
+          "expected": "A successful empty query remains distinguishable from a failed query.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Successful empty published-post query retains exactly 11 approved fallback posts and restores fixture publication state. Final candidate revalidated by the G6 focused suite. Final candidate revalidated by the G6 focused suite.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-checks.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-noop-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-one-sitemap.xml",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-two-sitemap.xml",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-one.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-two.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-types.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-set-diff.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/revision-provenance.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-failure-headers.txt",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-1.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json"
+          ]
+        },
+        {
+          "id": "G2.05",
+          "required": true,
+          "expected": "A build-time failure fails generation, a cold runtime failure yields 5xx, and any warm success cache remains complete and unchanged; no shortened 200 is published.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "A real missing-table database fault rejects sitemap generation; the separately configured unavailable-DB server serves only the unchanged complete cached 69-URL sitemap. Final candidate revalidated by the G6 focused suite. Final candidate revalidated by the G6 focused suite.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-checks.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-noop-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-one-sitemap.xml",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-two-sitemap.xml",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-one.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-two.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-types.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-set-diff.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/revision-provenance.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-failure-headers.txt",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-1.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json"
+          ]
+        }
+      ],
+      "required_artifact_names": [
+        "sitemap-results.json",
+        "sitemap-set-diff.json",
+        "revision-provenance.json",
+        "sitemap-failure-headers.txt",
+        "sitemap-noop-comparison.json"
+      ],
+      "execution_evidence": [
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-results.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-checks.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-noop-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-one-sitemap.xml",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-two-sitemap.xml",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-one.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-two.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-types.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-set-diff.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/revision-provenance.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-failure-headers.txt",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-1.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json"
+      ],
+      "source_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_manifest_sha256": "cb6f492019a867eac0db47aba9163893094c2f045693a222872df9f2fe3d2c90"
+    },
+    {
+      "id": "G3",
+      "phase": "P3",
+      "title": "Correct reviews and contextual links",
+      "required": true,
+      "depends_on": [
+        "G2"
+      ],
+      "status": "PASS",
+      "source_commit": "c55d329111a76a710c286ec9facc1ce4e23e7eed",
+      "build_id": "plk1W7jvUeXQk_5NcAWRk",
+      "environment": "isolated local PostgreSQL + production-style Next server; outbound effects intercepted",
+      "executed_at": "2026-12-01T06:58:27.198Z",
+      "verifier": "Codex",
+      "checks": [
+        {
+          "id": "G3.01",
+          "required": true,
+          "expected": "One review snapshot drives consistent SSR/hydration values; unknown averages and stale/unjustified figures are not fabricated.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "One query-only cached stored-review snapshot drives home and reviews; parallel reads deduplicate, refresh changes propagate, unknown averages remain null and failed refresh preserves provenance. Final candidate revalidated by the G6 focused suite. Final candidate revalidated by the G6 focused suite.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-content-unit.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-content-unit.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-content-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P3-types.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P3-lint.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P3-build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/reviews-and-bridal",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-snapshot-fixtures.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/hydration-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/contextual-links.html",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-reviews-1.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-reviews-2.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/reviews-and-bridal/"
+          ]
+        },
+        {
+          "id": "G3.02",
+          "required": true,
+          "expected": "Fixed metadata counts and hardcoded self-serving root aggregateRating are removed or resolved under the specified eligibility contract.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Hardcoded root aggregateRating and volatile reviews metadata counts removed; server and hydrated values agree at both viewport sizes. Final candidate revalidated by the G6 focused suite. Final candidate revalidated by the G6 focused suite.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-content-unit.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-content-unit.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-content-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P3-types.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P3-lint.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P3-build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/reviews-and-bridal",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-snapshot-fixtures.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/hydration-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/contextual-links.html",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-reviews-1.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-reviews-2.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/reviews-and-bridal/"
+          ]
+        },
+        {
+          "id": "G3.03",
+          "required": true,
+          "expected": "The bridal relevance counterexample, tied tier, empty pool and neutral fallback cases pass without altering quote provenance.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Controlled bridal counterexample and tie/empty-pool cases pass; original quote objects preserved and generic fallback headings are neutral. Final candidate revalidated by the G6 focused suite. Final candidate revalidated by the G6 focused suite.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-content-unit.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-content-unit.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-content-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P3-types.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P3-lint.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P3-build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/reviews-and-bridal",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-snapshot-fixtures.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/hydration-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/contextual-links.html",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-reviews-1.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-reviews-2.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/reviews-and-bridal/"
+          ]
+        },
+        {
+          "id": "G3.04",
+          "required": true,
+          "expected": "Bridal overview/timeline/FAQ references are readable accessible anchors with no raw path placeholders; FAQ schema remains consistent.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Overview, timeline and FAQ contain readable service anchors; raw placeholders absent; FAQ schema uses plain text; keyboard focus and link colors verified. Final candidate revalidated by the G6 focused suite. Final candidate revalidated by the G6 focused suite.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-content-unit.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-content-unit.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-content-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P3-types.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P3-lint.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P3-build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/reviews-and-bridal",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-snapshot-fixtures.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/hydration-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/contextual-links.html",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-reviews-1.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-reviews-2.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/reviews-and-bridal/"
+          ]
+        },
+        {
+          "id": "G3.05",
+          "required": true,
+          "expected": "Representative mobile and desktop screenshots show no hydration mismatch or link-layout regression.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Six mobile/desktop browser checks pass with no hydration errors; screenshots inspected; TypeScript and focused new-module/reviews lint pass. Final candidate revalidated by the G6 focused suite. Final candidate revalidated by the G6 focused suite.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-content-unit.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-content-unit.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-content-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P3-types.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P3-lint.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P3-build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/reviews-and-bridal",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-snapshot-fixtures.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/hydration-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/contextual-links.html",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-reviews-1.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-reviews-2.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/reviews-and-bridal/"
+          ]
+        }
+      ],
+      "required_artifact_names": [
+        "review-content-results.json",
+        "review-snapshot-fixtures.json",
+        "hydration-results.json",
+        "contextual-links.html",
+        "screenshots/reviews-and-bridal/"
+      ],
+      "execution_evidence": [
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-content-unit.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-content-unit.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-content-results.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P3-types.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P3-lint.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P3-build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/reviews-and-bridal",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-snapshot-fixtures.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/hydration-results.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/contextual-links.html",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-reviews-1.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-reviews-2.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/reviews-and-bridal/"
+      ],
+      "source_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_manifest_sha256": "cb6f492019a867eac0db47aba9163893094c2f045693a222872df9f2fe3d2c90"
+    },
+    {
+      "id": "G4",
+      "phase": "P4",
+      "title": "Repair visit collection and attribution",
+      "required": true,
+      "depends_on": [
+        "G3"
+      ],
+      "status": "PASS",
+      "source_commit": "c55d329111a76a710c286ec9facc1ce4e23e7eed",
+      "build_id": "plk1W7jvUeXQk_5NcAWRk",
+      "environment": "isolated local PostgreSQL + production-style Next server; outbound effects intercepted",
+      "executed_at": "2026-12-01T06:58:29.674Z",
+      "verifier": "Codex",
+      "checks": [
+        {
+          "id": "G4.01",
+          "required": true,
+          "expected": "Each deliverable permitted fixture visit has one ID and one database row, including two-second and six-second passive exits; offline recovery within the queue lifetime replays safely.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Passive 2s and 6s Chrome exits each create one identified row; within-TTL offline recovery reuses ID. Actual baseline six-second visit emits no start.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-build-final.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-types.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-lint.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/measurement-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/measurement-browser.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/visit-ingestion-assertions.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lifecycle-timelines.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/captured-mock-requests.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/consent-and-compatibility-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-schema.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-six-second-counterexample.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-visits-1.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-visits-2.log"
+          ]
+        },
+        {
+          "id": "G4.02",
+          "required": true,
+          "expected": "Start/duration reorder, retries, Strict Mode and repeated flushes are idempotent; duration remains finite, bounded and monotonic.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Actual PostgreSQL concurrent/reordered upserts preserve greatest duration and one row; lifecycle replay and Strict Mode preserve IDs.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-build-final.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-types.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-lint.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/measurement-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/measurement-browser.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/visit-ingestion-assertions.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lifecycle-timelines.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/captured-mock-requests.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/consent-and-compatibility-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-schema.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-six-second-counterexample.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-visits-1.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-visits-2.log"
+          ]
+        },
+        {
+          "id": "G4.03",
+          "required": true,
+          "expected": "A-to-B-to-A, two tabs, BFCache, hidden/visible changes and query-only policy preserve correct identities and attribution.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Real Next Link A-B-A creates 3 rows/3 explicit invocations. Fake-clock BFCache/visibility/query-only/two-tab cases preserve identity, engagement and original attribution.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-build-final.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-types.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-lint.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/measurement-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/measurement-browser.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/visit-ingestion-assertions.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lifecycle-timelines.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/captured-mock-requests.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/consent-and-compatibility-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-schema.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-six-second-counterexample.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-visits-1.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-visits-2.log"
+          ]
+        },
+        {
+          "id": "G4.04",
+          "required": true,
+          "expected": "Consent denial/revocation, unavailable storage, queue limits, expiry and offline failure follow the P0 contract.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Unknown/denied/revoked suppress collection; Chrome grant/revoke passes; blocked storage, 50-item queue, expiry and offline drop behavior pass.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-build-final.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-types.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-lint.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/measurement-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/measurement-browser.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/visit-ingestion-assertions.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lifecycle-timelines.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/captured-mock-requests.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/consent-and-compatibility-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-schema.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-six-second-counterexample.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-visits-1.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-visits-2.log"
+          ]
+        },
+        {
+          "id": "G4.05",
+          "required": true,
+          "expected": "Malformed payloads, conflicting ownership and ambiguous legacy updates cannot corrupt rows; external payloads follow the allowlist.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Malformed durations reject, conflicting ownership returns409, legacy duration returns202 without update; sanitized allowlist strips private input.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-build-final.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-types.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-lint.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/measurement-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/measurement-browser.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/visit-ingestion-assertions.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lifecycle-timelines.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/captured-mock-requests.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/consent-and-compatibility-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-schema.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-six-second-counterexample.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-visits-1.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-visits-2.log"
+          ]
+        },
+        {
+          "id": "G4.06",
+          "required": true,
+          "expected": "Explicit GA4 mock mode invokes one page view per deliverable permitted visit, with original context and no automatic initialization/history duplicate.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Explicit adapter config disables initial automatic page view; 1 invocation per passive visit and 3 for SPA A-B-A with original public context. External history configuration remains E1 pending.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-build-final.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-types.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-lint.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/measurement-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/measurement-browser.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/visit-ingestion-assertions.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lifecycle-timelines.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/captured-mock-requests.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/consent-and-compatibility-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-schema.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-six-second-counterexample.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-visits-1.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-visits-2.log"
+          ]
+        }
+      ],
+      "required_artifact_names": [
+        "measurement-results.json",
+        "visit-ingestion-assertions.json",
+        "lifecycle-timelines.json",
+        "captured-mock-requests.json",
+        "consent-and-compatibility-results.json"
+      ],
+      "execution_evidence": [
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-build-final.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-types.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-lint.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/measurement-results.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/measurement-browser.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/visit-ingestion-assertions.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lifecycle-timelines.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/captured-mock-requests.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/consent-and-compatibility-results.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-schema.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-six-second-counterexample.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-visits-1.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-visits-2.log"
+      ],
+      "source_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_manifest_sha256": "cb6f492019a867eac0db47aba9163893094c2f045693a222872df9f2fe3d2c90"
+    },
+    {
+      "id": "G5",
+      "phase": "P5",
+      "title": "Measure successful business requests",
+      "required": true,
+      "depends_on": [
+        "G4"
+      ],
+      "status": "PASS",
+      "source_commit": "c55d329111a76a710c286ec9facc1ce4e23e7eed",
+      "build_id": "plk1W7jvUeXQk_5NcAWRk",
+      "environment": "isolated local PostgreSQL + production-style Next server; outbound effects intercepted",
+      "executed_at": "2026-12-01T06:58:30.427Z",
+      "verifier": "Codex",
+      "checks": [
+        {
+          "id": "G5.01",
+          "required": true,
+          "expected": "Guest/authenticated booking and inquiry acknowledgements enqueue the declared generate_lead event once per receipt.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Real API guest/authenticated bookings and inquiry generate stable receipts; shared adapter enqueues once. Real guest/web-session/inquiry form screens pass. Session-refresh regression: baseline79/3.5s; candidate bounded <=5 including fixture checks.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-types.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-lint.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lead-event-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lead-browser-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lead-payload-fixtures.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/business-record-assertions.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/notification-sink.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/migration-diff.sql",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/schema-compatibility.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-schema.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-generate.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/auth-refresh-baseline.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-leads-1.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-leads-2.log"
+          ]
+        },
+        {
+          "id": "G5.02",
+          "required": true,
+          "expected": "Validation, 409, network failure, malformed acknowledgement, repeated callbacks and reload/navigation cases do not create false or duplicate success enqueues.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Real form malformed JSON,409 and network failure emit no lead; unit repeat callback/restored receipt/navigation/reload cases deduplicate.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-types.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-lint.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lead-event-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lead-browser-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lead-payload-fixtures.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/business-record-assertions.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/notification-sink.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/migration-diff.sql",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/schema-compatibility.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-schema.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-generate.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/auth-refresh-baseline.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-leads-1.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-leads-2.log"
+          ]
+        },
+        {
+          "id": "G5.03",
+          "required": true,
+          "expected": "Permitted attribution links to disposable business records; missing or invalid optional attribution does not break valid requests.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Stored allowlisted entry context matches permitted current visit; heardFrom/referral remain separate. Invalid optional context stores null and request succeeds.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-types.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-lint.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lead-event-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lead-browser-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lead-payload-fixtures.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/business-record-assertions.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/notification-sink.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/migration-diff.sql",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/schema-compatibility.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-schema.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-generate.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/auth-refresh-baseline.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-leads-1.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-leads-2.log"
+          ]
+        },
+        {
+          "id": "G5.04",
+          "required": true,
+          "expected": "External event payloads contain no prohibited identifiers, private URLs, form fields, exact event details or health information.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Captured events contain only opaque event_id, lead_type and clean public page_location; customer identity, record IDs and form/health details absent.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-types.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-lint.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lead-event-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lead-browser-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lead-payload-fixtures.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/business-record-assertions.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/notification-sink.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/migration-diff.sql",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/schema-compatibility.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-schema.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-generate.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/auth-refresh-baseline.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-leads-1.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-leads-2.log"
+          ]
+        },
+        {
+          "id": "G5.05",
+          "required": true,
+          "expected": "Migration is additive and compatible with old/new application code; notification/analytics failure does not change business success.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Both nullable JSONB and PageView entry fields are additive; original production artifact passes five business checks on expanded schema. Actual guest UI succeeds with first-party collector outage; outbound notifications intercepted.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-types.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-lint.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lead-event-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lead-browser-results.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lead-payload-fixtures.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/business-record-assertions.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/notification-sink.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/migration-diff.sql",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/schema-compatibility.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-schema.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-generate.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/auth-refresh-baseline.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-leads-1.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-leads-2.log"
+          ]
+        }
+      ],
+      "required_artifact_names": [
+        "lead-event-results.json",
+        "lead-payload-fixtures.json",
+        "business-record-assertions.json",
+        "notification-sink.log",
+        "migration-diff.sql",
+        "schema-compatibility.json"
+      ],
+      "execution_evidence": [
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-types.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-lint.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lead-event-results.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lead-browser-results.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lead-payload-fixtures.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/business-record-assertions.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/notification-sink.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/migration-diff.sql",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/schema-compatibility.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-schema.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-generate.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/auth-refresh-baseline.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-leads-1.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-leads-2.log"
+      ],
+      "source_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_manifest_sha256": "cb6f492019a867eac0db47aba9163893094c2f045693a222872df9f2fe3d2c90"
+    },
+    {
+      "id": "G6",
+      "phase": "P6",
+      "title": "Verify the integrated release candidate",
+      "required": true,
+      "depends_on": [
+        "G1",
+        "G2",
+        "G3",
+        "G4",
+        "G5"
+      ],
+      "status": "PASS",
+      "source_commit": "c55d329111a76a710c286ec9facc1ce4e23e7eed",
+      "build_id": "plk1W7jvUeXQk_5NcAWRk",
+      "environment": "isolated local PostgreSQL + production-style Next server; outbound effects intercepted",
+      "executed_at": "2026-12-01T07:00:23.966Z",
+      "verifier": "Codex",
+      "checks": [
+        {
+          "id": "G6.01",
+          "required": true,
+          "expected": "All issue requirements and G1-G5 evidence match the candidate SHA; affected earlier gates were rerun after dependency changes.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "G1-G5 revalidated for this candidate/source manifest; the ten original findings have staging evidence. Runtime files exactly match the fully typechecked build; later commits only refine verification tooling.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/release-readiness.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/checks.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/candidate-crawl.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/mobile-and-desktop/",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/performance-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/migration-evidence.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/rollback-instructions.txt",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
+          ]
+        },
+        {
+          "id": "G6.02",
+          "required": true,
+          "expected": "TypeScript and isolated production build pass; focused tests, retained business checks and changed-code lint pass; full lint status is truthful.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Full build, TypeScript, all eight focused leaf checks, policy, Marine Ball, availability and business regression pass. Zero new lint diagnostics; 333 existing tracked-release errors remain explicitly reported.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/release-readiness.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/checks.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/candidate-crawl.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/mobile-and-desktop/",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/performance-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/migration-evidence.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/rollback-instructions.txt",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
+          ]
+        },
+        {
+          "id": "G6.03",
+          "required": true,
+          "expected": "Full public URL/alias/sitemap and isolated guest/authenticated business regressions pass.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "69 canonical pages,95 declared aliases,11 consolidations and72 internal targets pass. No broken internal targets. Guest/authenticated/inquiry and conflicts pass against disposable records.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/release-readiness.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/checks.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/candidate-crawl.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/mobile-and-desktop/",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/performance-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/migration-evidence.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/rollback-instructions.txt",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
+          ]
+        },
+        {
+          "id": "G6.04",
+          "required": true,
+          "expected": "Browser lifecycle, review hydration, contextual-link accessibility and consent checks pass in mobile/desktop profiles.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Six mobile/desktop review cases, accessible contextual links, five visit browser scenarios and six lead form scenarios pass; no review hydration mismatch.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/release-readiness.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/checks.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/candidate-crawl.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/mobile-and-desktop/",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/performance-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/migration-evidence.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/rollback-instructions.txt",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
+          ]
+        },
+        {
+          "id": "G6.05",
+          "required": true,
+          "expected": "Matched three-run median LCP and CLS meet the specified regression budgets.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Three comparable cold samples per route meet LCP budget: home 204 ms, nails 256 ms, bridal 240 ms; median CLS 0 on each route.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/release-readiness.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/checks.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/candidate-crawl.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/mobile-and-desktop/",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/performance-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/migration-evidence.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/rollback-instructions.txt",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
+          ]
+        },
+        {
+          "id": "G6.06",
+          "required": true,
+          "expected": "Additive migration, previous artifact compatibility, correct target configuration and no production test data are verified.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Four nullable additive columns verified; original artifact passes five business checks on expanded schema. Runtime source contains no fixture secrets/stream ID. Isolated content/build is explicitly excluded from production deployment.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/release-readiness.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/checks.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/candidate-crawl.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/mobile-and-desktop/",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/performance-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/migration-evidence.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/rollback-instructions.txt",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
+          ]
+        },
+        {
+          "id": "G6.07",
+          "required": true,
+          "expected": "Previous artifact, feature controls, smoke steps and rollback evidence are available.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Previous compatible source, SQL hashes/order, feature switches, smoke and rollback instructions are recorded; retain additive fields during rollback.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/release-readiness.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/checks.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/candidate-crawl.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/mobile-and-desktop/",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/performance-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/migration-evidence.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/rollback-instructions.txt",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
+          ]
+        },
+        {
+          "id": "G6.08",
+          "required": true,
+          "expected": "E1 passes for any enabled explicit GA4 mode; otherwise the unverified external feature stays disabled and the gap is recorded.",
+          "status": "PASS",
+          "command_or_procedure": "See individual evidence artifacts and phase check logs",
+          "actual": "Explicit external page views/leads remain disabled by production source defaults pending E1. Mock staging tests do not constitute account acceptance.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/release-readiness.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/checks.log",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/candidate-crawl.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/mobile-and-desktop/",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/performance-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/migration-evidence.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/rollback-instructions.txt",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
+          ]
+        }
+      ],
+      "required_artifact_names": [
+        "release-readiness.json",
+        "build.log",
+        "checks.log",
+        "candidate-crawl.json",
+        "screenshots/mobile-and-desktop/",
+        "performance-comparison.json",
+        "migration-evidence.json",
+        "rollback-instructions.txt"
+      ],
+      "execution_evidence": [
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/release-readiness.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/checks.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/candidate-crawl.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/mobile-and-desktop/",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/performance-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/migration-evidence.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/rollback-instructions.txt",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
+      ],
+      "source_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "source_manifest_sha256": "cb6f492019a867eac0db47aba9163893094c2f045693a222872df9f2fe3d2c90"
+    },
+    {
+      "id": "G7",
+      "phase": "P7",
+      "title": "Verify deployment and observe behavior",
+      "required": true,
+      "depends_on": [
+        "G6"
+      ],
+      "status": "PASS",
+      "source_commit": "e50a5b4a242c407041cab88db8c6052b66345dde",
+      "build_id": "9Am59rP3nKcsLMiQNC_UM",
+      "environment": "production VPS / local PostgreSQL glitzdb",
+      "executed_at": "2026-12-01T07:30:32.339Z",
+      "verifier": "Codex",
+      "checks": [
+        {
+          "id": "G7.01",
+          "required": true,
+          "expected": "Authorized deployed version, actual feature states and additive migration state are recorded.",
+          "status": "PASS",
+          "command_or_procedure": "See production smoke and deployment artifacts",
+          "actual": "User authorized surgical deployment. Production source e50a5b4a242c407041cab88db8c6052b66345dde, build 9Am59rP3nKcsLMiQNC_UM; protected verified PostgreSQL backup and four nullable columns recorded.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+          ]
+        },
+        {
+          "id": "G7.02",
+          "required": true,
+          "expected": "Required public production smoke checks pass within 30 minutes of release.",
+          "status": "PASS",
+          "command_or_procedure": "See production smoke and deployment artifacts",
+          "actual": "PASS within30 minutes:69 canonical pages,95 aliases,11 consolidations, six mobile/desktop cases, real missing-event404, API validation and auth-host exemptions. No booking/inquiry records created. One internal analytics row accepted start/duration/retry with duration6.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+          ]
+        },
+        {
+          "id": "G7.03",
+          "required": true,
+          "expected": "At least 24 hours of available operational evidence is reviewed; new release regressions are resolved or rolled back.",
+          "status": "PASS",
+          "command_or_procedure": "Review production access/error and timestamped PM2 logs across at least24 hours",
+          "actual": "Reviewed 47.92 hours of scoped logs through 2026-12-03T07:25:44.616Z: zero5xx,425 tracking200 responses, one booking201 and one inquiry200. Known validation probes remain identified; low-volume flows are not generalized beyond observed responses.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/utm-links-2026-12-03/original-release-48h-observation.json"
+          ]
+        },
+        {
+          "id": "G7.04",
+          "required": true,
+          "expected": "Enabled external GA4 measurement has E1 evidence; missing traffic/account access remains an explicit verification gap.",
+          "status": "PASS",
+          "command_or_procedure": "See production smoke and deployment artifacts",
+          "actual": "New explicit GA4 mode and lead emission remain disabled; legacy account mechanism preserved. Actual E1 stream/history/DebugView/key-event acceptance remains a named gap.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+          ]
+        },
+        {
+          "id": "G7.05",
+          "required": true,
+          "expected": "Each code finding is closed only to its verified environment, with N01-N08 retained separately.",
+          "status": "PASS",
+          "command_or_procedure": "See production smoke and deployment artifacts",
+          "actual": "Original findings retain VERIFIED_STAGING until G7/E1 closure; production deployment and smoke are recorded separately. N01-N08 remain separate.",
+          "artifact_paths": [
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+            "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+          ]
+        }
+      ],
+      "required_artifact_names": [
+        "production-smoke.json",
+        "deployed-version.json",
+        "observation-24h.json",
+        "issue-closure.json",
+        "feature-state.json"
+      ],
+      "execution_evidence": [
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/utm-links-2026-12-03/original-release-48h-observation.json"
+      ],
+      "pending_reason": null,
+      "observation_verified_at": "2026-12-03T07:25:44.616Z"
+    },
+    {
+      "id": "E1",
+      "phase": null,
+      "title": "External GA4 production acceptance",
+      "owner_role": "Analytics account administrator",
+      "required": true,
+      "scope": "Required for enabling and production-verifying explicit GA4 page views and lead emission; does not block independent code phases when that feature stays disabled.",
+      "depends_on": [
+        "G4",
+        "G5"
+      ],
+      "status": "NOT_RUN",
+      "source_commit": null,
+      "build_id": null,
+      "environment": null,
+      "executed_at": null,
+      "verifier": null,
+      "checks": [
+        {
+          "id": "E1.01",
+          "required": true,
+          "expected": "Correct property, stream, consent state and single page-view mechanism are verified; automatic history views are disabled for explicit mode.",
+          "status": "NOT_RUN",
+          "command_or_procedure": null,
+          "actual": null,
+          "artifact_paths": []
+        },
+        {
+          "id": "E1.02",
+          "required": true,
+          "expected": "DebugView demonstrates initial/SPA page views, both lead types, deduplication and the agreed request-level key-event definitions through an authorized verification procedure.",
+          "status": "NOT_RUN",
+          "command_or_procedure": null,
+          "actual": null,
+          "artifact_paths": []
+        }
+      ],
+      "required_artifact_names": [
+        "ga4-stream-settings.json",
+        "ga4-debugview-evidence/",
+        "key-event-definitions.json"
+      ],
+      "execution_evidence": [],
+      "pending_reason": "Actual production account acceptance not performed; new external modes remain disabled."
+    }
+  ],
+  "issue_traceability": [
+    {
+      "issue_id": "C01",
+      "primary_phase": "P1",
+      "requirement_ids": [
+        "R01.1",
+        "R01.2",
+        "R01.5"
+      ],
+      "staging_closure_gates": [
+        "G1",
+        "G6"
+      ],
+      "production_closure_gates": [
+        "G7"
+      ],
+      "status": "VERIFIED_PRODUCTION",
+      "evidence": [
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/routing-results.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/alias-results.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/routing-checks.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/fault-server.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P1-build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P1-types.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/routing-fault-injection.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/redirect-map-diff.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-routing-1.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/release-readiness.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/checks.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/candidate-crawl.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/mobile-and-desktop/",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/performance-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/migration-evidence.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/rollback-instructions.txt",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
+      ],
+      "production_smoke": {
+        "status": "PASS",
+        "source": "e50a5b4a242c407041cab88db8c6052b66345dde",
+        "build": "9Am59rP3nKcsLMiQNC_UM",
+        "formalClosure": "G7 PASS",
+        "evidence": [
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+        ]
+      }
+    },
+    {
+      "issue_id": "C02",
+      "primary_phase": "P1",
+      "requirement_ids": [
+        "R01.3",
+        "R01.4",
+        "R01.5"
+      ],
+      "staging_closure_gates": [
+        "G1",
+        "G6"
+      ],
+      "production_closure_gates": [
+        "G7"
+      ],
+      "status": "VERIFIED_PRODUCTION",
+      "evidence": [
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/routing-results.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/alias-results.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/routing-checks.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/fault-server.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P1-build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P1-types.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/routing-fault-injection.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/redirect-map-diff.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-routing-1.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/release-readiness.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/checks.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/candidate-crawl.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/mobile-and-desktop/",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/performance-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/migration-evidence.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/rollback-instructions.txt",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
+      ],
+      "production_smoke": {
+        "status": "PASS",
+        "source": "e50a5b4a242c407041cab88db8c6052b66345dde",
+        "build": "9Am59rP3nKcsLMiQNC_UM",
+        "formalClosure": "G7 PASS",
+        "evidence": [
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+        ]
+      }
+    },
+    {
+      "issue_id": "C03",
+      "primary_phase": "P2",
+      "requirement_ids": [
+        "R02.1",
+        "R02.2",
+        "R02.5"
+      ],
+      "staging_closure_gates": [
+        "G2",
+        "G6"
+      ],
+      "production_closure_gates": [
+        "G7"
+      ],
+      "status": "VERIFIED_PRODUCTION",
+      "evidence": [
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-results.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-checks.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-noop-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-one-sitemap.xml",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-two-sitemap.xml",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-one.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-two.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-types.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-set-diff.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/revision-provenance.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-failure-headers.txt",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-1.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/release-readiness.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/checks.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/candidate-crawl.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/mobile-and-desktop/",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/performance-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/migration-evidence.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/rollback-instructions.txt",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
+      ],
+      "production_smoke": {
+        "status": "PASS",
+        "source": "e50a5b4a242c407041cab88db8c6052b66345dde",
+        "build": "9Am59rP3nKcsLMiQNC_UM",
+        "formalClosure": "G7 PASS",
+        "evidence": [
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+        ]
+      }
+    },
+    {
+      "issue_id": "C04",
+      "primary_phase": "P3",
+      "requirement_ids": [
+        "R03.1",
+        "R03.2",
+        "R03.3"
+      ],
+      "staging_closure_gates": [
+        "G3",
+        "G6"
+      ],
+      "production_closure_gates": [
+        "G7"
+      ],
+      "status": "VERIFIED_PRODUCTION",
+      "evidence": [
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-content-unit.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-content-unit.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-content-results.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P3-types.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P3-lint.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P3-build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/reviews-and-bridal",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-snapshot-fixtures.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/hydration-results.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/contextual-links.html",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-reviews-1.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-reviews-2.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/reviews-and-bridal/",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/release-readiness.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/checks.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/candidate-crawl.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/mobile-and-desktop/",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/performance-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/migration-evidence.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/rollback-instructions.txt",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
+      ],
+      "production_smoke": {
+        "status": "PASS",
+        "source": "e50a5b4a242c407041cab88db8c6052b66345dde",
+        "build": "9Am59rP3nKcsLMiQNC_UM",
+        "formalClosure": "G7 PASS",
+        "evidence": [
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+        ]
+      }
+    },
+    {
+      "issue_id": "C05",
+      "primary_phase": "P3",
+      "requirement_ids": [
+        "R03.4",
+        "R03.5"
+      ],
+      "staging_closure_gates": [
+        "G3",
+        "G6"
+      ],
+      "production_closure_gates": [
+        "G7"
+      ],
+      "status": "VERIFIED_PRODUCTION",
+      "evidence": [
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-content-unit.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-content-unit.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-content-results.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P3-types.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P3-lint.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P3-build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/reviews-and-bridal",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-snapshot-fixtures.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/hydration-results.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/contextual-links.html",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-reviews-1.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-reviews-2.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/reviews-and-bridal/",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/release-readiness.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/checks.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/candidate-crawl.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/mobile-and-desktop/",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/performance-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/migration-evidence.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/rollback-instructions.txt",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
+      ],
+      "production_smoke": {
+        "status": "PASS",
+        "source": "e50a5b4a242c407041cab88db8c6052b66345dde",
+        "build": "9Am59rP3nKcsLMiQNC_UM",
+        "formalClosure": "G7 PASS",
+        "evidence": [
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+        ]
+      }
+    },
+    {
+      "issue_id": "C06",
+      "primary_phase": "P4",
+      "requirement_ids": [
+        "R04.1",
+        "R04.2",
+        "R04.3",
+        "R04.4",
+        "R04.5",
+        "R04.6",
+        "R04.7",
+        "R04.8",
+        "R04.9",
+        "R04.10"
+      ],
+      "staging_closure_gates": [
+        "G4",
+        "G6"
+      ],
+      "production_closure_gates": [
+        "G7",
+        "E1"
+      ],
+      "status": "VERIFIED_STAGING",
+      "evidence": [
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-build-final.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-types.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-lint.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/measurement-results.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/measurement-browser.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/visit-ingestion-assertions.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lifecycle-timelines.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/captured-mock-requests.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/consent-and-compatibility-results.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P4-schema.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/baseline-six-second-counterexample.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-visits-1.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-visits-2.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/release-readiness.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/checks.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/candidate-crawl.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/mobile-and-desktop/",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/performance-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/migration-evidence.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/rollback-instructions.txt",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
+      ],
+      "production_smoke": {
+        "status": "PASS",
+        "source": "e50a5b4a242c407041cab88db8c6052b66345dde",
+        "build": "9Am59rP3nKcsLMiQNC_UM",
+        "formalClosure": "G7 PASS; first-party production checks passed; E1 remains pending with new external modes disabled",
+        "evidence": [
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+        ]
+      }
+    },
+    {
+      "issue_id": "C07",
+      "primary_phase": "P3",
+      "requirement_ids": [
+        "R03.6"
+      ],
+      "staging_closure_gates": [
+        "G3",
+        "G6"
+      ],
+      "production_closure_gates": [
+        "G7"
+      ],
+      "status": "VERIFIED_PRODUCTION",
+      "evidence": [
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-content-unit.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-content-unit.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-content-results.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P3-types.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P3-lint.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P3-build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/reviews-and-bridal",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/review-snapshot-fixtures.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/hydration-results.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/contextual-links.html",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-reviews-1.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-reviews-2.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/reviews-and-bridal/",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/release-readiness.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/checks.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/candidate-crawl.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/mobile-and-desktop/",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/performance-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/migration-evidence.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/rollback-instructions.txt",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
+      ],
+      "production_smoke": {
+        "status": "PASS",
+        "source": "e50a5b4a242c407041cab88db8c6052b66345dde",
+        "build": "9Am59rP3nKcsLMiQNC_UM",
+        "formalClosure": "G7 PASS",
+        "evidence": [
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+        ]
+      }
+    },
+    {
+      "issue_id": "C08",
+      "primary_phase": "P5",
+      "requirement_ids": [
+        "R05.1",
+        "R05.2",
+        "R05.3",
+        "R05.4",
+        "R05.5",
+        "R05.6",
+        "R05.7"
+      ],
+      "staging_closure_gates": [
+        "G5",
+        "G6"
+      ],
+      "production_closure_gates": [
+        "G7",
+        "E1"
+      ],
+      "status": "VERIFIED_STAGING",
+      "evidence": [
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-types.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-lint.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lead-event-results.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lead-browser-results.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lead-payload-fixtures.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/business-record-assertions.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/notification-sink.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/migration-diff.sql",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/schema-compatibility.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-schema.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P5-generate.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/auth-refresh-baseline.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-leads-1.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-leads-2.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/release-readiness.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/checks.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/candidate-crawl.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/mobile-and-desktop/",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/performance-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/migration-evidence.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/rollback-instructions.txt",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
+      ],
+      "production_smoke": {
+        "status": "PASS",
+        "source": "e50a5b4a242c407041cab88db8c6052b66345dde",
+        "build": "9Am59rP3nKcsLMiQNC_UM",
+        "formalClosure": "G7 PASS; first-party production checks passed; E1 remains pending with new external modes disabled",
+        "evidence": [
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+        ]
+      }
+    },
+    {
+      "issue_id": "C09",
+      "primary_phase": "P2",
+      "requirement_ids": [
+        "R02.3",
+        "R02.4",
+        "R02.5"
+      ],
+      "staging_closure_gates": [
+        "G2",
+        "G6"
+      ],
+      "production_closure_gates": [
+        "G7"
+      ],
+      "status": "VERIFIED_PRODUCTION",
+      "evidence": [
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-results.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-checks.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-noop-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-one-sitemap.xml",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-two-sitemap.xml",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-one.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-build-two.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P2-types.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-set-diff.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/revision-provenance.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/sitemap-failure-headers.txt",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-1.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/release-readiness.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/checks.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/candidate-crawl.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/mobile-and-desktop/",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/performance-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/migration-evidence.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/rollback-instructions.txt",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
+      ],
+      "production_smoke": {
+        "status": "PASS",
+        "source": "e50a5b4a242c407041cab88db8c6052b66345dde",
+        "build": "9Am59rP3nKcsLMiQNC_UM",
+        "formalClosure": "G7 PASS",
+        "evidence": [
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+        ]
+      }
+    },
+    {
+      "issue_id": "C10",
+      "primary_phase": "P1",
+      "requirement_ids": [
+        "R01.1",
+        "R01.2"
+      ],
+      "staging_closure_gates": [
+        "G1",
+        "G6"
+      ],
+      "production_closure_gates": [
+        "G7"
+      ],
+      "status": "VERIFIED_PRODUCTION",
+      "evidence": [
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/routing-results.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/alias-results.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/routing-checks.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/fault-server.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P1-build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/P1-types.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/routing-fault-injection.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/redirect-map-diff.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-routing-1.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/release-readiness.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/build.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/checks.log",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/candidate-crawl.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/screenshots/mobile-and-desktop/",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/performance-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/migration-evidence.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/rollback-instructions.txt",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/lint-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-sitemap-noop-comparison.json",
+        "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/G6-final-tool-lint.log"
+      ],
+      "production_smoke": {
+        "status": "PASS",
+        "source": "e50a5b4a242c407041cab88db8c6052b66345dde",
+        "build": "9Am59rP3nKcsLMiQNC_UM",
+        "formalClosure": "G7 PASS",
+        "evidence": [
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-smoke.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/deployed-version.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/observation-24h.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/feature-state.json",
+          "A:/Glitz/glitzandglamourmvp/artifacts/seo-remediation/2026-12-01/production-initial-observation.json"
+        ]
+      }
+    }
+  ],
+  "separate_action_ids": [
+    "N01",
+    "N02",
+    "N03",
+    "N04",
+    "N05",
+    "N06",
+    "N07",
+    "N08"
+  ],
+  "implementation_started": true,
+  "implementation_status": "PRODUCTION_VERIFIED_EXTERNAL_GA4_ACCEPTANCE_PENDING",
+  "additional_findings": [
+    {
+      "issue_id": "C11-discovered",
+      "title": "Authenticated session-refresh feedback loop",
+      "requirement": "R05.8",
+      "status": "VERIFIED_STAGING",
+      "evidence": [
+        "auth-refresh-baseline.json",
+        "lead-browser-results.json"
+      ],
+      "baselineRequestsIn3500ms": 79,
+      "candidateSessionRequestsIncludingFixtureChecks": 4
+    }
+  ],
+  "production": {
+    "source": "e50a5b4a242c407041cab88db8c6052b66345dde",
+    "release": "/var/www/glitz-releases/20261201-e50a5b4a242c",
+    "previousSource": "c1750dad3c09649f9c4bd80b7046b1b1db773702",
+    "previousBuild": "g_ec7jHY6Kv-n8cmFGSqg",
+    "build": "9Am59rP3nKcsLMiQNC_UM",
+    "backup": {
+      "file": "/var/backups/glitz/20261201-e50a5b4a242c/glitzdb.dump",
+      "bytes": 1489987,
+      "sha256": "75a60ad90a2e518478d6a08c188e9aea4663d903738cfe428b8bc0e84a3f302b",
+      "verifiedAt": "2026-12-01T07:18:57.649Z"
+    },
+    "migratedAt": "2026-12-01T07:18:57.775Z",
+    "canaryReadyAt": "2026-12-01T07:22:16.677Z",
+    "canaryCutoverAt": "2026-12-01T07:30:22.684Z",
+    "releasedAt": "2026-12-01T07:30:32.339Z",
+    "columns": [
+      {
+        "table_name": "bookings",
+        "column_name": "analyticsAttribution",
+        "data_type": "jsonb",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "special_event_inquiries",
+        "column_name": "analyticsAttribution",
+        "data_type": "jsonb",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "page_views",
+        "column_name": "entryPath",
+        "data_type": "text",
+        "is_nullable": "YES"
+      },
+      {
+        "table_name": "page_views",
+        "column_name": "entryReferrer",
+        "data_type": "text",
+        "is_nullable": "YES"
+      }
+    ],
+    "flags": {
+      "mode": "legacy",
+      "leads": "0"
+    },
+    "process": {
+      "name": "glitz",
+      "port": 3002
+    },
+    "nginxRoutingRestored": true,
+    "unrelatedProcessesUntouched": true,
+    "observationReviewAfter": "2026-12-02T07:30:22.684Z"
+  },
+  "maintenance_release": {
+    "source": "9b16335dde407e0d81552f15dd7e4fcbafd8593a",
+    "build": "6MwUEYC1zNJF1MMGfCQIc",
+    "release": "/var/www/glitz-releases/20261203-9b16335dde40",
+    "deployedAt": "2026-12-03T07:32:32.533Z",
+    "previous": {
+      "cwd": "/var/www/glitz-releases/20261201-e50a5b4a242c",
+      "build": "9Am59rP3nKcsLMiQNC_UM",
+      "source": "e50a5b4a242c407041cab88db8c6052b66345dde"
+    },
+    "databaseMigration": false,
+    "otherProcessesUntouched": true,
+    "flags": {
+      "mode": "legacy",
+      "leads": "0"
+    }
+  }
+}

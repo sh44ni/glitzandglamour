@@ -1,111 +1,32 @@
-import { NextRequest, NextResponse } from 'next/server';
-import { jwtVerify } from 'jose';
-
-const ADMIN_COOKIE = 'admin_session';
-
-if (!process.env.ADMIN_JWT_SECRET) {
-    throw new Error('[SECURITY] ADMIN_JWT_SECRET env variable is not set. App cannot start safely.');
+import {NextRequest,NextResponse} from 'next/server';
+import {crmConfig,secureEqual} from '@/lib/crm/config';
+import {adminHost,requirePrincipal,AuthError} from '@/lib/crm/session';
+import {publicRouteAllowed} from '@/lib/siteGateway';
+export default async function middleware(req:NextRequest){
+  try{
+    const path=req.nextUrl.pathname,cfg=crmConfig(),staff=adminHost(req),api=path.startsWith('/api/');
+    const auth=path==='/api/admin/auth'||path.startsWith('/api/admin/auth/');
+    const staffApi=path.startsWith('/api/admin/')||path==='/api/noremail'||(path==='/api/special-events-inquiry'&&req.method!=='POST');
+    const publicPage=['/admin/login','/admin/setup','/admin/forgot-password'].includes(path);
+    if(staff){
+      const aliases:Record<string,string>={'/login':'/admin/login','/setup':'/admin/setup','/forgot-password':'/admin/forgot-password','/activity':'/admin/activity'};
+      if(aliases[path])return NextResponse.redirect(new URL(aliases[path],cfg.adminOrigin));
+      if(path==='/' )return NextResponse.redirect(new URL('/admin',cfg.adminOrigin));
+      if(!auth&&((path.startsWith('/admin')&&!publicPage)||path==='/noremail'||api)){
+        try{await requirePrincipal(req,!['GET','HEAD','OPTIONS'].includes(req.method));}catch(error){if(!api&&error instanceof AuthError&&error.status===401)return NextResponse.redirect(new URL('/admin/login',cfg.adminOrigin));throw error;}
+      }
+      const headers=new Headers(req.headers);headers.set('x-gg-path',path);
+      return NextResponse.next({request:{headers}});
+    }
+    if(staffApi||path.startsWith('/admin')||path==='/noremail')return NextResponse.json({error:'Not found'},{status:404});
+    if(api||path==='/app/auth/callback'){
+      const directMobile=path.startsWith('/api/mobile/'),wallet=path.startsWith('/api/apple-wallet/v1/'),directUpload=path==='/api/upload/intake';
+      const internal=path==='/api/site-data';
+      if(!internal&&!publicRouteAllowed(path,req.method))return NextResponse.json({error:'Not found'},{status:404});
+      if(!directMobile&&!wallet&&!directUpload&&!secureEqual(req.headers.get('x-gg-origin')||'',cfg.originSecret))return NextResponse.json({error:'Unauthorized origin'},{status:401});
+      return NextResponse.next();
+    }
+    return NextResponse.json({error:'Not found'},{status:404});
+  }catch(error){return NextResponse.json({error:error instanceof AuthError?error.message:'Service temporarily unavailable'},{status:error instanceof AuthError?error.status:503,headers:{'Cache-Control':'private, no-store'}});}
 }
-const SECRET = new TextEncoder().encode(process.env.ADMIN_JWT_SECRET);
-
-async function isAdminAuthenticated(req: NextRequest): Promise<boolean> {
-    const token = req.cookies.get(ADMIN_COOKIE)?.value;
-    if (!token) return false;
-    try {
-        await jwtVerify(token, SECRET);
-        return true;
-    } catch {
-        return false;
-    }
-}
-
-/**
- * Middleware:
- * - /admin routes: checked via standalone admin_session JWT cookie (NOT NextAuth)
- * - All other routes: pass through (customer pages handle their own auth in-page)
- */
-export default async function middleware(req: NextRequest) {
-    const { pathname } = req.nextUrl;
-
-    // ── Canonical host redirect: non-www → www.glitzandglamours.com (Production Only) ──
-    const host = (req.headers.get('host') || req.nextUrl.host || '').split(':')[0].toLowerCase();
-    const search = req.nextUrl.search || '';
-
-    const isLocal =
-        host === 'localhost' ||
-        host === '127.0.0.1' ||
-        host.startsWith('192.168.') ||
-        host.startsWith('10.') ||
-        host.startsWith('172.') ||
-        host.endsWith('.local');
-
-    if (!isLocal && process.env.NODE_ENV === 'production') {
-        // NextAuth OAuth callbacks (e.g. Apple, Google) POST to the exact redirect_uri
-        // that was registered — typically the non-www AUTH_URL host. Redirecting these
-        // requests converts the POST to a GET and drops code/state/id_token from the body,
-        // causing "response parameter state missing". Exempt all /api/auth/* paths.
-        const isAuthCallback = pathname.startsWith('/api/auth/');
-
-        if (!isAuthCallback && host === 'glitzandglamours.com') {
-            return NextResponse.redirect(`https://www.glitzandglamours.com${pathname}${search}`, 301);
-        }
-
-        // ── HTTP → HTTPS redirect (SEO: fixes 406 on http:// version) ──
-        const proto = req.headers.get('x-forwarded-proto');
-        if (!isAuthCallback && proto === 'http' && (host === 'www.glitzandglamours.com' || host === 'glitzandglamours.com')) {
-            return NextResponse.redirect(`https://www.glitzandglamours.com${pathname}${search}`, 301);
-        }
-    }
-
-    if (pathname.startsWith('/admin') || pathname.startsWith('/api/admin')) {
-        // Skip auth check for the admin login page and the admin auth API (login endpoint)
-        if (pathname === '/admin/login' || pathname === '/api/admin/auth') {
-            const authed = await isAdminAuthenticated(req);
-            if (pathname === '/admin/login') {
-                return authed
-                    ? NextResponse.redirect(new URL('/admin', req.url))
-                    : NextResponse.next();
-            }
-            // /api/admin/auth (login POST / logout DELETE) — always pass through
-            return NextResponse.next();
-        }
-
-        // Protect all other /admin pages AND /api/admin/* routes
-        const authed = await isAdminAuthenticated(req);
-        if (!authed) {
-            if (pathname.startsWith('/api/admin')) {
-                return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
-            }
-            return NextResponse.redirect(new URL('/admin/login', req.url));
-        }
-    }
-
-    // CORS preflight for all APIs (testing app in Expo Web)
-    if (pathname.startsWith('/api/')) {
-        if (req.method === 'OPTIONS') {
-            return new NextResponse(null, {
-                status: 204,
-                headers: {
-                    'Access-Control-Allow-Origin': '*',
-                    'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, PATCH, OPTIONS',
-                    'Access-Control-Allow-Headers': 'Content-Type, Authorization',
-                },
-            });
-        }
-    }
-
-    return NextResponse.next();
-}
-
-export const config = {
-    matcher: [
-        /*
-         * Match all request paths except:
-         * - _next/static (static files)
-         * - _next/image (image optimization files)
-         * - favicon.ico, robots.txt, sitemap.xml, llms.txt, manifest.json
-         * - Public assets in /services/, /icons/, etc.
-         */
-        '/((?!_next/static|_next/image|favicon\\.ico|robots\\.txt|sitemap\\.xml|llms\\.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|ttf|mp4|webm)).*)',
-    ],
-};
+export const config={runtime:'nodejs',matcher:['/((?!_next/static|_next/image|favicon\\.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico|woff2?|ttf|mp4|webm)).*)']};

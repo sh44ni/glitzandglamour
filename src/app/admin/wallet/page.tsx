@@ -4,7 +4,7 @@ import { useState, useEffect, useRef } from 'react';
 import { UploadCloud, Send, Smartphone, RefreshCw, CheckCircle, AlertCircle } from 'lucide-react';
 
 type Stats = { deviceCount: number; cardCount: number };
-type Result = { success: boolean; bannerUpdated: boolean; pushedCount: number; deviceCount: number; error?: string };
+type Result = { queued?:boolean; bannerQueued?:boolean; success: boolean; bannerUpdated: boolean; pushedCount: number; deviceCount: number; error?: string };
 
 export default function AdminWalletPushPage() {
     const [stats, setStats] = useState<Stats | null>(null);
@@ -190,9 +190,9 @@ export default function AdminWalletPushPage() {
                             <>
                                 <p style={{ ...P, fontWeight: 600, color: '#00D478', fontSize: '14px', marginBottom: '4px' }}>Done!</p>
                                 <p style={{ ...P, color: '#aaa', fontSize: '13px' }}>
-                                    {result.bannerUpdated && '✅ Banner updated on server. '}
-                                    {result.pushedCount > 0 ? `📲 Push sent to ${result.pushedCount} card${result.pushedCount !== 1 ? 's' : ''} (${result.deviceCount} device${result.deviceCount !== 1 ? 's' : ''}).` : ''}
-                                    {!result.bannerUpdated && result.pushedCount === 0 && 'No changes were made.'}
+                                    {result.bannerQueued?'Banner update queued. ':result.bannerUpdated?'Banner updated. ':''}
+                                    {result.pushedCount > 0 ? `📲 Push queued for ${result.pushedCount} card${result.pushedCount !== 1 ? 's' : ''} (${result.deviceCount} device${result.deviceCount !== 1 ? 's' : ''}).` : ''}
+                                    {!result.bannerUpdated && !result.bannerQueued && result.pushedCount === 0 && 'No changes were made.'}
                                 </p>
                                 {result.pushedCount > 0 && (
                                     <p style={{ ...P, color: '#555', fontSize: '12px', marginTop: '4px' }}>

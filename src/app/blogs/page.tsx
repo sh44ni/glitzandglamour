@@ -1,4 +1,4 @@
-import { prisma } from '@/lib/prisma';
+import { publicData } from "@/lib/publicData";
 import Link from 'next/link';
 import { resolveImageUrl } from '@/lib/imageUrl';
 import type { Metadata } from 'next';
@@ -42,7 +42,7 @@ function estimateReadTime(excerpt: string | null, content?: string | null): numb
 }
 
 export default async function BlogsIndexPage() {
-    const blogs = await prisma.blogPost.findMany({
+    const blogs = await publicData.blogPost.findMany({
         where: { published: true },
         orderBy: { createdAt: 'desc' },
         select: {
@@ -86,6 +86,10 @@ export default async function BlogsIndexPage() {
                 createdAt: fb.createdAt,
                 views: fb.views,
                 tags: fb.tags,
+                content: fb.content,
+                published: true,
+                seoConfig: null,
+                updatedAt: fb.updatedAt,
             });
         }
     }

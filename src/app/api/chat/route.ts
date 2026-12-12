@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/auth';
@@ -12,7 +13,8 @@ import {
 import { policyPromptBlock } from '@/lib/studioPolicies';
 import { getPacificNow, minutesToTime12 } from '@/lib/availability';
 import { getMobileOrWebUser } from '@/lib/mobileAuth';
-import { minioGetBuffer } from '@/lib/minioGetBuffer';
+import {mayReadImage,readImage} from '@/lib/crm/media';
+import {operationContext} from '@/lib/crm/context';
 import {
     extractKittyEmote,
     extractUploadKey,
@@ -291,7 +293,7 @@ const ANTHROPIC_TOOLS = TOOL_DEFINITIONS.map((t) => ({
     input_schema: t.function.parameters,
 }));
 
-async function buildAnthropicMessagesWithVision(rawMessages: IncomingChatMessage[]): Promise<{
+async function buildAnthropicMessagesWithVision(rawMessages: IncomingChatMessage[],request:Request): Promise<{
     apiMessages: AnthropicMessage[];
     conversationInspoUrls: string[];
 }> {
@@ -320,9 +322,10 @@ async function buildAnthropicMessagesWithVision(rawMessages: IncomingChatMessage
             visionUrls.map(async (url) => {
                 const key = extractUploadKey(url);
                 if (!key) return null;
-                const obj = await minioGetBuffer(key);
-                if (!obj || obj.buffer.length === 0) return null;
-                return { url, buffer: obj.buffer, contentType: obj.contentType };
+                if(!(await mayReadImage(request,key)).allowed)return null;
+                const obj=await readImage(key).catch(()=>null);
+                if(!obj||obj.body.length===0)return null;
+                return {url,buffer:Buffer.from(obj.body),contentType:obj.type};
             })
         );
 
@@ -400,7 +403,10 @@ async function buildAnthropicMessagesWithVision(rawMessages: IncomingChatMessage
 }
 
 // ── Main handler ─────────────────────────────────────────────────────
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
+    const deadline=Date.now()+80_000;
+    let retainedConversationId: string | undefined;
+    let acknowledgedBooking: BookingCardData | undefined;
     try {
         const ip = getClientIp(req);
         const rl = rateLimit(ip, 'chat', { limit: 40, windowMs: 60 * 60 * 1000 });
@@ -417,13 +423,21 @@ export async function POST(req: NextRequest) {
         if (!messages || !Array.isArray(messages)) {
             return NextResponse.json({ error: 'Invalid messages format' }, { status: 400 });
         }
+        const latestUserMessage = messages[messages.length - 1] as IncomingChatMessage | undefined;
+        const latestAttachments = latestUserMessage?.role === 'user'
+            ? sanitizeChatAttachments(latestUserMessage.attachments, 4) : [];
+        const latestText = typeof latestUserMessage?.content === 'string' ? latestUserMessage.content.trim() : '';
+        if (latestUserMessage?.role !== 'user' || (!latestText && !latestAttachments.length)) {
+            return NextResponse.json({ error: 'No user message provided.' }, { status: 400 });
+        }
 
-        // Parallelize session auth and conversation lookup
+        const actor=operationContext.getStore()?.actor;
+        // A conversation ID alone is not permission to append to its transcript.
         const [session, existingConv] = await Promise.all([
-            auth().catch(() => null),
+            Promise.resolve().then(() => auth()).catch(() => null),
             conversationId
                 ? prisma.chatConversation.findUnique({
-                    where: { id: conversationId },
+                    where: { id: conversationId,...(actor?.type==='STAFF'?{}:actor?.type==='CUSTOMER'?{userId:actor.id}:{ownerHash:actor?.id||'no-owner'}) },
                     select: { id: true, isTakenOver: true, takenOverBy: true },
                 }).catch(() => null)
                 : Promise.resolve(null),
@@ -442,33 +456,32 @@ export async function POST(req: NextRequest) {
         }
 
         // Conversation tracking
-        let currentConversationId = conversationId;
+        let currentConversationId: string | undefined = existingConv?.id;
         if (!currentConversationId) {
             const newConv = await prisma.chatConversation.create({
-                data: { userId: dbUser?.id || null, guestName: dbUser ? null : finalUserName },
+                data: { userId: dbUser?.id || null, guestName: dbUser ? null : finalUserName,ownerHash:actor?.type==='GUEST'?actor.id:null },
             });
             currentConversationId = newConv.id;
         }
 
-        const latestUserMessage = messages[messages.length - 1] as IncomingChatMessage | undefined;
-        const latestAttachments = latestUserMessage?.role === 'user'
-            ? sanitizeChatAttachments(latestUserMessage.attachments, 4)
-            : [];
-        const latestText = typeof latestUserMessage?.content === 'string' ? latestUserMessage.content.trim() : '';
+        // Capture the customer's request before calling any external AI service.
+        // A provider outage must not erase the lead from the admin transcript.
+        await prisma.$transaction([
+            prisma.chatMessage.create({ data: {
+                conversationId: currentConversationId!, role: 'user',
+                content: latestText || '📷 Uploaded inspiration photo(s)', attachments: latestAttachments,
+            } }),
+            prisma.chatConversation.update({ where: { id: currentConversationId }, data: { updatedAt: new Date() } }),
+        ]);
+        retainedConversationId = currentConversationId;
+        const unavailable = async () => {
+            const error = "Kitty's AI service is temporarily unavailable. Your message has been saved for the studio. Please book directly at https://www.glitzandglamours.com/book or call (760) 290-5910. This message did not create a booking.";
+            await prisma.chatMessage.create({ data: { conversationId: currentConversationId!, role: 'system', content: error } });
+            return NextResponse.json({ error, conversationId: currentConversationId }, { status: 503 });
+        };
 
         // ── Check if conversation is taken over by a human agent ─────
         if (existingConv?.isTakenOver) {
-            if (latestUserMessage?.role === 'user' && (latestText || latestAttachments.length > 0)) {
-                await prisma.chatMessage.create({
-                    data: {
-                        conversationId: currentConversationId!,
-                        role: 'user',
-                        content: latestText || '📷 Uploaded inspiration photo(s)',
-                        attachments: latestAttachments,
-                    },
-                });
-            }
-
             return NextResponse.json({
                 reply: null,
                 emote: 'happy',
@@ -491,11 +504,11 @@ export async function POST(req: NextRequest) {
 
         if (!apiKey) {
             console.error('[chat] Missing ANTHROPIC_API_KEY');
-            return NextResponse.json({ error: 'Chatbot is currently offline.' }, { status: 500 });
+            return unavailable();
         }
 
         // Build normalized alternating message history with Vision image blocks
-        const { apiMessages, conversationInspoUrls } = await buildAnthropicMessagesWithVision(messages);
+        const { apiMessages, conversationInspoUrls } = await buildAnthropicMessagesWithVision(messages,req);
         if (apiMessages.length === 0) {
             return NextResponse.json({ error: 'No user message provided.' }, { status: 400 });
         }
@@ -505,11 +518,13 @@ export async function POST(req: NextRequest) {
         let attributionSaved: AttributionSavedData | undefined;
         let availabilityWidget: AvailabilityWidgetData | undefined;
         let rawReply = '';
+        let providerFailed = false;
         const MAX_TOOL_ROUNDS = 5;
         const toolsUsed = new Set<string>();
         const systemPrompt = getSystemPrompt(finalUserName);
 
         for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
+            if(Date.now()>=deadline){providerFailed=true;break;}
             const response = await fetch('https://api.anthropic.com/v1/messages', {
                 method: 'POST',
                 headers: {
@@ -525,19 +540,21 @@ export async function POST(req: NextRequest) {
                     messages: apiMessages,
                     tools: ANTHROPIC_TOOLS,
                 }),
-            });
+                signal: AbortSignal.timeout(Math.max(1,Math.min(30_000,deadline-Date.now()))),
+            }).catch(() => null);
 
-            if (!response.ok) {
-                const err = await response.text();
-                console.error(`[chat] Anthropic (${model}) error:`, response.status, err);
-                return NextResponse.json({ error: 'Failed to communicate with AI.' }, { status: 502 });
+            if (!response?.ok) {
+                console.error('[chat] AI service unavailable', { model, status: response?.status ?? 'network_or_timeout' });
+                providerFailed = true;
+                break;
             }
 
             const data = await response.json();
             console.log(`[chat] model=${data.model || model}`);
             const contentBlocks: AnthropicContentBlock[] = Array.isArray(data.content) ? data.content : [];
             if (contentBlocks.length === 0) {
-                return NextResponse.json({ error: 'Empty response from AI.' }, { status: 502 });
+                providerFailed = true;
+                break;
             }
 
             const toolUseBlocks = contentBlocks.filter(
@@ -559,7 +576,7 @@ export async function POST(req: NextRequest) {
                     const fnArgs: Record<string, unknown> =
                         toolCall.input && typeof toolCall.input === 'object' ? toolCall.input : {};
 
-                    console.log(`[chat] Tool call: ${fnName}(${JSON.stringify(fnArgs)})`);
+                    console.log(`[chat] Tool call: ${fnName}`);
 
                     const toolResult = await executeTool(fnName, fnArgs, {
                         userId: dbUser?.id || null,
@@ -570,6 +587,7 @@ export async function POST(req: NextRequest) {
 
                     if (toolResult.bookingCard) {
                         bookingCard = toolResult.bookingCard;
+                        acknowledgedBooking = toolResult.bookingCard;
                         availabilityWidget = undefined;
                     }
                     if (toolResult.attributionSaved) {
@@ -603,6 +621,10 @@ export async function POST(req: NextRequest) {
             break;
         }
 
+        if (providerFailed && !bookingCard) return unavailable();
+        if (bookingCard && !rawReply) {
+            rawReply = '[emote:celebrate] Your booking request has been saved. The studio will contact you to finalize the price and retainer. It is still a pending request.';
+        }
         const extracted = extractKittyEmote(
             rawReply || "[emote:apologetic] I'm sorry, I got a bit tangled up! 🐱 Could you try asking me again?"
         );
@@ -615,17 +637,7 @@ export async function POST(req: NextRequest) {
 
         // Save to DB (strip any [emote:...] tag before storing)
         if (currentConversationId && latestUserMessage?.role === 'user') {
-            await prisma.chatMessage.createMany({
-                data: [
-                    {
-                        conversationId: currentConversationId,
-                        role: 'user',
-                        content: latestText || (latestAttachments.length > 0 ? '📷 Uploaded inspiration photo(s)' : ''),
-                        attachments: latestAttachments,
-                    },
-                    { conversationId: currentConversationId, role: 'assistant', content: reply },
-                ],
-            });
+            await prisma.chatMessage.create({ data: { conversationId: currentConversationId, role: 'assistant', content: reply } });
         }
 
         // Generate quick reply suggestions
@@ -646,6 +658,20 @@ export async function POST(req: NextRequest) {
         });
     } catch (error) {
         console.error('[chat] Error:', error);
-        return NextResponse.json({ error: 'Internal server error.' }, { status: 500 });
+        if (acknowledgedBooking) {
+            return NextResponse.json({
+                reply: 'Your booking request was saved. The studio will contact you to finalize the price and retainer. Please do not submit the same request again.',
+                conversationId: retainedConversationId, bookingCard: acknowledgedBooking,
+                emote: 'celebrate', quickReplies: [], isTakenOver: false,
+            });
+        }
+        return NextResponse.json({
+            error: retainedConversationId
+                ? 'Your message was saved, but Kitty could not finish. Please book directly at https://www.glitzandglamours.com/book or contact the studio before retrying a booking request.'
+                : 'Kitty could not save your message. Please book directly at https://www.glitzandglamours.com/book or call (760) 290-5910.',
+            conversationId: retainedConversationId,
+        }, { status: 500 });
     }
 }
+
+export const POST=withPublicOperation(handlePOST,{"route":"/api/chat","method":"POST"});

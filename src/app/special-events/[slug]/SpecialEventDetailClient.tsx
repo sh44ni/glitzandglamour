@@ -2,6 +2,8 @@
 
 import Link from 'next/link';
 import RealReviewsSection from '@/components/RealReviewsSection';
+import ContextualText from '@/components/ContextualText';
+import type { ContentText } from '@/lib/seo/contentText';
 import type { RealReviewItem } from '@/lib/realReviews';
 import type { PricingGuideData } from '@/data/specialEventPricing';
 import { MARINE_BALL_SERVICE_ID } from '@/lib/marineBall';
@@ -14,10 +16,10 @@ export interface SpecialEventDetailData {
   shortDesc: string;
   pills?: string[];
   servicesOffered?: { title: string; desc: string }[];
-  overview?: string[];
+  overview?: ContentText[];
   whatsIncluded?: string[];
-  timelineGuide?: { step: string; title: string; desc: string }[];
-  faqs?: { q: string; a: string }[];
+  timelineGuide?: { step: string; title: string; desc: ContentText }[];
+  faqs?: { q: string; a: ContentText }[];
   serviceAreas?: { venues?: string[] };
 }
 
@@ -192,7 +194,7 @@ export default function SpecialEventDetailClient({
                 </h2>
                 <div className="sed-stack-14">
                   {detailed.overview.map((para, i) => (
-                    <p key={i} className="sed-para">{para}</p>
+                    <p key={i} className="sed-para"><ContextualText value={para} /></p>
                   ))}
                 </div>
               </section>
@@ -225,7 +227,7 @@ export default function SpecialEventDetailClient({
                     <div key={i} className="sed-step-box">
                       <span className="sed-step-tag">{step.step}</span>
                       <h3 className="sed-step-title">{step.title}</h3>
-                      <p className="sed-step-desc">{step.desc}</p>
+                      <p className="sed-step-desc"><ContextualText value={step.desc} /></p>
                     </div>
                   ))}
                 </div>
@@ -304,12 +306,12 @@ export default function SpecialEventDetailClient({
 
             <RealReviewsSection
               reviews={realReviews}
-              eyebrow="Real Brides & Clients"
+              eyebrow="Client Experiences"
               title={
                 slug === 'weddings-bridal'
-                  ? 'What Our Brides & Clients Say'
+                  ? 'What Our Clients Say'
                   : slug === 'on-location-hair-makeup'
-                  ? 'What Our On-Location Brides & Clients Say'
+                  ? 'What Our Clients Say'
                   : `What Our ${detailed?.name || 'Event'} Clients Say`
               }
             />
@@ -328,7 +330,7 @@ export default function SpecialEventDetailClient({
                         <span>{faq.q}</span>
                         <span className="sed-bc-cur" aria-hidden="true">▾</span>
                       </summary>
-                      <div className="sed-faq-ans">{faq.a}</div>
+                      <div className="sed-faq-ans"><ContextualText value={faq.a} /></div>
                     </details>
                   ))}
                 </div>

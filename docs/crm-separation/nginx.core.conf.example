@@ -1,0 +1,40 @@
+# REVIEW TEMPLATE ONLY. Not installed or executed. Obtain certificates before use.
+# The web site remains on its current host until the separate website cutover.
+server {
+    listen 443 ssl;
+    server_name admin.glitzandglamours.com;
+    # ssl_certificate /reviewed/admin/fullchain.pem;
+    # ssl_certificate_key /reviewed/admin/privkey.pem;
+    client_max_body_size 27m;
+    location / {
+        proxy_pass http://127.0.0.1:3411;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-GG-Origin "";
+        proxy_read_timeout 120s;
+    }
+}
+server {
+    listen 443 ssl;
+    server_name api.glitzandglamours.com;
+    # ssl_certificate /reviewed/api/fullchain.pem;
+    # ssl_certificate_key /reviewed/api/privkey.pem;
+    client_max_body_size 27m;
+    location / {
+        proxy_pass http://127.0.0.1:3411;
+        proxy_set_header Host $host;
+        proxy_set_header X-Forwarded-Host $host;
+        proxy_set_header X-Forwarded-Proto https;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Real-IP $remote_addr;
+        # Preserve the website's application credential. Never synthesize one
+        # for arbitrary internet requests. Core validates method and route too.
+        proxy_set_header X-GG-Origin $http_x_gg_origin;
+        proxy_read_timeout 120s;
+    }
+}
+# Reject unknown Host values in the existing default TLS server. Bind Node,
+# PostgreSQL, MinIO and Redis privately. Keep current ACME/HSTS policy reviewed.

@@ -1,10 +1,11 @@
+import {withCrm} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { isAdminRequest } from '@/lib/adminAuth';
 
 const MAX_GALLERY = 12;
 
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     const isAdmin = await isAdminRequest(req);
     try {
         const photos = await prisma.specialEventGalleryPhoto.findMany({
@@ -16,7 +17,7 @@ export async function GET(req: NextRequest) {
     }
 }
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     try {
         const count = await prisma.specialEventGalleryPhoto.count();
@@ -34,7 +35,7 @@ export async function POST(req: NextRequest) {
     }
 }
 
-export async function PATCH(req: NextRequest) {
+async function handlePATCH(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     try {
         const { id, title, description, order } = await req.json();
@@ -48,7 +49,7 @@ export async function PATCH(req: NextRequest) {
     }
 }
 
-export async function DELETE(req: NextRequest) {
+async function handleDELETE(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     try {
         const { searchParams } = new URL(req.url);
@@ -60,3 +61,8 @@ export async function DELETE(req: NextRequest) {
         return NextResponse.json({ error: 'Failed to delete.' }, { status: 500 });
     }
 }
+
+export const GET=withCrm(handleGET,{"route":"/api/admin/gallery-photos","method":"GET"});
+export const POST=withCrm(handlePOST,{"route":"/api/admin/gallery-photos","method":"POST"});
+export const PATCH=withCrm(handlePATCH,{"route":"/api/admin/gallery-photos","method":"PATCH"});
+export const DELETE=withCrm(handleDELETE,{"route":"/api/admin/gallery-photos","method":"DELETE"});

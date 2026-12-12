@@ -23,7 +23,7 @@ const poppins = Poppins({
   variable: '--font-poppins',
 });
 
-const GA_ID = 'G-4VMS8GSC0P';
+const GA_ID = process.env.NEXT_PUBLIC_GA_ID || 'G-4VMS8GSC0P';
 
 export const metadata: Metadata = {
   metadataBase: new URL('https://www.glitzandglamours.com'),
@@ -114,13 +114,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               "openingHoursSpecification": [
                 { "@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"], "opens": "09:00", "closes": "19:00" }
               ],
-              "aggregateRating": {
-                "@type": "AggregateRating",
-                "ratingValue": "5.0",
-                "reviewCount": 167,
-                "bestRating": "5",
-                "worstRating": "1"
-              },
               "priceRange": "$$",
               "sameAs": [
                 "https://www.instagram.com/glitzandglamourstudio/",
@@ -131,9 +124,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           }}
         />
       </head>
-      {/* Google Analytics GA4 — Loaded on idle/interaction to unblock initial load and eliminate long tasks */}
-      <GoogleAnalyticsLazy gaId={GA_ID} />
+      {/* Analytics observes the existing privacy preference after hydration. */}
       <body>
+      <GoogleAnalyticsLazy gaId={GA_ID} />
         <LanguageProvider>
           <SessionProvider session={null} refetchOnWindowFocus={false}>
             <OnboardingGuard />

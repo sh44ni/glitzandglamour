@@ -1,10 +1,11 @@
+import {withCrm} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { isAdminRequest } from '@/lib/adminAuth';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     try {
@@ -18,7 +19,7 @@ export async function GET(req: NextRequest) {
     }
 }
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     try {
@@ -52,3 +53,6 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Failed to create blog' }, { status: 500 });
     }
 }
+
+export const GET=withCrm(handleGET,{"route":"/api/admin/blogs","method":"GET"});
+export const POST=withCrm(handlePOST,{"route":"/api/admin/blogs","method":"POST"});

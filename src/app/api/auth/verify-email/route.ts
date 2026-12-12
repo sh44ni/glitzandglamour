@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
@@ -13,7 +14,7 @@ function publicOrigin(req: NextRequest): string {
     return `${proto}://${host}`;
 }
 
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     const origin = publicOrigin(req);
     const token = req.nextUrl.searchParams.get('token');
 
@@ -42,3 +43,5 @@ export async function GET(req: NextRequest) {
         return NextResponse.redirect(new URL('/sign-in?error=server-error', origin));
     }
 }
+
+export const GET=withPublicOperation(handleGET,{"route":"/api/auth/verify-email","method":"GET"});

@@ -9,6 +9,7 @@
 /out/
 /build
 /coverage
+/artifacts/
 /www/
 *.tsbuildinfo
 next-env.d.ts
@@ -44,7 +45,17 @@ lint-src.txt
 .vercel
 .agents/
 .planning/
-apps/
+/apps/*
+!/apps/web/
+!/apps/core/
+/apps/web/src/
+/apps/core/src/
+/apps/web/public/
+/apps/core/public/
+/apps/*/.next/
+/apps/*/.generated-files.json
+/apps/*/next-env.d.ts
+/apps/*/packages/
 /data/
 pagespeedisnights/
 reports/
@@ -53,6 +64,8 @@ special events html/
 *.docx
 *.pdf
 *.sql
+!prisma/sql/*.sql
+!tools/crm/*.sql
 deploy*.sh
 *_contract.html
 *contract.html

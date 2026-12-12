@@ -2,6 +2,8 @@
 
 import { useState, useRef, useEffect, useCallback } from 'react';
 import Link from 'next/link';
+import { getMeasurementClient } from '@/lib/analytics/client';
+import { acknowledgedLead, emitAcknowledgedLead } from '@/lib/analytics/acknowledgement';
 
 const EVENT_TYPES = ['Wedding / Bridal','Quinceañera','Prom / Homecoming','Bridal Shower / Bachelorette','Baby Shower','Sweet 16 / Birthday','Corporate / Gala','Photo / Video Shoot','Other Special Event'];
 const GUEST_COUNTS = ['Just me (1)','2–3 people','4–6 people','7–10 people','11–15 people','16+ people'];
@@ -272,9 +274,13 @@ export default function InquiryForm({ isModal = false, onClose, defaultEventType
           eventType, eventDate, startTime, guestCount,
           location, services, onLocation, inspiration,
           budget, referral, notes,
+          analyticsAttribution: getMeasurementClient().attribution(),
         }),
       });
       if (!res.ok) throw new Error('Server error');
+      const acknowledgement: unknown = await res.json().catch(() => null);
+      if (!acknowledgedLead('special_event_inquiry', acknowledgement)) throw new Error('Invalid inquiry acknowledgement');
+      emitAcknowledgedLead(getMeasurementClient(), 'special_event_inquiry', acknowledgement);
       setSubmitted(true);
       wrapRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     } catch {

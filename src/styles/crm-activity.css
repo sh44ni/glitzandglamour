@@ -1,0 +1,30 @@
+@import './admin-tools.css';
+.crm-activity-filters{padding:18px 20px;margin-bottom:18px}
+.crm-activity-filter-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.5fr) auto;align-items:end;gap:12px}
+.crm-activity-search{position:relative}.crm-activity-search>svg{position:absolute;left:11px;top:12px;color:#666}.crm-activity-search input{padding-left:32px}
+.crm-activity-filter-extra{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;border-top:1px solid rgba(255,255,255,.06);margin-top:18px;padding-top:18px}
+.crm-activity-meta{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:18px 0 12px;color:#777;font-size:10px}
+.crm-activity-meta .admin-tools-field{flex-direction:row;align-items:center;gap:8px}.crm-activity-meta select{width:auto;font-size:10px;padding:6px 9px}
+.crm-activity-list{background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:14px;overflow:hidden}
+.crm-activity-row{padding:18px 20px;border-bottom:1px solid rgba(255,255,255,.06);display:flex;gap:13px;align-items:flex-start}
+.crm-activity-row:last-child{border-bottom:0}.crm-activity-mark{display:flex;align-items:center;justify-content:center;width:32px;height:32px;flex-shrink:0;border-radius:10px;background:rgba(255,45,120,.08);color:#FF6BA8;margin-top:2px}
+.crm-activity-mark.issue{background:rgba(255,183,0,.08);color:#FFB700}
+.crm-activity-event{min-width:0;flex:1}.crm-activity-top{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.crm-activity-top strong{font-size:12px;font-weight:500;color:#eee;line-height:1.8;overflow-wrap:anywhere}
+.crm-activity-top time{color:#777;font-size:10px;text-align:right;white-space:nowrap;line-height:1.9;flex-shrink:0}
+.crm-activity-context{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px;font-size:10px;color:#777}
+.crm-activity-context .admin-tools-link{text-transform:none}
+.crm-activity-changes{font-size:11px;color:#aaa;line-height:1.8;margin:9px 0 0;overflow-wrap:anywhere}
+.crm-activity-changes span{color:#777}.crm-activity-changes b{font-weight:400;color:#ddd}
+.crm-activity-event>.admin-tools-details{margin-top:10px}
+.crm-activity-more{display:flex;margin:18px auto}
+.crm-history-section{margin-top:16px;border-top:1px solid rgba(255,255,255,.06);padding-top:13px}
+.crm-history-toggle{display:flex;align-items:center;gap:7px;border:0;background:none;padding:0;width:100%;font:inherit;font-size:11px;color:#999;cursor:pointer;text-align:left}
+.crm-history-toggle>svg:last-child{margin-left:auto}.crm-history-content{padding-top:16px}
+.crm-history-event{padding:0 0 18px 14px;margin:0 0 3px;border-left:2px solid rgba(255,45,120,.22)}
+.crm-history-event strong{font-size:11px;color:#ddd;font-weight:500;line-height:1.8}.crm-history-event time{display:block;color:#777;font-size:10px;line-height:1.8;margin:4px 0 9px}
+.crm-history-change{display:flex;flex-wrap:wrap;gap:4px 7px;font-size:10px;line-height:1.8;color:#bbb;overflow-wrap:anywhere;margin-bottom:5px}
+.crm-history-change>span:first-child{font-weight:500;color:#999}.crm-history-change del{color:#777;text-decoration:none}.crm-history-change ins{color:#ddd;text-decoration:none}
+.crm-history-message{color:#888;font-size:11px;line-height:1.8;margin:0 0 12px}
+@media(max-width:900px){.crm-activity-filter-main{grid-template-columns:1fr 1fr}.crm-activity-filter-extra{grid-template-columns:repeat(3,minmax(0,1fr))}.crm-activity-top time{white-space:normal;max-width:150px}}
+@media(max-width:540px){.crm-activity-filters{padding:15px}.crm-activity-filter-main{gap:12px 10px}.crm-activity-filter-main>.admin-tools-field:nth-child(3){grid-column:1/-1}.crm-activity-filter-main>.admin-tools-button{justify-self:start;grid-column:1/-1}.crm-activity-filter-extra{grid-template-columns:1fr 1fr;gap:12px 10px}.crm-activity-meta{align-items:flex-start;flex-direction:column;gap:10px}.crm-activity-row{padding:16px 14px;gap:10px}.crm-activity-mark{width:28px;height:28px;border-radius:8px}.crm-activity-top{flex-direction:column;gap:3px}.crm-activity-top time{max-width:none;white-space:normal;text-align:left;font-size:9px}.crm-activity-context{gap:7px}.crm-activity-context .admin-tools-badge{font-size:8px}}

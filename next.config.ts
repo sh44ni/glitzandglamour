@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import { completeAliasRedirects } from './src/lib/seo/aliasRedirects';
 
 const nextConfig: NextConfig = {
   experimental: {
@@ -64,7 +65,7 @@ const nextConfig: NextConfig = {
     ];
   },
   async redirects() {
-    return [
+    return completeAliasRedirects([
       {
         source: '/',
         has: [{ type: 'host', value: 'glitzandglamours.com' }],
@@ -539,7 +540,7 @@ const nextConfig: NextConfig = {
             "destination": "/blogs/bridal-quinceanera-hair-makeup-prep-timeline-north-county",
             "permanent": true
       }
-];
+]);
   },
   async rewrites() {
     return [

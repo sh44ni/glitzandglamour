@@ -1,3 +1,4 @@
+import {withCrm} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { isAdminRequest } from '@/lib/adminAuth';
@@ -9,7 +10,7 @@ import { pushAppleWalletUpdate } from '@/lib/applePush';
 const GOOGLE_REVIEW_URL = 'https://g.page/r/CW4EDBvyvlx2EBM/review';
 
 // POST — Admin manually creates an appointment
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const body = await req.json();
@@ -68,7 +69,7 @@ export async function POST(req: NextRequest) {
 }
 
 
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { searchParams } = new URL(req.url);
@@ -109,7 +110,7 @@ export async function GET(req: NextRequest) {
 }
 
 
-export async function PATCH(req: NextRequest) {
+async function handlePATCH(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const body = await req.json();
@@ -233,7 +234,7 @@ export async function PATCH(req: NextRequest) {
 // Hard-deletes: NotificationLog, ReviewToken, DiscountCode, Review, StaffBookingLog (via cascade).
 // Soft-unlinks (nulls bookingId): Stamp and Referral — the customer keeps legitimately earned
 // loyalty rewards even if the originating booking record is purged.
-export async function DELETE(req: NextRequest) {
+async function handleDELETE(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { searchParams } = new URL(req.url);
@@ -279,3 +280,8 @@ export async function DELETE(req: NextRequest) {
         return NextResponse.json({ error: 'Failed to delete booking' }, { status: 500 });
     }
 }
+
+export const POST=withCrm(handlePOST,{"route":"/api/admin/bookings","method":"POST"});
+export const GET=withCrm(handleGET,{"route":"/api/admin/bookings","method":"GET"});
+export const PATCH=withCrm(handlePATCH,{"route":"/api/admin/bookings","method":"PATCH"});
+export const DELETE=withCrm(handleDELETE,{"route":"/api/admin/bookings","method":"DELETE"});

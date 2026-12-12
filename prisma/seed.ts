@@ -44,18 +44,7 @@ const services = [
 async function main() {
     console.log('🌱 Seeding database...');
 
-    // Seed admin user
-    const passwordHash = await bcrypt.hash(process.env.ADMIN_PASSWORD || 'glitzandglamour', 12);
-    await prisma.adminUser.upsert({
-        where: { email: 'info@glitzandglamours.com' },
-        update: { passwordHash },
-        create: {
-            email: 'info@glitzandglamours.com',
-            passwordHash,
-            name: 'Jojo',
-        },
-    });
-    console.log('✅ Admin user seeded');
+    // Staff accounts are provisioned separately through the exact four-account setup flow.
 
     // Seed services
     for (const service of services) {

@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
@@ -8,7 +9,7 @@ import { prisma } from '@/lib/prisma';
  * (Apple only sends auth on POST/DELETE registrations).
  * Returns which passes need updating.
  */
-export async function GET(
+async function handleGET(
     req: Request,
     { params }: { params: Promise<{ deviceId: string; passTypeId: string }> }
 ) {
@@ -56,3 +57,5 @@ export async function GET(
         return new NextResponse('Internal error', { status: 500 });
     }
 }
+
+export const GET=withPublicOperation(handleGET,{"route":"/api/apple-wallet/v1/devices/[deviceId]/registrations/[passTypeId]","method":"GET"});

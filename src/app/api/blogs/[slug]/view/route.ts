@@ -1,10 +1,11 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { rateLimit, getClientIp } from '@/lib/rateLimit';
 
 export const dynamic = 'force-dynamic';
 
-export async function POST(req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
+async function handlePOST(req: NextRequest, { params }: { params: Promise<{ slug: string }> }) {
     try {
         // Simple rate limit to prevent spamming views (1 view per minute per slug per IP)
         const ip = getClientIp(req);
@@ -26,3 +27,5 @@ export async function POST(req: NextRequest, { params }: { params: Promise<{ slu
         return NextResponse.json({ error: 'Failed to record view' }, { status: 500 });
     }
 }
+
+export const POST=withPublicOperation(handlePOST,{"route":"/api/blogs/[slug]/view","method":"POST"});

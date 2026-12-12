@@ -1,10 +1,14 @@
 'use client';
+import {publicRequest} from '@/lib/publicRequest';
+import {uploadImage} from '@/lib/directUpload';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
+import { getMeasurementClient } from '@/lib/analytics/client';
+import { acknowledgedLead, emitAcknowledgedLead } from '@/lib/analytics/acknowledgement';
 import {
     CheckCircle,
     CheckCircle2,
@@ -1352,7 +1356,7 @@ function InspoUploader({ urls, setUrls }: { urls: string[]; setUrls: (urls: stri
             try {
                 const formData = new FormData();
                 formData.append('file', file);
-                const res = await fetch('/api/upload', { method: 'POST', body: formData });
+                const res = await uploadImage(formData);
                 if (!res.ok) {
                     const data = await res.json().catch(() => ({}));
                     errors.push(data.error || `Upload failed (${res.status})`);
@@ -1875,13 +1879,17 @@ export default function BookingClient({ preSelectedService, preBooked }: { preSe
                 payload.guestEmail = form.guestEmail;
                 payload.guestPhone = form.phone;
             }
-            const res = await fetch('/api/bookings', {
+            payload.analyticsAttribution = getMeasurementClient().attribution();
+            const res = await publicRequest('/api/bookings', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
             });
 
             if (res.ok) {
+                const acknowledgement: unknown = await res.json().catch(() => null);
+                if (!acknowledgedLead('booking_request', acknowledgement)) throw new Error('Invalid booking acknowledgement');
+                emitAcknowledgedLead(getMeasurementClient(), 'booking_request', acknowledgement);
                 if (session && needsHealthIntake) {
                     fetch('/api/profile/health', {
                         method: 'POST',
@@ -1915,6 +1923,8 @@ export default function BookingClient({ preSelectedService, preBooked }: { preSe
                     setStep(3);
                 }
             }
+        } catch {
+            alert('We could not confirm your request. Please contact the studio before submitting again.');
         } finally {
             setLoading(false);
         }

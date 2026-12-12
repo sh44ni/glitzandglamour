@@ -1,4 +1,4 @@
-import { prisma } from './prisma';
+import { publicData } from "./publicData";
 
 export interface RealReviewItem {
   id: string;
@@ -146,7 +146,7 @@ async function refreshRealReviewsCache(): Promise<void> {
   if (reviewsFetchInFlight) return;
   reviewsFetchInFlight = true;
   try {
-    const dbReviews = await prisma.review.findMany({
+    const dbReviews = await publicData.review.findMany({
       where: { rating: { gte: 4 } },
       orderBy: { createdAt: 'desc' },
       take: 200,
@@ -222,108 +222,4 @@ function determineServiceTag(text: string): string {
   return 'Beauty & Styling Client';
 }
 
-/**
- * Deterministic pseudo-random number generator using string seed.
- * Ensures consistent output between Next.js SSR and client hydration.
- */
-function seededHash(str: string): number {
-  let hash = 0;
-  for (let i = 0; i < str.length; i++) {
-    const char = str.charCodeAt(i);
-    hash = (hash << 5) - hash + char;
-    hash |= 0; // Convert to 32bit integer
-  }
-  return Math.abs(hash);
-}
-
-/**
- * Filters and selects relevant reviews for a specific page:
- * 1. Checks review text & service tags against page keywords and city name.
- * 2. If keywords match, orders by relevance score.
- * 3. FALLBACK GUARANTEE: If keywords don't match or fewer than `limit` reviews match,
- *    it gracefully pulls from the remaining 5-star real reviews pool.
- * 4. Rotates deterministically using the page slug so every page displays 2 unique, fresh reviews.
- */
-export function getFilteredRealReviews({
-  allReviews,
-  slug,
-  keywords = [],
-  city,
-  limit = 2,
-}: {
-  allReviews: RealReviewItem[];
-  slug: string;
-  keywords?: string[];
-  city?: string;
-  limit?: number;
-}): RealReviewItem[] {
-  const pool = allReviews.length > 0 ? allReviews : VERIFIED_FALLBACK_REVIEWS;
-
-  // Normalize search terms
-  const searchTerms = [
-    ...(city ? [city.toLowerCase()] : []),
-    ...keywords.map((k) => k.toLowerCase()),
-    // Default bridal / beauty context
-    'wedding',
-    'bride',
-    'bridal',
-    'makeup',
-    'hair',
-    'glam',
-    'updo',
-  ];
-
-  // Score each review
-  const scored = pool.map((rev) => {
-    const textLower = rev.quote.toLowerCase();
-    const tagLower = rev.serviceTag.toLowerCase();
-    let score = 0;
-
-    for (const term of searchTerms) {
-      if (term.length > 2) {
-        if (textLower.includes(term)) score += 3;
-        if (tagLower.includes(term)) score += 2;
-      }
-    }
-
-    return { rev, score };
-  });
-
-  // Separate matches and non-matches
-  const matched = scored.filter((item) => item.score > 0).sort((a, b) => b.score - a.score);
-  const remaining = scored.filter((item) => item.score === 0);
-
-  // Deterministic shuffle seed based on page slug
-  const seed = seededHash(slug || 'default');
-
-  const result: RealReviewItem[] = [];
-  const pickedIds = new Set<string>();
-
-  // 1. Pick from matched reviews first with seeded offset
-  if (matched.length > 0) {
-    const startIdx = seed % matched.length;
-    for (let i = 0; i < matched.length && result.length < limit; i++) {
-      const candidate = matched[(startIdx + i) % matched.length].rev;
-      if (!pickedIds.has(candidate.id)) {
-        pickedIds.add(candidate.id);
-        result.push(candidate);
-      }
-    }
-  }
-
-  // 2. FALLBACK GUARANTEE: If keywords didn't exist or didn't yield enough matches,
-  // pull from remaining 5-star reviews
-  if (result.length < limit) {
-    const fallbackList = remaining.length > 0 ? remaining : scored;
-    const fallbackStart = (seed * 3) % fallbackList.length;
-    for (let i = 0; i < fallbackList.length && result.length < limit; i++) {
-      const candidate = fallbackList[(fallbackStart + i) % fallbackList.length].rev;
-      if (!pickedIds.has(candidate.id)) {
-        pickedIds.add(candidate.id);
-        result.push(candidate);
-      }
-    }
-  }
-
-  return result.slice(0, limit);
-}
+export { selectRelevantReviews as getFilteredRealReviews } from './seo/reviewSelection';

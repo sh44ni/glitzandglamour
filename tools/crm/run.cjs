@@ -1,0 +1,12 @@
+const { spawn } = require('node:child_process');
+const fs = require('node:fs'), path = require('node:path');
+const { environment, repo, artifacts } = require('./environment.cjs');
+const [label, script, ...args] = process.argv.slice(2);
+if (!label || !script || !/^[a-zA-Z0-9_-]+$/.test(label)) throw Error('Usage: node tools/crm/run.cjs <label> <node-script> [args]');
+fs.mkdirSync(artifacts, { recursive: true });
+const log = fs.openSync(path.join(artifacts, label + '.log'), 'w');
+const env=environment();
+if(script==='tools/crm/next.cjs'&&args[1]==='start')env.DATABASE_URL='postgresql://glitz_crm_runtime:local_runtime_fixture_only@127.0.0.1:55433/glitz_crm_fixture?schema=public';
+const child = spawn(process.execPath, [script, ...args], { cwd: repo, env, stdio: ['ignore', log, log], windowsHide: true });
+child.on('error', error => { console.error(error.message); process.exitCode = 1; });
+child.on('exit', code => { fs.closeSync(log); console.log(JSON.stringify({ label, exitCode: code, log: 'artifacts/crm-local/' + label + '.log' })); process.exitCode = code || 0; });

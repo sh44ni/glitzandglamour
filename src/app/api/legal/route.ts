@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextResponse } from 'next/server';
 
 /**
@@ -280,10 +281,12 @@ const LEGAL_DOCUMENT = {
   ],
 };
 
-export async function GET() {
+async function handleGET() {
   return NextResponse.json(LEGAL_DOCUMENT, {
     headers: {
       'Cache-Control': 'public, s-maxage=300, stale-while-revalidate=3600',
     },
   });
 }
+
+export const GET=withPublicOperation(handleGET,{"route":"/api/legal","method":"GET"});

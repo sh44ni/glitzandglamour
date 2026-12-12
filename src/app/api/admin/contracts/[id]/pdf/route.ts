@@ -1,3 +1,4 @@
+import {withCrm} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminRequest } from '@/lib/adminAuth';
 import { prisma } from '@/lib/prisma';
@@ -7,7 +8,7 @@ import { regenerateVoidedContractPdf } from '@/lib/contracts/voidSpecialEventPdf
 type Ctx = { params: Promise<{ id: string }> };
 
 /** GET — download latest stored PDF for a contract (admin) */
-export async function GET(req: NextRequest, ctx: Ctx) {
+async function handleGET(req: NextRequest, ctx: Ctx) {
     if (!(await isAdminRequest(req))) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -62,3 +63,5 @@ export async function GET(req: NextRequest, ctx: Ctx) {
         },
     });
 }
+
+export const GET=withCrm(handleGET,{"route":"/api/admin/contracts/[id]/pdf","method":"GET"});

@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { minioGetBuffer } from '@/lib/minioGetBuffer';
@@ -10,7 +11,7 @@ type Ctx = { params: Promise<{ token: string }> };
  * Client download/preview of a completed signed PDF.
  * Requires the same signing token; only available after status === COMPLETED.
  */
-export async function GET(req: NextRequest, ctx: Ctx) {
+async function handleGET(req: NextRequest, ctx: Ctx) {
     const { token } = await ctx.params;
     if (!token || token.length < 8) {
         return NextResponse.json({ error: 'Not found' }, { status: 404 });
@@ -74,3 +75,5 @@ export async function GET(req: NextRequest, ctx: Ctx) {
         },
     });
 }
+
+export const GET=withPublicOperation(handleGET,{"route":"/api/contracts/sign/[token]/pdf","method":"GET"});

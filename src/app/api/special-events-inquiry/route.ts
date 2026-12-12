@@ -1,6 +1,9 @@
+import {withCrm,withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { buildPingram } from '@/lib/pingramClient';
+import {dispatchSms} from '@/lib/sms';
+import { attributionContext } from '@/lib/analytics/contract';
+import { leadReceipt } from '@/lib/analytics/receipt';
 
 const OWNER_PHONE  = process.env.OWNER_PHONE_NUMBER  || '+17602905910';
 const OWNER_ID     = process.env.OWNER_NOTIFICATION_ID || 'info@glitzandglamours.com';
@@ -8,15 +11,13 @@ const FROM_NUMBER  = process.env.PINGRAM_FROM_NUMBER  || '+17609070455';
 
 async function sendSms(toId: string, toNumber: string, message: string, type = 'booking_request') {
     try {
-        const pingram = await buildPingram();
-        if (!pingram) { console.log('[INQUIRY SMS SKIPPED]', toNumber); return; }
-        await pingram.send({ type, to: { id: toId, number: toNumber }, sms: { message } });
+        await dispatchSms({bookingId:'inquiry',event:type,toId,toNumber,message,type});
     } catch (err) {
         console.error('[INQUIRY SMS ERROR]', { toNumber, err });
     }
 }
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     try {
         const body = await req.json();
         const {
@@ -43,6 +44,7 @@ export async function POST(req: NextRequest) {
                 inspiration: inspiration || null,
                 budget: budget || null,
                 referral: referral || null,
+                analyticsAttribution: attributionContext(body.analyticsAttribution, req.nextUrl.origin) || undefined,
                 notes: notes || null,
             },
         });
@@ -65,14 +67,14 @@ export async function POST(req: NextRequest) {
         const adminMsg = `✨ New Event Inquiry!\n${firstName} ${lastName} | ${eventType}\n📅 ${fmtDate} | 👥 ${guestCount}\n📍 ${location}\n💅 ${svcList}\n📞 ${phone}\n✉️ ${email}\n\nView in admin: ${adminPanelUrl}`;
         await sendSms(OWNER_ID, OWNER_PHONE, adminMsg, 'booking_request');
 
-        return NextResponse.json({ success: true, id: inquiry.id });
+        return NextResponse.json({ success: true, id: inquiry.id, analyticsReceipt: leadReceipt('special_event_inquiry', inquiry.id) });
     } catch (err) {
         console.error('[INQUIRY API ERROR]', err);
         return NextResponse.json({ error: 'Server error' }, { status: 500 });
     }
 }
 
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     // Admin-only — basic check via referer or just allow (admin panel is behind its own auth)
     try {
         const { searchParams } = new URL(req.url);
@@ -89,7 +91,7 @@ export async function GET(req: NextRequest) {
     }
 }
 
-export async function PATCH(req: NextRequest) {
+async function handlePATCH(req: NextRequest) {
     try {
         const { id, status } = await req.json();
         if (!id || !status) return NextResponse.json({ error: 'Missing id or status' }, { status: 400 });
@@ -100,3 +102,7 @@ export async function PATCH(req: NextRequest) {
         return NextResponse.json({ error: 'Server error' }, { status: 500 });
     }
 }
+
+export const POST=withPublicOperation(handlePOST,{"route":"/api/special-events-inquiry","method":"POST"});
+export const GET=withCrm(handleGET,{"route":"/api/special-events-inquiry","method":"GET"});
+export const PATCH=withCrm(handlePATCH,{"route":"/api/special-events-inquiry","method":"PATCH"});

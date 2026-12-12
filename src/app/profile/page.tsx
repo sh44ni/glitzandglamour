@@ -1,4 +1,5 @@
 'use client';
+import {uploadImage} from '@/lib/directUpload';
 
 import { useSession, signOut } from 'next-auth/react';
 import { useEffect, useState, useRef } from 'react';
@@ -404,7 +405,7 @@ export default function ProfilePage() {
         try {
             const fd = new FormData();
             fd.append('file', file);
-            const r = await fetch('/api/upload', { method: 'POST', body: fd });
+            const r = await uploadImage(fd);
             if (!r.ok) throw new Error('Upload failed');
             const { url } = await r.json();
             await fetch('/api/profile', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ image: url }) });
@@ -466,7 +467,7 @@ export default function ProfilePage() {
                             position: 'relative',
                         }}>
                             {avatarUrl ? (
-                                <Image src={avatarUrl} alt={displayName} fill style={{ objectFit: 'cover' }} referrerPolicy="no-referrer" />
+                                <Image src={avatarUrl} alt={displayName} fill unoptimized style={{ objectFit: 'cover' }} referrerPolicy="no-referrer" />
                             ) : (
                                 <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', fontFamily: 'Poppins, sans-serif', fontWeight: 800, color: '#fff', fontSize: '34px' }}>
                                     {displayName.charAt(0)}

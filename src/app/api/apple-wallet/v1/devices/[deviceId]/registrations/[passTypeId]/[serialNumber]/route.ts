@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 
@@ -7,7 +8,7 @@ function isAuthorized(req: Request): boolean {
 }
 
 // POST — Apple Wallet registers a device when user adds the pass
-export async function POST(
+async function handlePOST(
     req: Request,
     { params }: { params: Promise<{ deviceId: string; passTypeId: string; serialNumber: string }> }
 ) {
@@ -45,7 +46,7 @@ export async function POST(
 }
 
 // DELETE — Apple Wallet unregisters when user removes the pass
-export async function DELETE(
+async function handleDELETE(
     req: Request,
     { params }: { params: Promise<{ deviceId: string; passTypeId: string; serialNumber: string }> }
 ) {
@@ -68,3 +69,6 @@ export async function DELETE(
         return new NextResponse('Internal error', { status: 500 });
     }
 }
+
+export const POST=withPublicOperation(handlePOST,{"route":"/api/apple-wallet/v1/devices/[deviceId]/registrations/[passTypeId]/[serialNumber]","method":"POST"});
+export const DELETE=withPublicOperation(handleDELETE,{"route":"/api/apple-wallet/v1/devices/[deviceId]/registrations/[passTypeId]/[serialNumber]","method":"DELETE"});

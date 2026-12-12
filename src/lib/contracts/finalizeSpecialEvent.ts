@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import {
@@ -58,7 +59,7 @@ export async function finalizeSpecialEventContract(opts: {
 
     const frozenHtml = renderFrozenContractHtml(adminParsed.data, client, 'final', { ...fin.data, adminPrintedName, adminSignDateDisplay }, audit);
 
-    const htmlKey = `contracts/exec-${opts.invite.id}-final.html`;
+    const htmlKey = `contracts/exec-${opts.invite.id}-${createHash('sha256').update(frozenHtml).digest('hex').slice(0,20)}-final.html`;
     try {
         await uploadContractHtmlSnapshot(htmlKey, wrapSpecialEventContractForPdf(frozenHtml));
     } catch (e) {
@@ -75,7 +76,7 @@ export async function finalizeSpecialEventContract(opts: {
         };
     }
 
-    const pdfKey = `contracts/signing-${opts.invite.id}-final.pdf`;
+    const pdfKey = `contracts/signing-${opts.invite.id}-${createHash('sha256').update(pdfBytes).digest('hex').slice(0,20)}-final.pdf`;
     try {
         await uploadContractPdf(pdfKey, pdfBytes);
     } catch (e) {

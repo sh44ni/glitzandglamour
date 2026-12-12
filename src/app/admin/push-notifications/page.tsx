@@ -15,7 +15,7 @@ type Campaign = {
     sentAt: string;
 };
 
-type SendResult = { sent: number; failed: number; message?: string } | null;
+type SendResult = { queued?:boolean; sent: number; failed: number; message?: string } | null;
 
 const DEEP_LINK_SCREENS = [
     { label: 'None (just open app)', value: '' },
@@ -202,7 +202,7 @@ export default function PushNotificationsPage() {
                                 {result.message
                                     ? <p style={{ ...S, fontSize: 13, color: '#aaa', margin: 0 }}>{result.message}</p>
                                     : <p style={{ ...S, fontSize: 13, fontWeight: 600, color: result.sent > 0 ? '#00D478' : '#FF2D78', margin: 0 }}>
-                                        ✅ {result.sent} delivered{result.failed > 0 ? `, ❌ ${result.failed} failed` : ''}
+                                        ✅ {result.sent} accepted{result.failed > 0 ? `, ❌ ${result.failed} failed` : ''}
                                     </p>
                                 }
                             </div>

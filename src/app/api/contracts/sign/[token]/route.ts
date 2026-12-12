@@ -1,3 +1,5 @@
+import {createHash} from 'node:crypto';
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import type { Prisma } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
@@ -17,7 +19,7 @@ function contractNumberFromAdminPayload(raw: unknown): string | null {
 }
 
 // GET — check link (public)
-export async function GET(_req: NextRequest, ctx: Ctx) {
+async function handleGET(_req: NextRequest, ctx: Ctx) {
     const { token } = await ctx.params;
     if (!token || token.length < 8) {
         return NextResponse.json({ ok: false, reason: 'invalid' }, { status: 404 });
@@ -109,7 +111,7 @@ export async function GET(_req: NextRequest, ctx: Ctx) {
 }
 
 // POST — submit signed contract (public)
-export async function POST(req: NextRequest, ctx: Ctx) {
+async function handlePOST(req: NextRequest, ctx: Ctx) {
     const { token } = await ctx.params;
     if (!token || token.length < 8) {
         return NextResponse.json({ error: 'Invalid link' }, { status: 404 });
@@ -204,7 +206,7 @@ export async function POST(req: NextRequest, ctx: Ctx) {
         return NextResponse.json({ error: msg }, { status: 400 });
     }
 
-    const pdfKey = `contracts/signing-${invite.id}.pdf`;
+    const pdfKey = `contracts/signing-${invite.id}-${createHash('sha256').update(pdfBytes).digest('hex').slice(0,20)}.pdf`;
     try {
         await uploadContractPdf(pdfKey, pdfBytes);
     } catch (e) {
@@ -240,3 +242,6 @@ export async function POST(req: NextRequest, ctx: Ctx) {
 
     return NextResponse.json({ ok: true, referenceCode });
 }
+
+export const GET=withPublicOperation(handleGET,{"route":"/api/contracts/sign/[token]","method":"GET"});
+export const POST=withPublicOperation(handlePOST,{"route":"/api/contracts/sign/[token]","method":"POST"});

@@ -1,10 +1,11 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { resolveImageUrl } from '@/lib/imageUrl';
 
 // Public endpoint — returns top 3 most booked active services
 // Used by the mobile app home screen "Trending Services" widget
-export async function GET() {
+async function handleGET() {
     try {
         const services = await prisma.service.findMany({
             where: { isActive: true },
@@ -29,3 +30,5 @@ export async function GET() {
         return NextResponse.json({ error: 'Failed to fetch trending services' }, { status: 500 });
     }
 }
+
+export const GET=withPublicOperation(handleGET,{"route":"/api/trending","method":"GET"});

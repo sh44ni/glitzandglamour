@@ -1,12 +1,15 @@
+import {trackAsync} from './crm/operation';
 // Pingram SMS helper
 // Falls back to console.log if API key is placeholder
 
 import { logNotification, detectSmsError, detectPingramSoftWarning } from './notifLogger';
 import { generateReviewMessage } from './reviewAI';
 import { buildPingram } from './pingramClient';
+import {deferNotification} from './crm/notificationQueue';
 
 export type PingramSendResult = {
     success: boolean;
+    queued?: boolean;
     reason?: 'no-key' | 'soft-failure' | 'exception';
     errorCode?: string;
     trackingId?: string;
@@ -24,6 +27,7 @@ export async function dispatchSms(opts: {
     message: string;
     type?: string;       // Pingram notification type; defaults to 'booking_request'
 }): Promise<PingramSendResult> {
+    const queued=deferNotification('SMS',opts);if(queued)return queued;
     const { bookingId, event, toId, toNumber, message } = opts;
     const notificationType = opts.type || 'booking_request';
 
@@ -77,7 +81,7 @@ export async function dispatchSms(opts: {
 
 // ── Jojo: new booking alert ─────────────────────────────────────────────────
 
-export async function sendBookingSMS(
+async function handlesendBookingSMS(
     bookingId: string,
     customerName: string,
     service: string,
@@ -99,37 +103,37 @@ export async function sendBookingSMS(
 
 // ── Client SMS helpers ────────────────────────────────────────────────────────
 
-export async function sendClientConfirmationSMS(bookingId: string, phone: string, customerName: string, service: string, date: string, time: string) {
+async function handlesendClientConfirmationSMS(bookingId: string, phone: string, customerName: string, service: string, date: string, time: string) {
     const msg = `Hi ${customerName}! ✅ Your appointment for ${service} on ${date} at ${time} is confirmed at Glitz & Glamour. See you soon! 💅 - Jojo`;
     return dispatchSms({ bookingId, event: 'booking_confirmed', toId: phone, toNumber: phone, message: msg });
 }
 
-export async function sendClientRescheduledSMS(bookingId: string, phone: string, customerName: string, service: string, date: string, time: string) {
+async function handlesendClientRescheduledSMS(bookingId: string, phone: string, customerName: string, service: string, date: string, time: string) {
     const msg = `Hi ${customerName}! 🗓️ Your Glitz & Glamour appointment for ${service} has been rescheduled to ${date} at ${time}. Questions? Reply or call us! - Jojo`;
     return dispatchSms({ bookingId, event: 'booking_rescheduled', toId: phone, toNumber: phone, message: msg });
 }
 
-export async function sendClientCancellationSMS(bookingId: string, phone: string, customerName: string, service: string, date: string) {
+async function handlesendClientCancellationSMS(bookingId: string, phone: string, customerName: string, service: string, date: string) {
     const msg = `Hi ${customerName}, your Glitz & Glamour appointment for ${service} on ${date} has been cancelled. To rebook, visit glitzandglamours.com or contact us. Sorry for any inconvenience! - Jojo`;
     return dispatchSms({ bookingId, event: 'booking_cancelled', toId: phone, toNumber: phone, message: msg });
 }
 
 // Jojo no longer gets a cancellation SMS — only the client does.
-export async function sendCancellationSMS(_name: string, _service: string, _date: string) {
+async function handlesendCancellationSMS(_name: string, _service: string, _date: string) {
     return { success: true };
 }
 
-export async function sendCustomSMS(phone: string, message: string, event: string = 'manual_sms') {
+async function handlesendCustomSMS(phone: string, message: string, event: string = 'manual_sms') {
     return dispatchSms({ bookingId: 'manual', event, toId: phone, toNumber: phone, message });
 }
 
-export async function sendClientCompletedSMS(bookingId: string, phone: string, customerName: string, service: string) {
+async function handlesendClientCompletedSMS(bookingId: string, phone: string, customerName: string, service: string) {
     const firstName = customerName.trim().split(' ')[0];
     const msg = `Hi ${firstName}! 🌸 Your ${service} appointment is all done — thank you for visiting Glitz & Glamour! We'd love to see you again. Book anytime at glitzandglamours.com 💅 - Jojo`;
     return dispatchSms({ bookingId, event: 'booking_completed', toId: phone, toNumber: phone, message: msg });
 }
 
-export async function sendReviewRequestSMS(
+async function handlesendReviewRequestSMS(
     bookingId: string,
     phone: string,
     customerName: string,
@@ -156,7 +160,7 @@ function normalizePhoneE164(phone: string): string {
     return `+${rawDigits}`;
 }
 
-export async function sendContractVoidedSMS(opts: {
+async function handlesendContractVoidedSMS(opts: {
     contractNumber: string;
     phone: string;
     clientName: string;
@@ -176,7 +180,7 @@ export async function sendContractVoidedSMS(opts: {
     });
 }
 
-export async function sendAdminContractVoidedSMS(opts: {
+async function handlesendAdminContractVoidedSMS(opts: {
     contractNumber: string;
     clientName: string;
     reasonInternal: string;
@@ -275,3 +279,14 @@ export async function __diagnosticSend(toNumber: string, toId: string): Promise<
         };
     }
 }
+
+export const sendBookingSMS=trackAsync(handlesendBookingSMS);
+export const sendClientConfirmationSMS=trackAsync(handlesendClientConfirmationSMS);
+export const sendClientRescheduledSMS=trackAsync(handlesendClientRescheduledSMS);
+export const sendClientCancellationSMS=trackAsync(handlesendClientCancellationSMS);
+export const sendCancellationSMS=trackAsync(handlesendCancellationSMS);
+export const sendCustomSMS=trackAsync(handlesendCustomSMS);
+export const sendClientCompletedSMS=trackAsync(handlesendClientCompletedSMS);
+export const sendReviewRequestSMS=trackAsync(handlesendReviewRequestSMS);
+export const sendContractVoidedSMS=trackAsync(handlesendContractVoidedSMS);
+export const sendAdminContractVoidedSMS=trackAsync(handlesendAdminContractVoidedSMS);

@@ -1,10 +1,11 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/auth';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     const session = await auth();
     if (!session?.user?.email) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -28,7 +29,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ healthForm });
 }
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     const session = await auth();
     if (!session?.user?.email) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
@@ -83,3 +84,6 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Failed to update health form' }, { status: 500 });
     }
 }
+
+export const GET=withPublicOperation(handleGET,{"route":"/api/profile/health","method":"GET"});
+export const POST=withPublicOperation(handlePOST,{"route":"/api/profile/health","method":"POST"});

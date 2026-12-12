@@ -1,4 +1,6 @@
 import { S3Client, GetObjectCommand } from '@aws-sdk/client-s3';
+import {localCrm} from './crm/config';
+import {getFixtureObject} from './crm/fixtureObject';
 
 function client() {
     const endpoint = process.env.MINIO_ENDPOINT;
@@ -20,6 +22,7 @@ const BUCKET = process.env.MINIO_BUCKET || 'glitz-images';
 
 /** Loads an object from MinIO into memory (suitable for PDFs and small files). */
 export async function minioGetBuffer(key: string): Promise<{ buffer: Buffer; contentType: string } | null> {
+    if(localCrm())return getFixtureObject(key);
     const minio = client();
     if (!minio) return null;
 

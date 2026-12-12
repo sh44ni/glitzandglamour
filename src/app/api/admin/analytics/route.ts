@@ -1,10 +1,12 @@
+import { sourceEarnings } from '@/lib/analytics/sourceEarnings';
+import {withCrm} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
-import { verifyAdminCookie } from '@/app/api/admin/auth/route';
+import { isAdminRequest } from '@/lib/adminAuth';
 import { classifyTrafficSource } from '@/lib/trafficClassifier';
 
-export async function GET(request: NextRequest) {
-    if (!await verifyAdminCookie(request)) {
+async function handleGET(request: NextRequest) {
+    if (!await isAdminRequest(request)) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
@@ -98,7 +100,6 @@ export async function GET(request: NextRequest) {
         prevPeriodBookings,
         allUsers,
         recentUsers,
-        allReviews,
         loyaltyStats,
         stampCount,
         referralStats,
@@ -115,7 +116,7 @@ export async function GET(request: NextRequest) {
         }),
         prisma.booking.findMany({
             where: { createdAt: { gte: periodStart, lte: periodEnd } },
-            include: { service: { select: { name: true, priceFrom: true } } },
+            select: { createdAt: true, status: true, heardFrom: true, user: { select: { originSource: true } }, service: { select: { priceFrom: true } } },
             orderBy: { createdAt: 'asc' },
         }),
         prisma.booking.findMany({
@@ -126,7 +127,6 @@ export async function GET(request: NextRequest) {
             where: { createdAt: { gte: periodStart, lte: periodEnd } },
             select: { createdAt: true },
         }),
-        prisma.review.findMany({ select: { rating: true, source: true, createdAt: true } }),
         prisma.loyaltyCard.aggregate({
             _count: true,
             _sum: { lifetimeStamps: true, spinsRedeemed: true, referralRewards: true },
@@ -259,23 +259,7 @@ export async function GET(request: NextRequest) {
         .filter(b => b.status === 'COMPLETED')
         .reduce((sum, b) => sum + (b.service.priceFrom || 0), 0);
 
-    const revenueThisMonth = recentBookings
-        .filter(b => b.status === 'COMPLETED')
-        .reduce((sum, b) => sum + (b.service.priceFrom || 0), 0);
-
-    // ── Reviews breakdown ──
-    const ratingDist: Record<number, number> = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-    let totalRating = 0;
-    for (const r of allReviews) {
-        ratingDist[r.rating] = (ratingDist[r.rating] || 0) + 1;
-        totalRating += r.rating;
-    }
-    const avgRating = allReviews.length > 0
-        ? Math.round((totalRating / allReviews.length) * 10) / 10
-        : 0;
-    const reviewsBySource = allReviews.reduce((acc: Record<string, number>, r) => {
-        acc[r.source] = (acc[r.source] || 0) + 1; return acc;
-    }, {});
+    const earnings = sourceEarnings(recentBookings);
 
     // ── Customer growth (last 8 weeks) ──
     const weeklyGrowth: Record<string, number> = {};
@@ -583,7 +567,7 @@ export async function GET(request: NextRequest) {
             bookingsThisMonth: recentBookings.length,
             periodChange,
             totalRevenue: Math.round(revenueEstimate),
-            revenueThisMonth: Math.round(revenueThisMonth),
+            revenueThisMonth: earnings.totalCents / 100,
             totalCustomers: allUsers.length,
             newCustomersThisMonth: recentUsers.length,
             cancellationRate,
@@ -608,12 +592,7 @@ export async function GET(request: NextRequest) {
             converted: referralStats.filter(r => r.bookingId).length,
             rewarded: referralStats.filter(r => r.rewardGiven).length,
         },
-        reviews: {
-            total: allReviews.length,
-            avgRating,
-            ratingDist,
-            bySource: reviewsBySource,
-        },
+        sourceEarnings: earnings,
         weeklyGrowth,
         trafficSources: {
             totalTrafficVisitors: totalMarketingVisitors,
@@ -640,3 +619,5 @@ export async function GET(request: NextRequest) {
         },
     });
 }
+
+export const GET=withCrm(handleGET,{"route":"/api/admin/analytics","method":"GET"});

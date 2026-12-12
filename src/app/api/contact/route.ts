@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { ContactMessage } from '@/types';
 import { rateLimit, getClientIp } from '@/lib/rateLimit';
@@ -9,7 +10,7 @@ import { rateLimit, getClientIp } from '@/lib/rateLimit';
  * POST /api/contact
  * Handle contact form submissions - forwards to admin panel
  */
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
     try {
         // Rate limit: 5 contact messages per IP per 10 minutes
         const rl = rateLimit(getClientIp(request), 'contact', { limit: 5, windowMs: 10 * 60 * 1000 });
@@ -67,3 +68,5 @@ export async function POST(request: NextRequest) {
         );
     }
 }
+
+export const POST=withPublicOperation(handlePOST,{"route":"/api/contact","method":"POST"});

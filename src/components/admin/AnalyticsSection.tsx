@@ -4,9 +4,10 @@ import { useEffect, useState } from 'react';
 import {
     TrendingUp, TrendingDown, Users, Star, Gift, Share2,
     DollarSign, BarChart2, Clock, XCircle, CheckCircle2, Sparkles,
-    Globe, MousePointerClick, Monitor, Smartphone, Tablet, ExternalLink, CalendarRange,
-    Layers, ArrowUpRight, Activity, Zap
+    Globe, MousePointerClick, Monitor, Smartphone, Tablet, CalendarRange,
+    Layers, Activity
 } from 'lucide-react';
+import type { sourceEarnings } from '@/lib/analytics/sourceEarnings';
 import AnalyticsDateRangeModal, { DateRangeSelection } from './AnalyticsDateRangeModal';
 import TrafficSourcesComparison, { TrafficAnalyticsData } from './TrafficSourcesComparison';
 
@@ -74,12 +75,14 @@ export type AnalyticsData = {
     topServices: { name: string; bookings: number; priceFrom: number }[];
     loyalty: { totalCards: number; totalStamps: number; lifetimeStamps: number; spinsRedeemed: number; referralRewards: number };
     referrals: { total: number; converted: number; rewarded: number };
-    reviews: { total: number; avgRating: number; ratingDist: Record<number, number>; bySource: Record<string, number> };
+    sourceEarnings: ReturnType<typeof sourceEarnings>;
     weeklyGrowth: Record<string, number>;
     trafficSources?: TrafficAnalyticsData;
     website: WebsiteData;
 };
 
+const dollars = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 0, maximumFractionDigits: 2 });
+const percent = new Intl.NumberFormat('en-US', { style: 'percent', maximumFractionDigits: 1 });
 const DAY_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 
 function formatTs(iso: string, withTime = true) {
@@ -369,7 +372,7 @@ export default function AnalyticsSection({
         label: externalRange ? `${externalRange}D` : '30D',
     });
     const [isDateModalOpen, setIsDateModalOpen] = useState(false);
-    const [activeTab, setActiveTab] = useState<'business' | 'traffic' | 'loyalty' | 'reviews' | 'activity' | 'all'>('business');
+    const [activeTab, setActiveTab] = useState<'business' | 'traffic' | 'loyalty' | 'earnings' | 'activity' | 'all'>('business');
     const [hoveredDay, setHoveredDay] = useState<{ day: string; count: number } | null>(null);
     const [hoveredPvDay, setHoveredPvDay] = useState<{ day: string; count: number } | null>(null);
 
@@ -378,15 +381,16 @@ export default function AnalyticsSection({
         if (onRangeChange && Number.isFinite(days)) {
             onRangeChange(days);
         }
+        setLoading(true);
         setRangeSelection({ type: 'preset', presetKey, label });
     };
 
     const handleCustomRangeApply = (sel: DateRangeSelection) => {
+        setLoading(true);
         setRangeSelection(sel);
     };
 
     useEffect(() => {
-        setLoading(true);
         let query = '';
         if (rangeSelection.type === 'preset') {
             query = `range=${encodeURIComponent(rangeSelection.presetKey || '30d')}`;
@@ -396,13 +400,20 @@ export default function AnalyticsSection({
             query = `range=30d`;
         }
 
-        fetch(`/api/admin/analytics?${query}`)
+        const controller = new AbortController();
+        fetch(`/api/admin/analytics?${query}`, { signal: controller.signal })
             .then((r) => r.json())
             .then((d) => {
                 setData(d);
                 setLoading(false);
             })
-            .catch(() => setLoading(false));
+            .catch(() => {
+                if (!controller.signal.aborted) {
+                    setData(null);
+                    setLoading(false);
+                }
+            });
+        return () => controller.abort();
     }, [rangeSelection]);
 
     if (loading) {
@@ -439,7 +450,7 @@ export default function AnalyticsSection({
 
     if (!data?.meta) return null;
 
-    const { meta, overview, topServices, guestVsMember, byDayOfWeek, bookingsByDay, loyalty, referrals, reviews, weeklyGrowth, website } = data;
+    const { meta, overview, topServices, guestVsMember, byDayOfWeek, bookingsByDay, loyalty, referrals, sourceEarnings: earnings, weeklyGrowth, website } = data;
     const periodSub = rangeSelection.type === 'custom'
         ? rangeSelection.label
         : rangeSelection.presetKey === '1h'
@@ -462,13 +473,12 @@ export default function AnalyticsSection({
     const weekValues = Object.values(weeklyGrowth);
     const maxWeek = Math.max(...weekValues, 1);
     const maxDow = Math.max(...byDayOfWeek, 1);
-    const maxRating = Math.max(...Object.values(reviews.ratingDist), 1);
 
     const memberTotal = guestVsMember.guest + guestVsMember.member || 1;
     const memberPct = Math.round((guestVsMember.member / memberTotal) * 100);
 
     type TabItem = {
-        id: 'business' | 'traffic' | 'loyalty' | 'reviews' | 'activity' | 'all';
+        id: 'business' | 'traffic' | 'loyalty' | 'earnings' | 'activity' | 'all';
         label: string;
         icon: React.ElementType;
         count?: number | string;
@@ -478,7 +488,7 @@ export default function AnalyticsSection({
         { id: 'business', label: 'Business & Revenue', icon: DollarSign, count: overview.totalBookings },
         { id: 'traffic', label: 'Web Traffic & Pulse', icon: Globe, count: website.totalPageViews },
         { id: 'loyalty', label: 'Clients & Loyalty', icon: Sparkles, count: loyalty.totalCards },
-        { id: 'reviews', label: 'Reviews & Reputation', icon: Star, count: reviews.total },
+        { id: 'earnings', label: 'Earnings by Source', icon: TrendingUp },
         { id: 'activity', label: 'Live Visitor Stream', icon: Activity, count: website.recentActivity.length },
         { id: 'all', label: 'Show All Bento', icon: Layers },
     ];
@@ -747,7 +757,7 @@ export default function AnalyticsSection({
                         </div>
 
                         <div style={{ display: 'flex', alignItems: 'flex-end', gap: '3px', height: '80px', padding: '8px 0' }}>
-                            {bookingDayKeys.map((dayKey, i) => {
+                            {bookingDayKeys.map((dayKey) => {
                                 const v = bookingsByDay[dayKey] ?? 0;
                                 const heightPct = maxDay > 0 ? (v / maxDay) * 100 : 0;
                                 const isHovered = hoveredDay?.day === dayKey;
@@ -1302,100 +1312,49 @@ export default function AnalyticsSection({
             )}
 
             {/* ══════════════════════════════════════════════════════════════════════
-               TAB 4: REVIEWS & REPUTATION
+               TAB 4: EARNINGS BY SOURCE
                ══════════════════════════════════════════════════════════════════════ */}
-            {(activeTab === 'reviews' || activeTab === 'all') && (
-                <div style={{ marginBottom: '32px' }}>
+            {(activeTab === 'earnings' || activeTab === 'all') && (
+                <section aria-label="Earnings by source" style={{ marginBottom: '32px' }}>
                     <LiquidSectionHeader
-                        title="Reviews & Studio Reputation"
-                        subtitle="Verified client ratings, star breakdown & feedback channels"
-                        icon={Star}
-                        color="#FFB700"
+                        title="Earnings by Source"
+                        subtitle="Grouped by Client Acquisition Origin for bookings created in the selected dates."
+                        icon={TrendingUp}
+                        color="#00D478"
                     />
-
-                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '16px' }}>
-                        {/* Rating distribution 5 -> 1 */}
-                        <div
-                            style={{
-                                background: 'linear-gradient(135deg, rgba(22, 22, 30, 0.6) 0%, rgba(14, 14, 20, 0.7) 100%)',
-                                backdropFilter: 'blur(24px)',
-                                border: '1px solid rgba(255, 183, 0, 0.18)',
-                                borderRadius: '20px',
-                                padding: '20px',
-                            }}
-                        >
-                            <p style={{ fontFamily: 'Poppins, sans-serif', fontSize: '13px', fontWeight: 600, color: '#fff', marginBottom: '14px' }}>
-                                Rating Breakdown
-                            </p>
-                            {[5, 4, 3, 2, 1].map((r) => {
-                                const count = reviews.ratingDist[r] || 0;
-                                const pct = Math.round((count / maxRating) * 100);
-                                return (
-                                    <div key={r} style={{ display: 'flex', alignItems: 'center', gap: '10px', marginBottom: '8px' }}>
-                                        <div style={{ display: 'flex', alignItems: 'center', gap: '3px', width: '28px' }}>
-                                            <span style={{ fontFamily: 'Poppins, sans-serif', fontSize: '12px', color: '#fff', fontWeight: 600 }}>{r}</span>
-                                            <Star size={10} color="#FFB700" fill="#FFB700" />
-                                        </div>
-                                        <div style={{ flex: 1, height: '6px', background: 'rgba(255,255,255,0.05)', borderRadius: '3px', overflow: 'hidden' }}>
-                                            <div style={{ height: '100%', width: `${pct}%`, background: '#FFB700', borderRadius: '3px' }} />
-                                        </div>
-                                        <span style={{ fontFamily: 'Poppins, sans-serif', fontSize: '11px', color: '#888', width: '28px', textAlign: 'right' }}>
-                                            {count}
-                                        </span>
-                                    </div>
-                                );
-                            })}
-                        </div>
-
-                        {/* Average Score Badge */}
-                        <div
-                            style={{
-                                background: 'linear-gradient(135deg, rgba(22, 22, 30, 0.6) 0%, rgba(14, 14, 20, 0.7) 100%)',
-                                backdropFilter: 'blur(24px)',
-                                border: '1px solid rgba(255, 183, 0, 0.18)',
-                                borderRadius: '20px',
-                                padding: '24px',
-                                display: 'flex',
-                                flexDirection: 'column',
-                                alignItems: 'center',
-                                justifyContent: 'center',
-                                textAlign: 'center',
-                            }}
-                        >
-                            <p style={{ fontFamily: 'Poppins, sans-serif', fontSize: '48px', fontWeight: 900, color: '#FFB700', margin: 0, lineHeight: 1 }}>
-                                {reviews.avgRating}
-                            </p>
-                            <div style={{ display: 'flex', gap: '4px', margin: '8px 0' }}>
-                                {[1, 2, 3, 4, 5].map((s) => (
-                                    <Star key={s} size={16} color="#FFB700" fill="#FFB700" />
-                                ))}
-                            </div>
-                            <p style={{ fontFamily: 'Poppins, sans-serif', fontSize: '12px', color: '#999', margin: 0 }}>
-                                Based on {reviews.total} verified reviews
-                            </p>
-
-                            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', justifyContent: 'center', marginTop: '16px' }}>
-                                {Object.entries(reviews.bySource).map(([src, count]) => (
-                                    <span
-                                        key={src}
-                                        style={{
-                                            fontFamily: 'Poppins, sans-serif',
-                                            fontSize: '11px',
-                                            padding: '4px 10px',
-                                            borderRadius: '12px',
-                                            background: 'rgba(255, 183, 0, 0.12)',
-                                            border: '1px solid rgba(255, 183, 0, 0.25)',
-                                            color: '#FFB700',
-                                            fontWeight: 500,
-                                        }}
-                                    >
-                                        {src}: {count}
-                                    </span>
-                                ))}
-                            </div>
-                        </div>
+                    <LiquidMetricCard
+                        label="Estimated revenue"
+                        value={dollars.format(earnings.totalCents / 100)}
+                        sub={`${earnings.completedBookings} completed ${earnings.completedBookings === 1 ? 'booking' : 'bookings'} · primary service starting price`}
+                        icon={DollarSign}
+                        color="#00D478"
+                    />
+                    <div style={{ marginTop: 12, padding: '16px 20px', borderRadius: 20, border: '1px solid rgba(255,255,255,0.08)', background: 'linear-gradient(135deg, rgba(22,22,30,.6), rgba(14,14,20,.7))' }}>
+                        {earnings.completedBookings === 0 ? (
+                            <p style={{ fontSize: 13, color: '#bbb' }}>No completed bookings in this date range.</p>
+                        ) : (
+                            <ol aria-label="Sources ranked by estimated revenue" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
+                                {earnings.rows.map(row => {
+                                    const share = earnings.totalCents ? row.cents / earnings.totalCents : 0;
+                                    return (
+                                        <li key={row.source} style={{ padding: '9px 0', fontSize: 13 }}>
+                                            <div style={{ display: 'flex', justifyContent: 'space-between', gap: 12, color: '#eee' }}>
+                                                <strong style={{ overflowWrap: 'anywhere' }}>{row.source}</strong>
+                                                <strong>{dollars.format(row.cents / 100)}</strong>
+                                            </div>
+                                            <div style={{ color: '#aaa', fontSize: 11 }}>
+                                                {row.bookings} {row.bookings === 1 ? 'booking' : 'bookings'} · {percent.format(share)} of revenue{row.source === 'Unknown' && ' · No origin selected'}
+                                            </div>
+                                            <div aria-hidden="true" style={{ height: 4, marginTop: 5, borderRadius: 4, background: 'rgba(255,255,255,.07)' }}>
+                                                <div style={{ width: `${share * 100}%`, height: '100%', borderRadius: 4, background: row.source === 'Unknown' ? '#999' : '#00D478' }} />
+                                            </div>
+                                        </li>
+                                    );
+                                })}
+                            </ol>
+                        )}
                     </div>
-                </div>
+                </section>
             )}
 
             {/* ══════════════════════════════════════════════════════════════════════

@@ -1,3 +1,4 @@
+import {withCrm} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { customAlphabet } from 'nanoid';
 import { isAdminRequest } from '@/lib/adminAuth';
@@ -17,7 +18,7 @@ function appOrigin(req: NextRequest): string {
 }
 
 // GET — list recent contract signing invites
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     if (!(await isAdminRequest(req))) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -103,7 +104,7 @@ export async function GET(req: NextRequest) {
 }
 
 // POST — create a new signing link (legacy quick link, or special-events draft with full admin payload)
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     if (!(await isAdminRequest(req))) {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
@@ -189,3 +190,6 @@ export async function POST(req: NextRequest) {
     });
 }
 
+
+export const GET=withCrm(handleGET,{"route":"/api/admin/contracts","method":"GET"});
+export const POST=withCrm(handlePOST,{"route":"/api/admin/contracts","method":"POST"});

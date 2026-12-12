@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/auth';
@@ -11,7 +12,7 @@ export const dynamic = 'force-dynamic';
  * grants a spin if it hasn't been granted yet this year.
  * Supports both NextAuth web sessions and mobile JWT Bearer tokens.
  */
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     try {
         const session = await auth();
         const mobileUser = await getMobileOrWebUser(req, session?.user?.email);
@@ -66,3 +67,5 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ birthdayToday: false, spinGranted: false });
     }
 }
+
+export const POST=withPublicOperation(handlePOST,{"route":"/api/birthday-check","method":"POST"});

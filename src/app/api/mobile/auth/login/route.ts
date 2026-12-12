@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import bcrypt from 'bcryptjs';
 import { prisma } from '@/lib/prisma';
@@ -5,7 +6,7 @@ import { signMobileTokenPair } from '@/lib/mobileAuth';
 import { rateLimit, getClientIp } from '@/lib/rateLimit';
 import { resolveImageUrl } from '@/lib/imageUrl';
 
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     try {
         const rl = rateLimit(getClientIp(req), 'mobile-login', { limit: 10, windowMs: 60 * 60 * 1000 });
         if (!rl.ok) {
@@ -56,3 +57,5 @@ export async function POST(req: NextRequest) {
         return NextResponse.json({ error: 'Internal server error.' }, { status: 500 });
     }
 }
+
+export const POST=withPublicOperation(handlePOST,{"route":"/api/mobile/auth/login","method":"POST"});

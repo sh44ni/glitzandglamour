@@ -212,7 +212,7 @@ export default function SiteFooter() {
             <span>© {new Date().getFullYear()} Glitz &amp; Glamour Studio · San Marcos, CA 92078</span>
             <span aria-hidden="true">·</span>
             <span>
-              Powered by <a href="https://projektsvision.com" rel="nofollow noopener noreferrer" target="_blank">PROJEKTS</a>
+              Powered by <a href="https://projektsvision.com/?utm_source=glitzandglamours.com&utm_medium=referral&utm_campaign=powered_by&utm_content=footer" rel="nofollow noopener noreferrer" target="_blank">PROJEKTS</a>
             </span>
           </div>
 

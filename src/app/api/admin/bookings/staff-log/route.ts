@@ -1,3 +1,4 @@
+import {withCrm} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { isAdminRequest } from '@/lib/adminAuth';
@@ -18,7 +19,7 @@ async function fetchBookingForAdmin(bookingId: string) {
 }
 
 /** POST — append a staff log entry (label + text) for a booking */
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const body = await req.json();
@@ -45,7 +46,7 @@ export async function POST(req: NextRequest) {
 }
 
 /** DELETE — remove a staff log entry */
-export async function DELETE(req: NextRequest) {
+async function handleDELETE(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { searchParams } = new URL(req.url);
@@ -65,3 +66,6 @@ export async function DELETE(req: NextRequest) {
     const booking = await fetchBookingForAdmin(bookingId);
     return NextResponse.json({ booking });
 }
+
+export const POST=withCrm(handlePOST,{"route":"/api/admin/bookings/staff-log","method":"POST"});
+export const DELETE=withCrm(handleDELETE,{"route":"/api/admin/bookings/staff-log","method":"DELETE"});

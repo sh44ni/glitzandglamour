@@ -1,3 +1,4 @@
+import {withPublicOperation} from '@/lib/crm/operation';
 import { NextResponse } from 'next/server';
 import { SignJWT } from 'jose';
 import { prisma } from '@/lib/prisma';
@@ -20,7 +21,7 @@ async function signToken(payload: Record<string, unknown>, expiresInSeconds: num
     .sign(getJwtSecret());
 }
 
-export async function POST(req: Request) {
+async function handlePOST(req: Request) {
   const body = await req.json().catch(() => ({}));
   const code = typeof body?.code === 'string' ? body.code : '';
   if (!code) {
@@ -84,3 +85,5 @@ export async function POST(req: Request) {
   });
 }
 
+
+export const POST=withPublicOperation(handlePOST,{"route":"/api/mobile/auth/exchange","method":"POST"});

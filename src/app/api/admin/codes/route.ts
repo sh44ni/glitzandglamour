@@ -1,10 +1,11 @@
+import {withCrm} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { isAdminRequest } from '@/lib/adminAuth';
 import { validateDiscountCode, redeemDiscountCode } from '@/lib/discountCodes';
 import { prisma } from '@/lib/prisma';
 
 // GET /api/admin/codes — list all discount codes
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { searchParams } = new URL(req.url);
@@ -43,7 +44,7 @@ export async function GET(req: NextRequest) {
 }
 
 // POST /api/admin/codes — validate a code (no side effects)
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { code } = await req.json();
@@ -54,7 +55,7 @@ export async function POST(req: NextRequest) {
 }
 
 // PATCH /api/admin/codes — redeem a code (marks as used)
-export async function PATCH(req: NextRequest) {
+async function handlePATCH(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { code } = await req.json();
@@ -68,3 +69,7 @@ export async function PATCH(req: NextRequest) {
 
     return NextResponse.json({ success: true, message: 'Code redeemed successfully' });
 }
+
+export const GET=withCrm(handleGET,{"route":"/api/admin/codes","method":"GET"});
+export const POST=withCrm(handlePOST,{"route":"/api/admin/codes","method":"POST"});
+export const PATCH=withCrm(handlePATCH,{"route":"/api/admin/codes","method":"PATCH"});

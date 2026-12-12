@@ -1,0 +1,289 @@
+{
+  "specification": "Glitz and Glamour Website Separation and Multiuser CRM Specification",
+  "version": "1.0",
+  "preparedOn": "2026-12-10",
+  "baselineSource": "192013c64f8d9eda62507747bd275b37b6a0cece",
+  "mode": "LOCAL_IMPLEMENTATION_ONLY",
+  "rule": "Local scope is authorized by the December 10 instruction. Each local gate must pass before the next local phase. Deployment, production email, DNS and production verification remain deferred; local passes do not pass rollout gates.",
+  "gates": [
+    {
+      "id": "G0",
+      "phase": "P0",
+      "name": "Baseline and contracts",
+      "dependsOn": [],
+      "status": "LOCAL_PASS_ROLLOUT_PENDING",
+      "evidence": [],
+      "criteria": [
+        "Complete route-method, server-action, consumer, secret, storage and scheduler inventory",
+        "Source, production, DNS and certificates reconciled",
+        "Isolated database restore demonstrated",
+        "Transport, capacity, callback, retention and rollback decisions recorded"
+      ],
+      "local": {
+        "status": "PASS",
+        "verifiedAt": "2026-12-10T16:47:20.108Z",
+        "evidence": "artifacts/crm-local/g0.json"
+      },
+      "rollout": {
+        "status": "NOT_RUN",
+        "requirements": [
+          "Complete route-method, server-action, consumer, secret, storage and scheduler inventory",
+          "Source, production, DNS and certificates reconciled",
+          "Isolated database restore demonstrated",
+          "Transport, capacity, callback, retention and rollback decisions recorded"
+        ]
+      }
+    },
+    {
+      "id": "G1",
+      "phase": "P1",
+      "name": "Workspace and staging",
+      "dependsOn": [
+        "G0"
+      ],
+      "status": "LOCAL_PASS_ROLLOUT_PENDING",
+      "evidence": [],
+      "criteria": [
+        "Independent web and core builds",
+        "Web has no direct database or operational-secret dependency",
+        "Staging cannot mutate production data or send customer notifications",
+        "Existing mobile files and source fixes preserved"
+      ],
+      "local": {
+        "status": "PASS",
+        "verifiedAt": "2026-12-10T16:59:10.252Z",
+        "evidence": "artifacts/crm-local/g1.json"
+      },
+      "rollout": {
+        "status": "NOT_RUN",
+        "requirements": [
+          "Independent web and core builds",
+          "Web has no direct database or operational-secret dependency",
+          "Staging cannot mutate production data or send customer notifications",
+          "Existing mobile files and source fixes preserved"
+        ]
+      }
+    },
+    {
+      "id": "G2",
+      "phase": "P2",
+      "name": "Schema and event foundation",
+      "dependsOn": [
+        "G1"
+      ],
+      "status": "LOCAL_PASS_ROLLOUT_PENDING",
+      "evidence": [],
+      "criteria": [
+        "Additive migrations and compatible rollback rehearsed",
+        "Exactly four pending allowed accounts provisioned idempotently; unlisted legacy staff disabled",
+        "Application DB role cannot modify or delete audit rows",
+        "Audit failure rolls back associated domain changes"
+      ],
+      "local": {
+        "status": "PASS",
+        "verifiedAt": "2026-12-10T17:05:33.324Z",
+        "evidence": "artifacts/crm-local/g2.json"
+      },
+      "rollout": {
+        "status": "NOT_RUN",
+        "requirements": [
+          "Additive migrations and compatible rollback rehearsed",
+          "Exactly four pending allowed accounts provisioned idempotently; unlisted legacy staff disabled",
+          "Application DB role cannot modify or delete audit rows",
+          "Audit failure rolls back associated domain changes"
+        ]
+      }
+    },
+    {
+      "id": "G3",
+      "phase": "P3",
+      "name": "Security email",
+      "dependsOn": [
+        "G2"
+      ],
+      "status": "LOCAL_PASS_ROLLOUT_PENDING",
+      "evidence": [],
+      "criteria": [
+        "Exact noreply-security sender verified with production provider configuration",
+        "Gmail and iCloud authentication and receipt demonstrated",
+        "Delivery failures and stale queued challenges handled correctly",
+        "No codes or credentials in application logs or general activity"
+      ],
+      "local": {
+        "status": "PASS",
+        "verifiedAt": "2026-12-10T17:08:18.476Z",
+        "evidence": "artifacts/crm-local/g3.json"
+      },
+      "rollout": {
+        "status": "NOT_RUN",
+        "requirements": [
+          "Exact noreply-security sender verified with production provider configuration",
+          "Gmail and iCloud authentication and receipt demonstrated",
+          "Delivery failures and stale queued challenges handled correctly",
+          "No codes or credentials in application logs or general activity"
+        ]
+      }
+    },
+    {
+      "id": "G4",
+      "phase": "P4",
+      "name": "Named authentication",
+      "dependsOn": [
+        "G3"
+      ],
+      "status": "LOCAL_PASS_ROLLOUT_PENDING",
+      "evidence": [],
+      "criteria": [
+        "All four accounts pass setup, login, recovery and badge tests",
+        "Unlisted identities and legacy or customer tokens rejected",
+        "Expired, replayed, wrong-purpose and raced grants rejected",
+        "Persistent throttles, CSRF, cookie isolation and immediate session revocation verified"
+      ],
+      "local": {
+        "status": "PASS",
+        "verifiedAt": "2026-12-10T20:51:07.239Z",
+        "evidence": "artifacts/crm-local/g4.json"
+      },
+      "rollout": {
+        "status": "NOT_RUN",
+        "requirements": [
+          "All four accounts pass setup, login, recovery and badge tests",
+          "Unlisted identities and legacy or customer tokens rejected",
+          "Expired, replayed, wrong-purpose and raced grants rejected",
+          "Persistent throttles, CSRF, cookie isolation and immediate session revocation verified"
+        ]
+      }
+    },
+    {
+      "id": "G5",
+      "phase": "P5",
+      "name": "History and concurrent work",
+      "dependsOn": [
+        "G4"
+      ],
+      "status": "LOCAL_PASS_ROLLOUT_PENDING",
+      "evidence": [],
+      "criteria": [
+        "Every inventoried mutation and required sensitive read/export has an event contract",
+        "Record history and global activity use consistent canonical business events",
+        "Attribution cannot be forged; timestamps and timezone display verified",
+        "Concurrent edits, takeover, idempotency and outbox failures behave correctly",
+        "Canonical audit survives eligible entity deletion"
+      ],
+      "local": {
+        "status": "PASS",
+        "verifiedAt": "2026-12-10T20:52:07.024Z",
+        "evidence": "artifacts/crm-local/g5.json"
+      },
+      "rollout": {
+        "status": "NOT_RUN",
+        "requirements": [
+          "Every inventoried mutation and required sensitive read/export has an event contract",
+          "Record history and global activity use consistent canonical business events",
+          "Attribution cannot be forged; timestamps and timezone display verified",
+          "Concurrent edits, takeover, idempotency and outbox failures behave correctly",
+          "Canonical audit survives eligible entity deletion"
+        ]
+      }
+    },
+    {
+      "id": "G6",
+      "phase": "P6",
+      "name": "CRM production separation",
+      "dependsOn": [
+        "G5"
+      ],
+      "status": "LOCAL_PASS_ROLLOUT_PENDING",
+      "evidence": [],
+      "criteria": [
+        "Admin and API VPS DNS, HTTPS and host routing verified",
+        "Two independent allowed accounts including a studio account complete real setup/login; all four setup paths available",
+        "Shared password and legacy cookies no longer authorize any endpoint",
+        "Public hosts cannot expose staff APIs; business smoke checks pass",
+        "Modern named-account backend rollback baseline retained"
+      ],
+      "local": {
+        "status": "PASS",
+        "verifiedAt": "2026-12-10T21:09:44.126Z",
+        "evidence": "artifacts/crm-local/g6.json"
+      },
+      "rollout": {
+        "status": "NOT_RUN",
+        "requirements": [
+          "Admin and API VPS DNS, HTTPS and host routing verified",
+          "Two independent allowed accounts including a studio account complete real setup/login; all four setup paths available",
+          "Shared password and legacy cookies no longer authorize any endpoint",
+          "Public hosts cannot expose staff APIs; business smoke checks pass",
+          "Modern named-account backend rollback baseline retained"
+        ]
+      }
+    },
+    {
+      "id": "G7",
+      "phase": "P7",
+      "name": "Vercel website preview",
+      "dependsOn": [
+        "G6"
+      ],
+      "status": "LOCAL_PASS_ROLLOUT_PENDING",
+      "evidence": [],
+      "criteria": [
+        "Git-connected web build and staging isolation verified",
+        "Public rendering, signed revalidation and no-store private APIs verified",
+        "OAuth, mobile, Wallet, contract and legacy URLs compatible",
+        "Direct 25 MB upload and bounded slow/failing chat tests pass",
+        "Existing SEO and analytics-consent regressions pass",
+        "Modern VPS website fallback and certificates ready"
+      ],
+      "local": {
+        "status": "PASS",
+        "verifiedAt": "2026-12-10T21:19:55.745Z",
+        "evidence": "artifacts/crm-local/g7.json"
+      },
+      "rollout": {
+        "status": "NOT_RUN",
+        "requirements": [
+          "Git-connected web build and staging isolation verified",
+          "Public rendering, signed revalidation and no-store private APIs verified",
+          "OAuth, mobile, Wallet, contract and legacy URLs compatible",
+          "Direct 25 MB upload and bounded slow/failing chat tests pass",
+          "Existing SEO and analytics-consent regressions pass",
+          "Modern VPS website fallback and certificates ready"
+        ]
+      }
+    },
+    {
+      "id": "G8",
+      "phase": "P8",
+      "name": "Public website cutover",
+      "dependsOn": [
+        "G7"
+      ],
+      "status": "NOT_RUN",
+      "evidence": [],
+      "criteria": [
+        "Exact project-assigned Vercel records recorded and applied only to website hosts",
+        "Apex and www serve expected Vercel SHA; admin and API remain on VPS",
+        "Real public-host flows reach the same production data and correct activity actors",
+        "No duplicate operation, lost transcript, cross-user cache leak, callback breakage or duplicate scheduler"
+      ]
+    },
+    {
+      "id": "G9",
+      "phase": "P9",
+      "name": "Observation and handover",
+      "dependsOn": [
+        "G8"
+      ],
+      "status": "NOT_RUN",
+      "evidence": [],
+      "criteria": [
+        "48 hours of normal operation reviewed with no unresolved critical defects",
+        "Provider, queue, authentication, audit and scheduler health evidenced",
+        "Rollback and restore drills meet agreed recovery targets",
+        "Runbooks and retention decisions handed over",
+        "Fallback retirement requires at least seven healthy days and its own readiness check"
+      ]
+    }
+  ]
+}

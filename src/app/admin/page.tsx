@@ -13,6 +13,7 @@ import BookingDetailModal from '@/components/admin/BookingDetailModal';
 import AdminModal, { AdminModalHeader, AdminModalBody } from './AdminModal';
 import { format12h } from '@/lib/formatTime';
 import MarineBallBadge from '@/components/admin/MarineBallBadge';
+import {useCrmSession} from '@/components/admin/CrmSessionProvider';
 
 type Booking = {
     id: string;
@@ -63,8 +64,8 @@ const STATUS_OPTIONS = ['PENDING', 'CONTACTED', 'IN_TALKS', 'CONFIRMED', 'COMPLE
 const statusLabel = (s: string) => (s === 'IN_TALKS' ? 'In Talks' : s.charAt(0) + s.slice(1).toLowerCase());
 
 
-function getGreeting(): string {
-    const hour = new Date().getHours();
+function getGreeting(date:Date): string {
+    const hour = Number(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',hour:'numeric',hourCycle:'h23'}).format(date));
     if (hour < 12) return 'Good morning';
     if (hour < 18) return 'Good afternoon';
     return 'Good evening';
@@ -342,6 +343,7 @@ function DashboardConfirmPanel({
    MAIN ADMIN DASHBOARD
    ────────────────────────────────────────────────────────────────────────── */
 export default function AdminDashboard() {
+    const {user}=useCrmSession();
     const [bookings, setBookings] = useState<Booking[]>([]);
     const [loading, setLoading] = useState(true);
     const [refreshing, setRefreshing] = useState(false);
@@ -350,7 +352,7 @@ export default function AdminDashboard() {
     const [completingBooking, setCompletingBooking] = useState<Booking | null>(null);
     const [inspectBooking, setInspectBooking] = useState<Booking | null>(null);
     const [toast, setToast] = useState<string | null>(null);
-    const [now, setNow] = useState<Date>(new Date());
+    const [now, setNow] = useState<Date|null>(null);
 
     // Expand/collapse controls (limit to 2 by default)
     const [expandedPending, setExpandedPending] = useState(false);
@@ -374,6 +376,7 @@ export default function AdminDashboard() {
 
     useEffect(() => {
         fetchBookings();
+        setNow(new Date());
         const timer = setInterval(() => setNow(new Date()), 60000);
         return () => clearInterval(timer);
     }, []);
@@ -442,12 +445,8 @@ export default function AdminDashboard() {
     };
 
     const todayStr = useMemo(() => {
-        const d = new Date();
-        const year = d.getFullYear();
-        const month = String(d.getMonth() + 1).padStart(2, '0');
-        const day = String(d.getDate()).padStart(2, '0');
-        return `${year}-${month}-${day}`;
-    }, []);
+        return now?new Intl.DateTimeFormat('en-CA',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).format(now):'';
+    }, [now]);
 
     const todaysBookings = useMemo(() => {
         return bookings.filter((b) => b.preferredDate === todayStr);
@@ -573,7 +572,7 @@ export default function AdminDashboard() {
                             gap: '8px',
                         }}
                     >
-                        {getGreeting()}, Jojo <span style={{ fontSize: '22px' }}>✨</span>
+                        {now?getGreeting(now):'Welcome'}, {user?.name||'team'} <span style={{ fontSize: '22px' }}>✨</span>
                     </h1>
                     <p style={{ fontFamily: 'Poppins, sans-serif', color: '#aaa', fontSize: '13px', margin: 0, fontWeight: 400 }}>
                         Welcome to Glitz & Glamour Studio — here's your overview and appointments for today.
@@ -594,10 +593,10 @@ export default function AdminDashboard() {
                         }}
                     >
                         <span style={{ fontFamily: 'Poppins, sans-serif', fontSize: '12px', fontWeight: 600, color: '#fff' }}>
-                            {now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}
+                            {now?.toLocaleDateString('en-US', { timeZone:'America/Los_Angeles',weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })||'Studio date'}
                         </span>
                         <span style={{ fontFamily: 'Poppins, sans-serif', fontSize: '11px', color: '#FF6BA8', fontWeight: 500 }}>
-                            {now.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' })}
+                            {now?.toLocaleTimeString('en-US', {timeZone:'America/Los_Angeles', hour: 'numeric', minute: '2-digit',timeZoneName:'short' })||'Studio time'}
                         </span>
                     </div>
 

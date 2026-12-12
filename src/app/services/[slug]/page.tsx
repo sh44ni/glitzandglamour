@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
-import { notFound, redirect } from 'next/navigation';
-import { prisma } from '@/lib/prisma';
+import { notFound, permanentRedirect } from 'next/navigation';
+import { publicData } from "@/lib/publicData";
 import { SALON_PROVIDER } from '@/lib/schema';
 import {
   getDetailedServiceBySlug,
@@ -102,7 +102,7 @@ export async function generateMetadata({
   // Fallback to database lookup
   // Let database failures return an error, rather than misreporting a valid
   // CMS service as permanently missing during a temporary outage.
-  const svc = await prisma.service.findUnique({
+  const svc = await publicData.service.findUnique({
     where: { slug },
     select: {
       name: true,
@@ -163,7 +163,7 @@ export default async function ServicePage({
   const categoryHub = getServiceCategoryBySlug(slug);
   if (categoryHub) {
     if (slug !== categoryHub.slug) {
-      redirect(`/services/${categoryHub.slug}`);
+      permanentRedirect(`/services/${categoryHub.slug}`);
     }
 
     const canonicalUrl = serviceCanonical(categoryHub.slug);
@@ -296,7 +296,7 @@ export default async function ServicePage({
 
   // If accessed via an alias, permanently redirect to canonical slug
   if (detailed && slug !== detailed.slug) {
-    redirect(`/services/${detailed.slug}`);
+    permanentRedirect(`/services/${detailed.slug}`);
   }
 
   // Only query Prisma if slug is not in static SERVICES_DETAILED catalog
@@ -304,9 +304,9 @@ export default async function ServicePage({
   let relatedDb: any[] = [];
   if (!detailed) {
     try {
-      dbService = await prisma.service.findUnique({ where: { slug } });
+      dbService = await publicData.service.findUnique({ where: { slug } });
       if (dbService?.category) {
-        relatedDb = await prisma.service.findMany({
+        relatedDb = await publicData.service.findMany({
           where: {
             isActive: true,
             category: dbService.category,

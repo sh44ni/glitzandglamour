@@ -1,4 +1,6 @@
 import { S3Client, PutObjectCommand } from '@aws-sdk/client-s3';
+import {localCrm} from '../crm/config';
+import {putFixtureObject} from '../crm/fixtureObject';
 
 function client() {
     const endpoint = process.env.MINIO_ENDPOINT;
@@ -19,6 +21,7 @@ function client() {
 const BUCKET = process.env.MINIO_BUCKET || 'glitz-images';
 
 export async function uploadContractPdf(key: string, pdfBytes: Uint8Array): Promise<void> {
+    if(localCrm())return putFixtureObject(key,pdfBytes,'application/pdf');
     const minio = client();
     if (!minio) {
         throw new Error('File storage is not configured (MinIO env missing).');
@@ -34,6 +37,7 @@ export async function uploadContractPdf(key: string, pdfBytes: Uint8Array): Prom
 }
 
 export async function uploadContractHtmlSnapshot(key: string, html: string): Promise<void> {
+    if(localCrm())return putFixtureObject(key,Buffer.from(html),'text/html; charset=utf-8');
     const minio = client();
     if (!minio) {
         throw new Error('File storage is not configured (MinIO env missing).');

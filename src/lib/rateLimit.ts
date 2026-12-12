@@ -61,6 +61,10 @@ export function rateLimit(
 
 /** Extracts a best-effort IP from a Next.js request. */
 export function getClientIp(req: Request): string {
+    // Only the credentialed website gateway may supply its trusted client-IP
+    // header. The private core's reverse proxy overwrites direct-client headers.
+    const originSecret=process.env.CRM_ORIGIN_SECRET;
+    if(originSecret&&req.headers.get('x-gg-origin')===originSecret){const ip=req.headers.get('x-gg-client-ip');if(ip&&ip.length<80&&/^[a-fA-F0-9:.]+$/.test(ip))return ip;}
     return (
         req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ||
         req.headers.get('x-real-ip') ||

@@ -1,9 +1,10 @@
+import {withCrm} from '@/lib/crm/operation';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { isAdminRequest } from '@/lib/adminAuth';
 
 // GET — List manual blocks, optionally filtered by ?date=YYYY-MM-DD
-export async function GET(req: NextRequest) {
+async function handleGET(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     const { searchParams } = new URL(req.url);
@@ -24,7 +25,7 @@ export async function GET(req: NextRequest) {
 }
 
 // POST — Create a new manual time block
-export async function POST(req: NextRequest) {
+async function handlePOST(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     try {
@@ -57,7 +58,7 @@ export async function POST(req: NextRequest) {
 }
 
 // DELETE — Remove a manual block by ID
-export async function DELETE(req: NextRequest) {
+async function handleDELETE(req: NextRequest) {
     if (!(await isAdminRequest(req))) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
 
     try {
@@ -73,3 +74,7 @@ export async function DELETE(req: NextRequest) {
         return NextResponse.json({ error: 'Failed to delete manual block' }, { status: 500 });
     }
 }
+
+export const GET=withCrm(handleGET,{"route":"/api/admin/manual-blocks","method":"GET"});
+export const POST=withCrm(handlePOST,{"route":"/api/admin/manual-blocks","method":"POST"});
+export const DELETE=withCrm(handleDELETE,{"route":"/api/admin/manual-blocks","method":"DELETE"});

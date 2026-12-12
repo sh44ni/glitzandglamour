@@ -1,14 +1,19 @@
+import type {DeliveryResult} from './crm/securityEmail';
+import {operationContext} from './crm/context';
+import {enqueue} from './crm/outbox';
+import {trackAsync} from './crm/operation';
 import { SignJWT, importPKCS8 } from 'jose';
 
-export async function updateGoogleWalletPass(loyaltyCardId: string, newStampCount: number) {
+async function handleUpdateGoogleWalletPass(loyaltyCardId: string, newStampCount: number):Promise<DeliveryResult> {
+    const context=operationContext.getStore();
+    if(context&&context.action!=='worker.dispatch'){await enqueue('GOOGLE_WALLET',{cardId:loyaltyCardId,stamps:newStampCount},{dedupeKey:context.requestId+':google-wallet:'+loyaltyCardId});return {state:'ACCEPTED',errorCode:'queued_for_worker'};}
     try {
         const clientEmail = process.env.GOOGLE_CLIENT_EMAIL;
         const privateKey = process.env.GOOGLE_PRIVATE_KEY?.replace(/\\n/g, '\n');
         const issuerId = process.env.GOOGLE_ISSUER_ID;
 
         if (!clientEmail || !privateKey || !issuerId) {
-            console.log('Google Wallet credentials missing, skipping update.');
-            return;
+            return {state:'FAILED',errorCode:'wallet_credentials_missing'};
         }
 
         // 1. Create a signed JWT to request an access token
@@ -30,7 +35,7 @@ export async function updateGoogleWalletPass(loyaltyCardId: string, newStampCoun
 
         // 2. Fetch the access token
         const tokenRes = await fetch('https://oauth2.googleapis.com/token', {
-            method: 'POST',
+            method: 'POST', signal:AbortSignal.timeout(15000),
             headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
             body: new URLSearchParams({
                 grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer',
@@ -40,14 +45,13 @@ export async function updateGoogleWalletPass(loyaltyCardId: string, newStampCoun
 
         const tokenData = await tokenRes.json();
         if (!tokenRes.ok || !tokenData.access_token) {
-            console.error('Failed to get Google API token:', tokenData);
-            return;
+            return {state:'FAILED',errorCode:'wallet_token_rejected'};
         }
 
         // Must match the _v6 suffix used in route.ts
         const objectId = `${issuerId}.${loyaltyCardId}_v6`;
         const updateRes = await fetch(`https://walletobjects.googleapis.com/walletobjects/v1/loyaltyObject/${objectId}`, {
-            method: 'PATCH',
+            method: 'PATCH', signal:AbortSignal.timeout(15000),
             headers: {
                 'Authorization': `Bearer ${tokenData.access_token}`,
                 'Content-Type': 'application/json'
@@ -60,13 +64,13 @@ export async function updateGoogleWalletPass(loyaltyCardId: string, newStampCoun
         });
 
         if (!updateRes.ok) {
-            const errBody = await updateRes.text();
-            console.error('Failed to update Google Wallet pass:', errBody);
-            return;
+            return {state:'FAILED',errorCode:'wallet_update_rejected'};
         }
 
-        console.log(`Successfully updated Google Wallet pass for card ${loyaltyCardId} to ${newStampCount} stamps.`);
-    } catch (e: any) {
-        console.error("Error updating Google Wallet pass:", e.message);
+        return {state:'ACCEPTED'};
+    } catch {
+        return {state:'UNKNOWN',errorCode:'wallet_result_unknown'};
     }
 }
+
+export const updateGoogleWalletPass=trackAsync(handleUpdateGoogleWalletPass);

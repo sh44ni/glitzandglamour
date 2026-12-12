@@ -5,6 +5,8 @@
  * Carlsbad, Escondido, Oceanside, Encinitas, San Elijo Hills, Lake San Marcos, and all San Diego County.
  */
 
+import type { ContentText } from '../lib/seo/contentText';
+
 export type DetailedSpecialEvent = {
   slug: string;
   aliases: string[];
@@ -18,17 +20,17 @@ export type DetailedSpecialEvent = {
   targetKeywords: string[];
   h1: string;
   shortDesc: string;
-  overview: string[];
+  overview: ContentText[];
   servicesOffered: { title: string; desc: string }[];
   whatsIncluded: string[];
-  timelineGuide: { step: string; title: string; desc: string }[];
+  timelineGuide: { step: string; title: string; desc: ContentText }[];
   serviceAreas: {
     primary: string;
     cities: string[];
     venues: string[];
   };
   pricingNote: string;
-  faqs: { q: string; a: string }[];
+  faqs: { q: string; a: ContentText }[];
   relatedSlugs: string[];
 };
 
@@ -79,7 +81,7 @@ export const SPECIAL_EVENTS_DETAILED: DetailedSpecialEvent[] = [
       'Your wedding day is one of the most photographed moments of your life. At Glitz & Glamour Studio, our team of professional wedding makeup artists and bridal hair stylists creates timeless, radiant bridal beauty that reflects your personal aesthetic. Whether you envision effortless romantic soft glam, modern boho textures, or a show-stopping full beat with sculpted Hollywood waves, we specialize in high-definition, camera-ready bridal makeup and long-lasting hair architecture designed to stay flawless from your morning first look through the final dance.',
       'Our flagship studio is located at 935 W San Marcos Blvd (Suite 101, San Marcos, CA 92078). Honoring our proud heritage and ongoing clientele from Vista, we serve brides across all of North County San Diego and beyond—including Carlsbad, Oceanside, Escondido, Encinitas, Del Mar, and La Jolla. For brides wanting the ultimate luxury and convenience on their wedding morning, our mobile beauty team travels on-location to your private estate, bridal suite, or resort venue throughout Southern California and Temecula wine country.',
       'We work frequently with brides celebrating at iconic Southern California wedding venues, including Twin Oaks House & Gardens, The Lakehouse Resort at Lake San Marcos, Green Gables Estate, The Vistonian in Vista, Leo Carrillo Ranch and Cape Rey in Carlsbad, Bandy Canyon Ranch in Escondido, and luxury beachfront settings like Darlington House and Scripps Seaside Forum in La Jolla. We understand venue lighting, outdoor ceremony elements, and coastal temperature variations, ensuring your bridal hair and makeup withstand humidity, happy tears, and high-definition photography.',
-      'Every bridal experience begins with a comprehensive consultation and optional in-studio preview trials where we experiment with hair accessories, veil placement, custom lash weights, and lip shades. For complete wedding-week prep, brides also visit our San Marcos studio for wedding-ready manicures and Gel-X sets (/services/nails), dimensional balayage and gloss refreshes (/services/hair), and hydrating pre-wedding facials (/services/facials).',
+      ['Every bridal experience begins with a comprehensive consultation and optional in-studio preview trials where we experiment with hair accessories, veil placement, custom lash weights, and lip shades. For complete wedding-week prep, brides also visit our San Marcos studio for ', { text: 'wedding-ready manicures and Gel-X sets', href: '/services/nails' }, ', ', { text: 'dimensional balayage and gloss refreshes', href: '/services/hair' }, ', and ', { text: 'hydrating pre-wedding facials', href: '/services/facials' }, '.'],
       'We price transparently around your real wedding scope: single formal hair + makeup packages start at $200+ in-studio, while full bridal day-of artistry, trials, and multi-artist bridal party dispatches are custom-quoted per headcount, hair complexity, and venue travel so you never pay for rigid package bloat.',
     ],
     servicesOffered: [
@@ -115,7 +117,7 @@ export const SPECIAL_EVENTS_DETAILED: DetailedSpecialEvent[] = [
     ],
     timelineGuide: [
       { step: 'Step 1', title: 'Inquiry & Availability Check', desc: 'Submit your wedding date, venue location, and party size through our online questionnaire. We confirm availability and send a custom proposal within 24 to 48 hours.' },
-      { step: 'Step 2', title: 'Pre-Wedding Trial & Studio Prep', desc: 'Book your 2-hour bridal preview trial 6 to 12 weeks prior at our San Marcos studio, and schedule wedding-week nails (/services/nails), hair color or glossing (/services/hair), and glow facials (/services/facials).' },
+      { step: 'Step 2', title: 'Pre-Wedding Trial & Studio Prep', desc: ['Book your 2-hour bridal preview trial 6 to 12 weeks prior at our San Marcos studio, and schedule ', {text:'wedding-week nails',href:'/services/nails'}, ', ', {text:'hair color or glossing',href:'/services/hair'}, ', and ', {text:'glow facials',href:'/services/facials'}, '.'] },
       { step: 'Step 3', title: 'Realistic Morning Schedule', desc: 'We map your getting-ready morning backward from your photographer’s first-look call time—allocating 45 minutes per bridesmaid service, 90–120 minutes for the bride, and a 30-minute dress-and-veil touch-up buffer.' },
       { step: 'Step 4', title: 'Wedding Day Dispatch', desc: 'Our mobile team arrives 15 minutes early at your suite or venue with daylight LED lighting and full kits so every guest finishes calmly and on schedule.' },
     ],
@@ -140,7 +142,7 @@ export const SPECIAL_EVENTS_DETAILED: DetailedSpecialEvent[] = [
       },
       {
         q: 'Is a bridal trial included, and can I bundle pre-wedding nails, hair color, and facials?',
-        a: 'In-studio bridal preview trials can be bundled into your wedding proposal or booked separately at our San Marcos salon (935 W San Marcos Blvd). Many brides also schedule wedding Gel-X nails (/services/nails), dimensional balayage or gloss (/services/hair), and hydrating facials (/services/facials) at the same studio during wedding month.',
+        a: ['In-studio bridal preview trials can be bundled into your wedding proposal or booked separately at our San Marcos salon (935 W San Marcos Blvd). Many brides also schedule ', {text:'wedding Gel-X nails',href:'/services/nails'}, ', ', {text:'dimensional balayage or gloss',href:'/services/hair'}, ', and ', {text:'hydrating facials',href:'/services/facials'}, ' at the same studio during wedding month.'],
       },
       {
         q: 'Do you travel on-location for wedding day hair and makeup across San Diego?',
