@@ -87,7 +87,7 @@ export default function PolicyPage() {
                             <PolicyCard num="02.1" tone="gold" title="Appointments" text="A retainer is required to secure your appointment. Walk-ins are not available at this time. Please note that the retainer is non-refundable; however, it will be applied toward your total service amount." />
                             <PolicyCard num="02.2" tone="pink" title="Cancellations & Rescheduling" text="24-hour notice is required to transfer your retainer. No-shows forfeit the retainer and may be required to prepay in full for future bookings." />
                             <PolicyCard num="02.3" tone="mint" title="Late Policy" text="A 10-minute grace period is allowed. After that, a $10 late fee applies. Beyond 15 minutes, your appointment may be canceled." />
-                            <PolicyCard num="02.4" tone="gold" title="Payment" text="Cash, Cash App, and Apple Pay accepted. No refunds once the service is completed." />
+                            <PolicyCard num="02.4" tone="gold" title="Payment" text="Cash, Cash App, Venmo, Zelle and cards accepted. No refunds once the service is completed." />
                             <PolicyCard num="02.5" tone="pink" title="Fixes" text="Must be requested within 48 hours. Fixes due to personal nail care or accidents will have a fee." />
                         </div>
                     </section>
@@ -100,7 +100,7 @@ export default function PolicyPage() {
                             <PolicyCard num="03.3" tone="pink" title="Cancellations" text="Must be made at least 48 hours in advance to transfer your retainer to a future appointment. Last-minute cancellations or no-shows will forfeit the retainer." />
                             <PolicyCard num="03.4" tone="gold" title="Late Policy" text="A 10-minute grace period is allowed. After that, a $15 late fee applies. Beyond 20 minutes, your appointment may be canceled." />
                             <PolicyCard num="03.5" tone="pink" title="Prep" text="Please arrive with clean, dry hair and a makeup-free face. A prep fee may apply if additional work is needed." />
-                            <PolicyCard num="03.6" tone="mint" title="Payment" text="Cash, Cash App, and Apple Pay accepted. No refunds once the service is completed." />
+                            <PolicyCard num="03.6" tone="mint" title="Payment" text="Cash, Cash App, Venmo, Zelle and cards accepted. No refunds once the service is completed." />
                         </div>
                     </section>
 

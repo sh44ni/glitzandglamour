@@ -44,6 +44,7 @@ export type ChatMessageItem = {
   availability?: AvailabilityWidget;
   timestamp?: number;
   agentName?: string;
+  isWelcome?: boolean;
 };
 
 export type PendingAttachment = {

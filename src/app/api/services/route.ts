@@ -2,6 +2,7 @@ import {withPublicOperation} from '@/lib/crm/operation';
 import { NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { resolveImageUrl } from '@/lib/imageUrl';
+import { publicMarineBallService } from '@/lib/marineBall';
 
 const CATEGORY_META: Record<string, { label: string; emoji: string; order: number; imageUrl?: string }> = {
     nails:            { label: 'Nail Services',  emoji: '💅', order: 0 },
@@ -50,10 +51,10 @@ async function handleGET() {
         }
 
         return NextResponse.json({
-            services: services.map(s => ({ ...s, imageUrl: resolveImageUrl(s.imageUrl) ?? s.imageUrl })),
+            services: services.map(s => ({ ...publicMarineBallService(s), imageUrl: resolveImageUrl(s.imageUrl) ?? s.imageUrl })),
             categories: categories.map(c => ({ ...c, imageUrl: resolveImageUrl(c.imageUrl) ?? c.imageUrl })),
         });
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to fetch services' }, { status: 500 });
     }
 }

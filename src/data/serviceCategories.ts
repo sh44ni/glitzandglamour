@@ -77,13 +77,13 @@ export const SERVICE_CATEGORIES: ServiceCategoryHub[] = [
     overview: [
       'Welcome to Glitz & Glamour Studio, a private one-on-one nail salon at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078—right off CA-78 and minutes from CSUSM, Lake San Marcos, and Twin Oaks Valley. Unlike rushed walk-in nail bars, every appointment with licensed artist Jojo is unhurried, appointment-only (walk-ins are not available), and tailored to your natural nail anatomy.',
       'We specialize in Russian manicure dry e-file cuticle refinement (using precision diamond bits for ultra-clean proximal fold work without water soaking), Structured Gel / BIAB rubber-base overlays for natural strength, feather-light Gel-X soft-gel extensions, and sculpted EMA acrylics. Gel-X delivers flexible, odor-free full-cover length that soaks off cleanly, while sculpted acrylic offers maximum rigidity and 2-to-3-week fillability.',
-      'At-a-glance nail menu starting prices: Manicure with Structured Gel / BIAB ($40+), Gel-X Soft-Gel Extensions ($60+), Acrylic Full Set ($65+), Acrylic Fill ($35+), Structural Rebalance ($55+), Soak Off of our studio work ($30+), and Foreign Soak Off ($50+). Nail appointments require 24-hour notice to transfer your retainer, and we accept Cash, Cash App, and Apple Pay with free front-door parking.',
+      'At-a-glance nail menu starting prices: Manicure with Structured Gel / BIAB ($40+), Gel-X Soft-Gel Extensions ($60+), Acrylic Full Set ($65+), Acrylic Fill ($35+), Structural Rebalance ($55+), Soak Off of our studio work ($30+), and Foreign Soak Off ($50+). Nail appointments require 24-hour notice to transfer your retainer, and we accept Cash, Cash App, Venmo, Zelle and cards with free front-door parking.',
     ],
     highlights: [
       'Russian manicure dry e-file cuticle prep for crisp, tight polish margins and up to 3–4 weeks of clean grow-out',
       'Structured Gel (BIAB / rubber-base) manicures ($40+), Gel-X extensions ($60+), and sculpted EMA acrylic full sets ($65+)',
       'Clear maintenance menu: 2-to-3-week fills ($35+), structural rebalances ($55+), and damage-free soak-offs ($30+ studio / $50+ foreign)',
-      'One-on-one private suite with Jojo — appointment-only (no walk-ins) with Cash, Cash App, and Apple Pay accepted',
+      'One-on-one private suite with Jojo — appointment-only (no walk-ins) with Cash, Cash App, Venmo, Zelle and cards accepted',
     ],
     faqs: [
       {
@@ -104,7 +104,7 @@ export const SERVICE_CATEGORIES: ServiceCategoryHub[] = [
       },
       {
         q: 'What payment methods do you accept and where do I park?',
-        a: 'We accept Cash, Cash App, and Apple Pay only. Free on-site parking is available directly in front of our building at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078.',
+        a: 'We accept Cash, Cash App, Venmo, Zelle and cards. Free on-site parking is available directly in front of our building at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078.',
       },
     ],
     relatedBlogs: [
@@ -155,7 +155,7 @@ export const SERVICE_CATEGORIES: ServiceCategoryHub[] = [
     overview: [
       'Unwind in complete privacy with restorative spa pedicures in San Marcos, CA at Glitz & Glamour Studio (935 W San Marcos Blvd, Suite 101, off CA-78 near CSUSM, Lake San Marcos, and Twin Oaks Valley). Every pedicure is performed one-on-one by Jojo in a quiet, spotless suite—never in a crowded row of noisy massage chairs—using hospital-grade disinfection and single-use buffers.',
       'Transparent pedicure starting prices: Classic Foot Soak Detox ($65+) with a warm botanical mineral soak, straight-across nail shaping, cuticle refinement, heel callus smoothing, sugar scrub exfoliation, and hydrating massage; Jelly Hydrating Foot Detox ($75+), where warm translucent plant-extract jelly retains heat four times longer to deeply soften cracked heels; and Acrylic Toes ($45+) for crisp symmetry, broken-nail repair, and sandal-ready durability.',
-      'All pedicure visits are appointment-only (walk-ins are not available), require 24-hour notice to transfer your booking retainer, and accept Cash, Cash App, and Apple Pay with free front-door parking.',
+      'All pedicure visits are appointment-only (walk-ins are not available), require 24-hour notice to transfer your booking retainer, and accept Cash, Cash App, Venmo, Zelle and cards with free front-door parking.',
     ],
     highlights: [
       'Quiet, private one-on-one pedicure suite with hospital-grade sanitation between every guest',
@@ -178,7 +178,7 @@ export const SERVICE_CATEGORIES: ServiceCategoryHub[] = [
       },
       {
         q: 'Are pedicures by appointment only, and what payment types do you take?',
-        a: 'Yes—walk-ins are not available at this time, and all pedicures require 24-hour notice to transfer your retainer. We accept Cash, Cash App, and Apple Pay, with free parking right outside Suite 101.',
+        a: 'Yes—walk-ins are not available at this time, and all pedicures require 24-hour notice to transfer your retainer. We accept Cash, Cash App, Venmo, Zelle and cards, with free parking right outside Suite 101.',
       },
     ],
     relatedBlogs: [
@@ -217,7 +217,7 @@ export const SERVICE_CATEGORIES: ServiceCategoryHub[] = [
     overview: [
       'Experience personalized hair color and precision haircutting at Glitz & Glamour Studio, a private boutique hair salon at 935 W San Marcos Blvd, Suite 101 in San Marcos, CA—just off CA-78 and minutes from CSUSM, Lake San Marcos, and Twin Oaks Valley. Licensed stylist Jojo works one-on-one by appointment only (walk-ins are not available), giving your color formulation, foil placement, and cut undivided attention through your final round-brush blowout.',
       'Transparent hair starting prices: hand-painted Balayage ($380+), full or dimensional Highlights ($380+) with bond-building protection, double-process Vivids ($380+), multi-tonal Creative Color melts ($150+), Solid One-Tone root-to-end color ($120+), Hair Gloss & Toner refreshes ($65+), Women’s Haircuts & Blowouts ($65+), and calm Kids’ Haircuts for girls ($35+) and boys ($35+, ages 12 and under).',
-      'Hair appointments require a non-refundable retainer applied toward your total, at least 48 hours notice to transfer your retainer (10-minute grace period, $15 late fee after, canceled beyond 20 minutes), and payment via Cash, Cash App, or Apple Pay.',
+      'Hair appointments require a non-refundable retainer applied toward your total, at least 48 hours notice to transfer your retainer (10-minute grace period, $15 late fee after, canceled beyond 20 minutes), and payment via Cash, Cash App, Venmo, Zelle or cards.',
     ],
     highlights: [
       'Bond-building lighteners, custom root shadows, and acidic demi-permanent toners included on dimensional blonding sessions',
@@ -240,7 +240,7 @@ export const SERVICE_CATEGORIES: ServiceCategoryHub[] = [
       },
       {
         q: 'What is your hair appointment retainer and cancellation policy?',
-        a: 'A non-refundable retainer applied toward your total secures your time slot. Hair services require at least 48 hours advance notice to transfer your retainer to a future appointment. We allow a 10-minute grace period, after which a $15 late fee applies (appointments may be canceled beyond 20 minutes late). Payment is accepted via Cash, Cash App, and Apple Pay.',
+        a: 'A non-refundable retainer applied toward your total secures your time slot. Hair services require at least 48 hours advance notice to transfer your retainer to a future appointment. We allow a 10-minute grace period, after which a $15 late fee applies (appointments may be canceled beyond 20 minutes late). Payment is accepted via Cash, Cash App, Venmo, Zelle and cards.',
       },
     ],
     relatedBlogs: [
@@ -292,7 +292,7 @@ export const SERVICE_CATEGORIES: ServiceCategoryHub[] = [
     overview: [
       'Enjoy discreet, gentle hair removal at Glitz & Glamour Studio, a private one-on-one waxing studio at 935 W San Marcos Blvd, Suite 101 in San Marcos, CA—conveniently off CA-78 for guests from CSUSM, Lake San Marcos, Twin Oaks Valley, and Vista. Every wax is performed privately by Jojo using skin-friendly elastic hard wax that shrink-wraps hair rather than tugging skin—paired with strict single-use spatulas (zero double-dipping), medical gloves, and soothing botanical post-wax care.',
       'Transparent waxing starting prices: Waxing Services for women—including Female Brazilian & Bikini Waxing—start at $60+, Underarm Waxing at $20+, Sideburns at $15+, Precision Eyebrow Wax & Shaping at $12+, and Upper Lip Waxing at $10+. For safety, we cannot wax clients using Accutane, Retin-A, or other skin-thinning medications.',
-      'Open seven days a week from 9:00 AM to 7:00 PM by appointment only (walk-ins are not available), with 24-hour notice required to transfer your booking retainer and Cash, Cash App, or Apple Pay accepted at checkout.',
+      'Open seven days a week from 9:00 AM to 7:00 PM by appointment only (walk-ins are not available), with 24-hour notice required to transfer your booking retainer and Cash, Cash App, Venmo, Zelle or cards accepted at checkout.',
     ],
     highlights: [
       '100% private suite with Jojo — calm, respectful care for first-time Brazilian waxers and monthly regulars alike',
@@ -315,7 +315,7 @@ export const SERVICE_CATEGORIES: ServiceCategoryHub[] = [
       },
       {
         q: 'How do I book, what payment methods are accepted, and who do I contact with policy questions?',
-        a: 'Every waxing visit is by appointment online (walk-ins are not available), requires 24-hour notice to transfer your retainer, and accepts Cash, Cash App, and Apple Pay only. For specific waxing rescheduling or policy questions, reach Jojo at (760) 290-5910.',
+        a: 'Every waxing visit is by appointment online (walk-ins are not available), requires 24-hour notice to transfer your retainer, and accepts Cash, Cash App, Venmo, Zelle and cards. For specific waxing rescheduling or policy questions, reach Jojo at (760) 290-5910.',
       },
     ],
     relatedBlogs: [
@@ -360,7 +360,7 @@ export const SERVICE_CATEGORIES: ServiceCategoryHub[] = [
     overview: [
       'Reset, clarify, and hydrate your complexion with personalized facials in San Marcos, CA at Glitz & Glamour Studio (935 W San Marcos Blvd, Suite 101, off CA-78 near CSUSM, Lake San Marcos, and Twin Oaks Valley). In a quiet, private treatment room, Jojo tailors every cleanser, enzyme, mask, and serum to your skin barrier—whether you are clearing congestion, calming dryness, or prepping luminous skin ahead of an event.',
       'Transparent facial starting prices: 30-minute Express Mini Facial ($30+) for instant lunch-break radiance, 60-minute Custom Basic Facial ($75+) with warm steam and lymphatic massage, 75-minute Deep Cleansing + Extraction Facial ($85+) with ultrasonic scrubbing and high-frequency therapy, and 75-minute Anti-Aging & Enzyme Facial ($100+) with fruit enzymes, firming peptides, and red LED rejuvenation.',
-      'Please pause Retin-A/retinoids, AHAs, and BHAs for 3–5 days beforehand (certain peels and active treatments cannot be performed while taking Accutane). All facials are appointment-only (walk-ins are not available), require 24-hour notice to transfer your retainer, and accept Cash, Cash App, and Apple Pay with free front-door parking.',
+      'Please pause Retin-A/retinoids, AHAs, and BHAs for 3–5 days beforehand (certain peels and active treatments cannot be performed while taking Accutane). All facials are appointment-only (walk-ins are not available), require 24-hour notice to transfer your retainer, and accept Cash, Cash App, Venmo, Zelle and cards with free front-door parking.',
     ],
     highlights: [
       'Four targeted treatments from $30+ express glow resets to $85+ pore extractions and $100+ enzyme resurfacing',
@@ -383,7 +383,7 @@ export const SERVICE_CATEGORIES: ServiceCategoryHub[] = [
       },
       {
         q: 'Are facials by appointment only and what payments do you accept?',
-        a: 'Yes, all facials are booked by appointment (walk-ins are not available), require 24-hour notice to transfer your retainer, and accept Cash, Cash App, and Apple Pay only. For any facial rescheduling or policy questions, call or text Jojo at (760) 290-5910.',
+        a: 'Yes, all facials are booked by appointment (walk-ins are not available), require 24-hour notice to transfer your retainer, and accept Cash, Cash App, Venmo, Zelle and cards. For any facial rescheduling or policy questions, call or text Jojo at (760) 290-5910.',
       },
     ],
     relatedBlogs: [

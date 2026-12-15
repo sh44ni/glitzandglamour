@@ -17,6 +17,12 @@ for (const s of SERVICES_DETAILED) {
     }
 }
 
+/** Whether a service's duration is known without using the legacy default. */
+export function hasKnownServiceDuration(service: { id?: string; slug?: string | null; name?: string; durationMins?: number | null }): boolean {
+    if (typeof service.durationMins === 'number' && service.durationMins > 0) return true;
+    return [service.id, service.slug, service.name].some(key => !!key && DURATION_BY_KEY.has(key.toLowerCase()));
+}
+
 export function getServiceDurationMins(
     service?: { id?: string; slug?: string | null; name?: string; durationMins?: number | null } | null,
     additionalServiceIds?: string | null
@@ -108,8 +114,7 @@ export function addDaysYmd(ymd: string, deltaDays: number): string {
     return `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')}`;
 }
 
-export function getPacificNow(): { today: string; currentMinutes: number } {
-    const now = new Date();
+export function getPacificNow(now = new Date()): { today: string; currentMinutes: number } {
     const parts = new Intl.DateTimeFormat('en-US', {
         timeZone: 'America/Los_Angeles',
         year: 'numeric',
@@ -213,7 +218,8 @@ function findOccupiedConflict(
 function addScheduleWindows(
     schedObj: Record<string, { date?: string; time?: string }> | null | undefined,
     targetDate: string,
-    occupiedWindows: OccupiedWindow[]
+    occupiedWindows: OccupiedWindow[],
+    durationFor: (key: string) => number | null,
 ): boolean {
     if (!schedObj || typeof schedObj !== 'object') return false;
     let matchedAny = false;
@@ -221,10 +227,10 @@ function addScheduleWindows(
         if (normalizeDateYmd(sched?.date) === targetDate && sched?.time) {
             const startMin = timeToMinutes(sched.time);
             if (startMin >= 0) {
-                const dur = DURATION_BY_KEY.get(svcKey.toLowerCase()) || DEFAULT_BOOKING_DURATION_MINS;
+                const dur = durationFor(svcKey);
                 occupiedWindows.push({
                     start: startMin,
-                    end: startMin + dur,
+                    end: dur ? startMin + dur : Math.max(DAY_END, startMin + DEFAULT_BOOKING_DURATION_MINS),
                     source: 'booking',
                     label: 'Already Booked',
                 });
@@ -311,6 +317,33 @@ async function computeDayAvailability(
         },
     });
 
+    const keys = new Set<string>();
+    const addScheduledKeys = (value: unknown) => {
+        if (!value || typeof value !== 'object' || Array.isArray(value)) return;
+        for (const [id, entry] of Object.entries(value as Record<string, { date?: string }>)) {
+            if (normalizeDateYmd(entry?.date) === date) keys.add(id);
+        }
+    };
+    for (const b of directBookings) {
+        for (const id of (b.additionalServiceIds || '').split(',')) if (id.trim()) keys.add(id.trim());
+        addScheduledKeys(b.serviceSchedules);
+    }
+    for (const b of multiScheduleBookings) {
+        addScheduledKeys(b.serviceSchedules);
+    }
+    const keyList = [...keys];
+    const relatedServices = keyList.length ? await prisma.service.findMany({
+        where: { OR: [{ id: { in: keyList } }, { slug: { in: keyList } }] },
+        select: { id: true, slug: true, name: true, durationMins: true },
+    }) : [];
+    const knownDurations = new Map<string, number>();
+    for (const service of relatedServices) {
+        if (!hasKnownServiceDuration(service)) continue;
+        const duration = getServiceDurationMins(service);
+        knownDurations.set(service.id.toLowerCase(), duration);
+        if (service.slug) knownDurations.set(service.slug.toLowerCase(), duration);
+    }
+    const durationFor = (key: string) => knownDurations.get(key.toLowerCase()) || DURATION_BY_KEY.get(key.toLowerCase()) || null;
     const occupiedWindows: OccupiedWindow[] = [];
 
     for (const b of directBookings) {
@@ -318,12 +351,15 @@ async function computeDayAvailability(
             ? (b.serviceSchedules as Record<string, { date?: string; time?: string }>)
             : null;
         if (schedObj && Object.keys(schedObj).length > 0) {
-            if (addScheduleWindows(schedObj, date, occupiedWindows)) continue;
+            if (addScheduleWindows(schedObj, date, occupiedWindows, durationFor) && schedObj[b.serviceId]) continue;
         }
 
         const startMin = timeToMinutes(b.preferredTime);
         if (startMin >= 0) {
-            const duration = getServiceDurationMins(b.service, b.additionalServiceIds);
+            const extras = (b.additionalServiceIds || '').split(',').map(id => id.trim()).filter(Boolean);
+            const extraDurations = extras.map(durationFor);
+            const unknownDuration = !hasKnownServiceDuration(b.service) || extraDurations.some(duration => duration === null);
+            const duration = unknownDuration ? Math.max(DAY_END - startMin, DEFAULT_BOOKING_DURATION_MINS) : getServiceDurationMins(b.service) + extraDurations.reduce<number>((sum, value) => sum + (value || 0), 0);
             occupiedWindows.push({
                 start: startMin,
                 end: startMin + duration,
@@ -337,7 +373,7 @@ async function computeDayAvailability(
         const schedObj = mb.serviceSchedules && typeof mb.serviceSchedules === 'object'
             ? (mb.serviceSchedules as Record<string, { date?: string; time?: string }>)
             : null;
-        addScheduleWindows(schedObj, date, occupiedWindows);
+        addScheduleWindows(schedObj, date, occupiedWindows, durationFor);
     }
 
     // 3. Manual time blocks set by the owner in Admin Calendar
@@ -389,6 +425,10 @@ async function computeDayAvailability(
                     reason: 'past',
                     label: 'Passed',
                 });
+                continue;
+            }
+            if (mins + checkSpan > DAY_END) {
+                items.push({ time: timeLabel, minutes: mins, available: false, reason: 'blocked', label: 'Not enough time before closing' });
                 continue;
             }
             const directOverlap = Boolean(findOccupiedConflict(mins, stepMins, mergedOccupied));
@@ -598,6 +638,14 @@ export async function checkSlotAvailable(
     }
 
     const checkSpan = durationMins && durationMins > 0 ? durationMins : 30;
+    if (reqMins + checkSpan > DAY_END) {
+        return {
+            ok: false,
+            normalizedTime,
+            reason: 'This service would finish after our 7:00 PM closing time. Please choose an earlier time.',
+            dayAvailability,
+        };
+    }
     const conflict = findOccupiedConflict(reqMins, checkSpan, mergedOccupied);
     if (conflict) {
         const conflictWindow = `${minutesToTime12(conflict.start)} – ${minutesToTime12(conflict.end)}`;

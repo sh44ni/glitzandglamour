@@ -130,7 +130,7 @@ export const FALLBACK_BLOGS: Record<string, FallbackBlog> = {
 
   <h3>How much does bridal hair and makeup cost?</h3>
   <p>
-    Single formal hair and makeup packages start at $200+ in-studio, while full wedding day bridal artistry, trials, and multi-artist bridal party dispatches are custom-quoted based on party headcount, extension work, and venue travel. Visit our <a href="/special-events/weddings-bridal">Weddings &amp; Bridal page</a> to request an itemized proposal within 24 to 48 hours.
+    Special-occasion hair and makeup starts around $185, while full wedding day bridal artistry, trials, and multi-artist bridal party dispatches are custom-quoted based on party headcount, extension work, and venue travel. Visit our <a href="/special-events/weddings-bridal">Weddings &amp; Bridal page</a> to request an itemized proposal within 24 to 48 hours.
   </p>
 
   <h3>Can your team style large bridal parties on-location on wedding morning?</h3>
@@ -899,7 +899,7 @@ export const FALLBACK_BLOGS: Record<string, FallbackBlog> = {
 
   <h3>How do I book my nail or pedicure appointment, and what payments are accepted?</h3>
   <p>
-    You can <a href="/book">book online 24/7</a> or call (760) 290-5910 (walk-ins are not available at this time). Our studio accepts Cash, Cash App, and Apple Pay, with a 24-hour notice requirement to transfer appointment retainers. Please arrive five minutes early for easy doorstep parking at 935 W San Marcos Blvd, Suite 101 so your manicure or pedicure starts calmly right on schedule.
+    You can <a href="/book">book online 24/7</a> or call (760) 290-5910 (walk-ins are not available at this time). Our studio accepts Cash, Cash App, Venmo, Zelle and cards, with a 24-hour notice requirement to transfer appointment retainers. Please arrive five minutes early for easy doorstep parking at 935 W San Marcos Blvd, Suite 101 so your manicure or pedicure starts calmly right on schedule.
   </p>
 </div>
     `,

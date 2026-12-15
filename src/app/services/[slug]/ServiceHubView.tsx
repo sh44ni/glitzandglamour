@@ -227,7 +227,7 @@ export default function ServiceHubView({ hub }: { hub: HubProps }) {
             <span>Private San Marcos Studio Experience &amp; Booking Standards</span>
           </h2>
           <p className="sp-p">
-            Every {hub.name.toLowerCase()} appointment at 935 W San Marcos Blvd, Suite 101 is dedicated one-on-one to a single guest in our private North County suite, with free on-site parking just off Highway 78. Hospital-grade disinfection, transparent upfront quote confirmation, Cash / Cash App / Apple Pay acceptance, digital{' '}
+            Every {hub.name.toLowerCase()} appointment at 935 W San Marcos Blvd, Suite 101 is dedicated one-on-one to a single guest in our private North County suite, with free on-site parking just off Highway 78. Hospital-grade disinfection, transparent upfront quote confirmation, Cash, Cash App, Venmo, Zelle and card acceptance, digital{' '}
             <Link href="/card" className="sp-inline-link">VIP Loyalty Card</Link> stamps on every visit, and flexible rescheduling under our{' '}
             <Link href="/policy" className="sp-inline-link">Studio Policies</Link> come standard.
           </p>

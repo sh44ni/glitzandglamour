@@ -1,8 +1,10 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
+import { useState } from 'react';
 import { useTranslation } from '@/lib/i18n';
-import { SiVenmo, SiZelle, SiSquare } from 'react-icons/si';
+import { SiVenmo, SiZelle, SiSquare, SiCashapp } from 'react-icons/si';
+import { Banknote } from 'lucide-react';
 
 const SERVICES_LINKS: [string, string][] = [
   ['/services', 'All Services & Prices'],
@@ -45,6 +47,7 @@ const HIDDEN_PREFIXES = ['/admin', '/sign'];
 export default function SiteFooter() {
   const { t } = useTranslation();
   const pathname = usePathname();
+  const [zelleCopied, setZelleCopied] = useState(false);
 
   // Hide footer on admin and signing pages
   if (HIDDEN_PREFIXES.some(p => pathname.startsWith(p))) return null;
@@ -188,23 +191,17 @@ export default function SiteFooter() {
         <div className="footer-payments-bar">
           <div className="footer-payments" aria-label="Accepted payment methods">
             <span className="footer-pay-label" aria-hidden="true">Accepted In-Studio:</span>
-            <div className="footer-pay-chip">
-              <span className="footer-pay-dot is-cash" aria-hidden="true" />
-              Cash
-            </div>
-            <div className="footer-pay-chip">
-              <span className="footer-pay-dot is-cashapp" aria-hidden="true" />
-              Cash App ($glitzandglamours)
-            </div>
-            <div className="footer-pay-chip">
-              <SiVenmo aria-hidden="true" /> Venmo @glitzandglamours
-            </div>
-            <div className="footer-pay-chip">
-              <SiZelle aria-hidden="true" /> Zelle (760) 290-5910
-            </div>
-            <div className="footer-pay-chip">
-              <SiSquare aria-hidden="true" /> Square Credit/Debit Cards
-            </div>
+            <details className="footer-payment-detail">
+              <summary className="footer-pay-chip"><Banknote size={15} aria-hidden="true" /> Cash</summary>
+              <div className="footer-payment-popover">Cash is accepted at the studio.</div>
+            </details>
+            <a className="footer-pay-chip" href="https://cash.app/$glitzandglamours" target="_blank" rel="noopener noreferrer"><SiCashapp aria-hidden="true" /> Cash App</a>
+            <a className="footer-pay-chip" href="https://venmo.com/glitzandglamours" target="_blank" rel="noopener noreferrer"><SiVenmo aria-hidden="true" /> Venmo</a>
+            <details className="footer-payment-detail footer-zelle">
+              <summary className="footer-pay-chip"><SiZelle aria-hidden="true" /> Zelle</summary>
+              <div className="footer-payment-popover">Send with your bank’s Zelle service to <a href="tel:+17602905910">(760) 290-5910</a>. <button type="button" onClick={() => { void navigator.clipboard.writeText('7602905910').then(() => setZelleCopied(true)).catch(() => setZelleCopied(false)); }}>{zelleCopied ? 'Copied' : 'Copy number'}</button></div>
+            </details>
+            <span className="footer-pay-chip" role="img" aria-label="Square credit and debit cards accepted" title="Square credit and debit cards"><SiSquare aria-hidden="true" /></span>
           </div>
 
           <div className="footer-hours-pill">

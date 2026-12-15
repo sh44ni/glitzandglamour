@@ -82,7 +82,7 @@ export const SPECIAL_EVENTS_DETAILED: DetailedSpecialEvent[] = [
       'Our flagship studio is located at 935 W San Marcos Blvd (Suite 101, San Marcos, CA 92078). Honoring our proud heritage and ongoing clientele from Vista, we serve brides across all of North County San Diego and beyond—including Carlsbad, Oceanside, Escondido, Encinitas, Del Mar, and La Jolla. For brides wanting the ultimate luxury and convenience on their wedding morning, our mobile beauty team travels on-location to your private estate, bridal suite, or resort venue throughout Southern California and Temecula wine country.',
       'We work frequently with brides celebrating at iconic Southern California wedding venues, including Twin Oaks House & Gardens, The Lakehouse Resort at Lake San Marcos, Green Gables Estate, The Vistonian in Vista, Leo Carrillo Ranch and Cape Rey in Carlsbad, Bandy Canyon Ranch in Escondido, and luxury beachfront settings like Darlington House and Scripps Seaside Forum in La Jolla. We understand venue lighting, outdoor ceremony elements, and coastal temperature variations, ensuring your bridal hair and makeup withstand humidity, happy tears, and high-definition photography.',
       ['Every bridal experience begins with a comprehensive consultation and optional in-studio preview trials where we experiment with hair accessories, veil placement, custom lash weights, and lip shades. For complete wedding-week prep, brides also visit our San Marcos studio for ', { text: 'wedding-ready manicures and Gel-X sets', href: '/services/nails' }, ', ', { text: 'dimensional balayage and gloss refreshes', href: '/services/hair' }, ', and ', { text: 'hydrating pre-wedding facials', href: '/services/facials' }, '.'],
-      'We price transparently around your real wedding scope: single formal hair + makeup packages start at $200+ in-studio, while full bridal day-of artistry, trials, and multi-artist bridal party dispatches are custom-quoted per headcount, hair complexity, and venue travel so you never pay for rigid package bloat.',
+      'We price transparently around your real wedding scope: special-occasion hair + makeup starts around $185, while full bridal day-of artistry, trials, and multi-artist bridal party dispatches are custom-quoted per headcount, hair complexity, and venue travel so you never pay for rigid package bloat.',
     ],
     servicesOffered: [
       {
@@ -126,11 +126,11 @@ export const SPECIAL_EVENTS_DETAILED: DetailedSpecialEvent[] = [
       cities: ['San Marcos', 'Vista', 'Carlsbad', 'Escondido', 'Oceanside', 'Encinitas', 'La Jolla', 'San Elijo Hills', 'Rancho Santa Fe', 'Del Mar', 'Fallbrook', 'Temecula'],
       venues: ['Twin Oaks House & Gardens', 'The Lakehouse Resort', 'Green Gables Estate', 'The Vistonian', 'Leo Carrillo Ranch', 'Cape Rey Carlsbad', 'Darlington House La Jolla', 'Scripps Seaside Forum', 'Bandy Canyon Ranch', 'Shadowridge Golf Club'],
     },
-    pricingNote: 'Single formal hair + makeup starts at $200+ in-studio; bridal trials, day-of couture bridal glam, and multi-artist bridal parties receive itemized custom proposals tailored to headcount, extensions, and venue mileage with zero surprise fees.',
+    pricingNote: 'Special-occasion hair + makeup starts around $185; bridal trials, day-of couture bridal glam, and multi-artist bridal parties receive itemized custom proposals tailored to headcount, extensions, and venue mileage with zero surprise fees.',
     faqs: [
       {
         q: 'How much does wedding hair and makeup cost in San Diego?',
-        a: 'While single formal hair + makeup appointments start at $200+ in our San Marcos studio, full bridal hair and makeup investments are custom-quoted based on bridal party headcount, whether an in-studio trial is included, clip-in extension blending, and on-location travel distance. We send itemized proposals within 24 to 48 hours with zero surprise add-ons.',
+        a: 'While special-occasion hair + makeup starts around $185, full bridal hair and makeup investments are custom-quoted based on bridal party headcount, whether an in-studio trial is included, clip-in extension blending, and on-location travel distance. We send itemized proposals within 24 to 48 hours with zero surprise add-ons.',
       },
       {
         q: 'How do you structure a realistic wedding morning hair and makeup timeline?',
@@ -490,7 +490,7 @@ export const SPECIAL_EVENTS_DETAILED: DetailedSpecialEvent[] = [
     overview: [
       'Celebrate the Marine Corps Birthday Ball looking effortlessly poised from cocktail hour and formal ceremony portraits through the last dance. Located just 20 to 25 minutes from Camp Pendleton’s Oceanside and San Luis Rey gates via CA-76 and CA-78, Glitz & Glamour Studio (935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078) specializes in formal evening glam for female Marines, spouses, dates, and ball guests across North County San Diego.',
       'Dress blues, evening gowns, indoor ballroom spotlights, and flash photography call for far more staying power than an everyday salon appointment. Our artists build humidity-resistant, zero-flashback HD complexions paired with tear-proof eye definition, tailored false lashes, and structured updos or Hollywood waves anchored to hold comfortably past midnight.',
-      'Book our dedicated Marine Ball / Formal Event Hair + Makeup appointment online starting at $200 for one-on-one in-studio styling, or request a custom quote for back-to-back friend slots or hotel-suite team travel near Camp Pendleton, Oceanside, Vista, and Carlsbad.',
+      'Book our dedicated Marine Ball hair + makeup appointment online starting at $200 for one-on-one in-studio styling, or request a custom quote for back-to-back friend slots or hotel-suite team travel near Camp Pendleton, Oceanside, Vista, and Carlsbad.',
     ],
     servicesOffered: [
       {
@@ -559,11 +559,11 @@ export const SPECIAL_EVENTS_DETAILED: DetailedSpecialEvent[] = [
       ],
     },
     pricingNote:
-      'Dedicated in-studio Marine Ball / Formal Event Hair + Makeup starts at $200. Final quotes for clip-in extensions, intricate updo complexity, group appointments, or on-location travel are confirmed directly by Jojo at (760) 290-5910.',
+      'Dedicated in-studio Marine Ball hair + makeup starts at $200. Final quotes for clip-in extensions, intricate updo complexity, group appointments, or on-location travel are confirmed directly by Jojo at (760) 290-5910.',
     faqs: [
       {
         q: 'How much is Marine Corps Ball hair and makeup?',
-        a: 'Our dedicated Marine Ball / Formal Event Hair + Makeup appointment starts at $200 in our San Marcos studio. Final pricing for extra hair length, clip-in extension blending, intricate pinned updos, group bookings, or on-location requests is confirmed directly by Jojo at (760) 290-5910.',
+        a: 'Our dedicated Marine Ball hair + makeup appointment starts at $200 in our San Marcos studio. Final pricing for extra hair length, clip-in extension blending, intricate pinned updos, group bookings, or on-location requests is confirmed directly by Jojo at (760) 290-5910.',
       },
       {
         q: 'How close is Glitz & Glamour Studio to Camp Pendleton?',

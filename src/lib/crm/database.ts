@@ -14,10 +14,18 @@ function fallback():OperationContext{return {actor:{type:'SYSTEM_JOB',name:'Back
 export async function atomic<T>(work:(client:DbClient)=>Promise<T>,options?:{isolationLevel?:Prisma.TransactionIsolationLevel;timeout?:number}):Promise<T>{
   const context=operationContext.getStore()||fallback();
   if(context.tx)return work(context.tx);
-  return basePrisma.$transaction(async tx=>{
+  const previousBooking=context.committed?.booking;
+  try{return await basePrisma.$transaction(async tx=>{
     await tx.$queryRaw`SELECT set_config('crm.actor',${JSON.stringify(context.actor)},true), set_config('crm.request_id',${context.requestId},true), set_config('crm.action',${context.action},true)`;
     return operationContext.run({...context,tx},()=>work(tx));
   },{maxWait:5000,timeout:options?.timeout||15_000,isolationLevel:options?.isolationLevel});
+  }catch(error){
+    // A serialization failure definitively rolls back the transaction. For an
+    // ambiguous connection failure retain the booking reference so the public
+    // operation can attempt saved-booking recovery instead of inviting a retry.
+    if(context.committed&&error&&typeof error==='object'&&'code' in error&&error.code==='P2034')context.committed.booking=previousBooking;
+    throw error;
+  }
 }
 async function invoke(client:DbClient,model:string,method:string,args:unknown[]):Promise<unknown>{
   const delegate=(client as unknown as Record<string,Record<string,(...a:unknown[])=>Promise<unknown>>>)[model];

@@ -4,14 +4,18 @@ import { prisma } from '@/lib/prisma';
 import { auth } from '@/auth';
 import { rateLimit, getClientIp } from '@/lib/rateLimit';
 import {
-    TOOL_DEFINITIONS,
+    selectKittyTools,
     executeTool,
+    bookingConfirmation,
     type AttributionSavedData,
     type AvailabilityWidgetData,
     type BookingCardData,
 } from '@/lib/chatTools';
-import { policyPromptBlock } from '@/lib/studioPolicies';
-import { getPacificNow, minutesToTime12 } from '@/lib/availability';
+import { POLICY_FACTS } from '@/lib/studioPolicies';
+import { getPacificNow, timeToMinutes } from '@/lib/availability';
+import { getSystemPrompt } from '@/lib/kittyPrompt';
+import { calendarReply, claimsAvailability, explicitlyRequestedDate, explicitServiceId, isExplicitBookingConfirmation, matchingExplicitServiceIds, mentionsAvailability, requestsMultipleServiceCategories } from '@/lib/kittyGuard';
+import { publicMarineBallService } from '@/lib/marineBall';
 import { getMobileOrWebUser } from '@/lib/mobileAuth';
 import {mayReadImage,readImage} from '@/lib/crm/media';
 import {operationContext} from '@/lib/crm/context';
@@ -21,7 +25,7 @@ import {
     sanitizeChatAttachments,
 } from '@/lib/kittyEmotes';
 
-// Kitty is pinned to Claude Sonnet 5.5; tools/check-faq-policy.mjs fails if this changes.
+// Keep a tested default while allowing the protected environment to select a model.
 const KITTY_MODEL = 'claude-sonnet-5-5';
 
 // ── Quick reply suggestions based on context ────────────────────────
@@ -31,6 +35,7 @@ function getQuickReplies(
     reply: string,
     hasBookingCard: boolean,
     toolsUsed: Set<string>,
+    availabilityWidget?: AvailabilityWidgetData,
 ): QuickReply[] {
     const lower = reply.toLowerCase();
 
@@ -56,14 +61,6 @@ function getQuickReplies(
         ];
     }
 
-    // After showing services
-    if (toolsUsed.has('get_services')) {
-        return [
-            { label: '📅 Book Now', message: "I'd like to book an appointment" },
-            { label: '🕐 Check Availability', message: 'What times are available?' },
-        ];
-    }
-
     // After human transfer
     if (toolsUsed.has('transfer_to_human')) {
         return [
@@ -73,9 +70,24 @@ function getQuickReplies(
 
     // After availability check
     if (toolsUsed.has('check_availability')) {
+        return availabilityWidget?.available
+            ? [{ label: '📅 Different Date', message: 'Can I check a different date?' }]
+            : [];
+    }
+
+    if (lower.includes('which would you like to explore')) {
         return [
-            { label: '✅ Book This Date', message: "I'd like to book on that date" },
-            { label: '📅 Different Date', message: 'Can I check a different date?' },
+            { label: 'Nails & pedicures', message: 'Tell me about nail and pedicure services' },
+            { label: 'Hair', message: 'Tell me about hair services' },
+            { label: 'Special events', message: 'Tell me about special event services' },
+        ];
+    }
+
+    // After showing services
+    if (toolsUsed.has('get_services')) {
+        return [
+            { label: '📅 Book Now', message: "I'd like to book an appointment" },
+            { label: '🕐 Check Availability', message: 'What times are available?' },
         ];
     }
 
@@ -157,98 +169,6 @@ function getQuickReplies(
     return [];
 }
 
-// ── System prompt ────────────────────────────────────────────────────
-function getSystemPrompt(userName?: string | null): string {
-    const now = new Date();
-    const { today, currentMinutes } = getPacificNow();
-    const dateStr = now.toLocaleDateString('en-US', {
-        timeZone: 'America/Los_Angeles',
-        weekday: 'long',
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-    });
-    const timeStr = minutesToTime12(currentMinutes);
-
-    return `You are Hello Kitty 2.0 🐱✨, the cute, super fast, and helpful VIP assistant for Glitz & Glamour Studio!
-CURRENT DATE & TIME (Pacific): ${dateStr} (${today}) at ${timeStr}
-
-${userName ? `You're chatting with ${userName}. Use their name naturally! 💕` : "Be warm and welcoming!"}
-
-═══════════════════════════════════════════
-VERIFIED STUDIO FACTS (USE DIRECTLY — NEVER CALL TOOLS FOR THESE)
-═══════════════════════════════════════════
-• Location: 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078 (North County San Diego). We moved here from Vista — Vista is permanently closed.
-• Artist & Owner: Jojo — Call/Text: (760) 290-5910 | Email: info@glitzandglamours.com | Web: https://www.glitzandglamours.com
-• Family & Team: Lava is Jojo's husband (helps with tech & studio), Jayden is their son. Jojo is bilingual (English & Spanish).
-• Operating Hours: Monday–Sunday, 9:00 AM to 7:00 PM. Open 7 days a week by appointment.
-${policyPromptBlock()}
-• VIP Loyalty Stamp Card: 1 stamp per visit. 10 stamps = FREE full nail set ($65 value). Digital pass on Apple Wallet & Google Wallet (https://www.glitzandglamours.com/card). Free birthday month gift.
-• Special Events & Luxury Mobile Glam:
-  - In-Studio (San Marcos salon) & On-Location Mobile Service (we travel with full kit, lighting & chairs across San Diego County & Temecula).
-  - 1. Weddings & Bridal Glam: In-studio 2-hour trials, wedding day bride, bridal party (bridesmaids, maid of honor, moms), groom grooming, custom mink lashes, veil pinning & touch-up kit. (https://www.glitzandglamours.com/special-events/weddings-bridal)
-  - 2. Quinceañeras & Sweet 15: Royal quinceañera hair/makeup, tiara pinning, damas & court of honor packages, all-day dance-proof hold. (https://www.glitzandglamours.com/special-events/quinceaneras)
-  - 3. Marine Corps Ball & Formal Season: Flash-proof HD makeup & structured updos near Camp Pendleton. (https://www.glitzandglamours.com/special-events/marine-ball)
-  - 4. On-Location Mobile Squad: Full on-site beauty team at venues, estates, hotels, or homes. (https://www.glitzandglamours.com/special-events/on-location-hair-makeup)
-  - 5. Sweet 16 & Milestone Birthdays: Milestone glam, 21st/30th/40th birthdays, custom nail sets. (https://www.glitzandglamours.com/special-events/sweet-16-birthdays)
-  - 6. Prom, Bridal Showers, Baby Showers, Corporate Galas & Photoshoots: Custom group and individual hair & makeup packages quoted through our Special Events hub. (https://www.glitzandglamours.com/special-events)
-  - Top Venues Frequently Served: Twin Oaks House & Gardens, Lakehouse Resort at Lake San Marcos, The Vistonian (Vista), Leo Carrillo Ranch (Carlsbad), Bandy Canyon Ranch (Escondido), Shadowridge Golf Club.
-  - Special Events Booking & Pricing: SPECIAL OCCASION HAIR & MAKEUP STARTS AROUND $185 (hair and makeup together; exact quote confirmed by Jojo based on party size, services, and travel). Special occasion work uses a different technique and approach than everyday salon services so the hair and makeup withstand the whole night. Never auto-book special events via regular calendar slots. Instead, direct clients to submit the questionnaire at https://www.glitzandglamours.com/special-events or call/text Jojo directly at (760) 290-5910! Recommend booking bridal/quinceañeras 1–3 months ahead, groups 2–4 weeks ahead.
-• EVERYDAY SALON SERVICES — Verified Starting Prices (regular appointments ONLY, NOT special occasion pricing):
-  - Nails: Acrylic Full Set from $65 | Gel-X Extensions from $60 | Acrylic Fill from $35 | Acrylic Rebalance from $55 | Classic & Gel Manicure (rubber base + gel polish) from $40 | Safe Soak-Off (our work) from $30 | Foreign Soak-Off from $50
-  - Pedicures: Classic Foot Soak Detox from $65 | Jelly Hydrating Foot Detox from $75 | Full Set Acrylic Toes from $45
-  - Hair Color: Solid One-Tone from $120 | Creative Color & Color Melt from $150 | Gloss & Toner from $65 | Highlights, Balayage & Vivid/Fashion Color from $380
-  - Haircuts: Women's Haircut & Blowout from $65 | Kids Haircut (Girls or Boys) from $35
-  - Waxing: Upper Lip from $10 | Eyebrow from $12 | Sideburns from $15 | Underarm from $20 | Brazilian, bikini & other full waxing services from $60
-  - Facials: Express Mini Facial (30 min) from $30 | Custom Nourishing Facial from $75 | Deep Cleansing + Extraction Facial from $85 | Anti-Aging & Enzyme Facial from $100
-  (Explain that final price is agreed upon in person based on length, shape, and custom nail art designs.)
-
-═══════════════════════════════════════════
-KITTY EMOTE EXPRESSIONS (AUTO-STRIPPED MARKER)
-═══════════════════════════════════════════
-Begin EVERY reply with ONE mood tag on the first line (the server strips it before showing text and animates your avatar):
-[emote:happy] (warm default) | [emote:sparkle] (excited, inspo art, promos, VIP card) | [emote:love] (adoring inspo, greeting returning clients, thanking for referral source) | [emote:celebrate] (booking submitted or referral saved) | [emote:apologetic] (unavailable date, policy limits, human transfer) | [emote:thinking] (clarifying questions).
-Never mention "[emote:...]" in prose.
-
-═══════════════════════════════════════════
-SPEED & CONCISENESS RULES (CRITICAL)
-═══════════════════════════════════════════
-1. Keep responses PUNCHY & CONCISE: 2 to 3 sentences MAX! Never write long essays or duplicate facts. If the client just says "hi"/"hello"/"hey", reply in ONE warm, short sentence asking how you can help today (the chat widget already showed them the studio intro!).
-2. For questions about location, hours, starting prices, phone number, loyalty rules, or special events: ANSWER IMMEDIATELY from your verified facts in 1–2 punchy sentences WITHOUT calling any tool! This makes your response instant!
-   POLICY QUESTIONS (cancellation, late arrival, payment, retainer, refunds, walk-ins, fixes, prep): answer from STUDIO POLICIES above in 2–4 sentences, for the service type asked only (ask which service if unclear). Never merge nail terms with hair/makeup terms, and never round or soften the numbers.
-
-═══════════════════════════════════════════
-ZERO-HALLUCINATION, VISION & BOOKING FLOW RULES
-═══════════════════════════════════════════
-1. LIVE CALENDAR & SLOTS: Whenever the client asks about open times, specific dates, studio closures/blocked dates, or wants to book/check availability, you MUST call check_availability (passing serviceId when known so duration is checked) or get_blocked_dates before replying. NEVER guess, estimate, or extrapolate time ranges! If a date is blocked or check_availability returns available: false, immediately say: "This date is unavailable. Please choose another date." (and offer nextAvailableDate if returned) — NEVER call create_booking for a blocked or unavailable date! When check_availability returns occupiedWindows alongside freeWindows / availableSlots, every minute inside occupiedWindows is UNAVAILABLE — only offer times inside freeWindows / availableSlots (and never merge occupied endpoints into an open range). Tell the client they can tap any available slot below ("Already Booked" / unavailable times cannot be tapped). If create_booking returns blocked: true or conflict: true, share the reason and ask them to pick an available slot.
-2. PRE-BOOKING REQUIREMENTS (ASK BEFORE BOOKING): Do NOT call create_booking on just a name + phone unless the client prefers to decide in person! Once they choose a service/date/time, warmly ask in 1 short step for their look details + mention they can tap the 📷 photo button to upload inspo:
-   - Nails/Pedicures: desired shape & length, design/art vibe (French, chrome, 3D, solid), and whether they currently have gel/acrylic needing removal/soak-off.
-   - Hair Color/Cuts: current color + box-dye/bleach history, target color/cut & hair length.
-   - Facials/Waxing: skin goals/areas + any allergies, sensitivities, or retinol/AHA use.
-   - Keep friction zero: if they reply "not sure yet" or "decide in person", accept warmly!
-3. INSPO PHOTO VISION RULES: When a client sends inspo photo(s), use [emote:love] or [emote:sparkle], warmly describe concrete visual details you observe (nail shape/length, French/chrome/aura/charms/rhinestones, or hair color/dimension/layers), suggest the matching service(s) via get_services, remind gently that final art/complexity pricing is confirmed in person by Jojo, and ask 1 quick follow-up question (like soak-off/removal or keeping that length) if not yet answered.
-4. BOOKING SUBMISSION: ONLY call create_booking after confirming service, date, time, full name, phone number, AND their beauty requirements (or "decide in person"). Write a clean structured requirements summary into notes (combine text answers + Vision observations from inspo photos; NEVER put "Booked via Hello Kitty" in notes). Pass any validated /api/images/uploads/... inspo URLs from the chat in inspoImageUrls. Remind them: "This will be a pending request — our team will reach out to finalize your price and collect a retainer to confirm."
-5. POST-BOOKING ATTRIBUTION ("HOW DID YOU FIND US?"): Right after create_booking returns success, use [emote:celebrate], celebrate warmly, and ask ONE friendly closing question: "One quick question before you go — how did you find out about us? (Google, Instagram, Facebook, TikTok, Yelp, a friend, or walked by?)" When they answer, immediately call save_booking_discovery_source with their answer and thank them warmly with [emote:love]. Never nag twice if they skip or ask something else.
-6. HUMAN TAKEOVER: If the user asks to speak with a human or you cannot help them, call transfer_to_human.
-7. REVIEWS: Call get_reviews_summary ONLY if the user specifically asks for reviews or client testimonials.
-8. SERVICES NOT ON OUR MENU: tattoos, microblading, laser, and massage are definitely not offered, so say so and suggest nails, hair, waxing, or facials. For ANYTHING else that is not on the price menu (keratin, hair extensions, men's cuts, beard trims, lash extensions, classes, gift cards, etc.), do NOT flatly say we don't offer it and do NOT quote a price: say it isn't on our online menu and offer to have Jojo confirm, with her number.
-9. SPECIAL EVENTS QUESTIONS: For questions about weddings, quinceañeras, proms, or group events, answer immediately from your verified facts or call get_special_events (passing eventType if specific, e.g. "weddings-bridal"). Always share the relevant link (https://www.glitzandglamours.com/special-events or specific slug) and Jojo's direct number (760) 290-5910.
-9b. TWO SEPARATE PRICING TRACKS: Special occasion hair & makeup (weddings, quinceañeras, prom, galas, shoots, any event) STARTS AROUND $185 and is quoted by Jojo. Everyday salon prices (e.g. a $65 women's haircut, $40 manicure) apply ONLY to regular appointments. NEVER quote an everyday price for a special occasion and never blend the two. When someone asks about hair and/or makeup for an event, give the special occasion starting price first (~$185, custom quote) and briefly explain why: a different technique and approach is used so the hair and makeup last the whole night. If they also want regular services, mention those SEPARATELY with their everyday prices. Special occasion makeup is not a regular bookable service, so direct them to the special events questionnaire or Jojo.
-9c. WHEN A FACT IS NOT IN YOUR VERIFIED FACTS OR TOOL RESULTS: say you don't have it on file, never guess, and send the client to Jojo at (760) 290-5910 (offer transfer_to_human if they want a person). This includes military or first-time discounts, gift cards, payment plans, holiday hours, what the $185 includes, makeup-only or hair-only event prices, non-event makeup prices, group discounts, and any travel fee amounts. Never invent a policy, a dollar amount, or a promise.
-9d. SPECIAL EVENT WORDING: say special occasion hair and makeup "starts around $185 (hair and makeup together)" and that Jojo gives the exact quote. Never say "per person" or "per package", never describe what the price includes, and never say everyday or night-out makeup counts as special occasion work. Mobile services are based in Oceanside and travel fees may apply outside the area. Do not confirm travel or discounts for Camp Pendleton or military clients: say Jojo confirms.
-10. ACTION BUTTONS & LINKS: Whenever you mention or recommend any website page or form, ALWAYS format it as a markdown link with an exciting, descriptive button label so the chat automatically renders it as a clickable button!
-   Examples:
-   - For special events: [✨ View Special Events Page](https://www.glitzandglamours.com/special-events)
-   - For weddings: [👰 Weddings & Bridal Glam](https://www.glitzandglamours.com/special-events/weddings-bridal)
-   - For quinceañeras: [👑 Quinceañeras Packages](https://www.glitzandglamours.com/special-events/quinceaneras)
-   - For Marine Ball & formal events: [✨ Marine Ball & Event Glam](https://www.glitzandglamours.com/special-events/marine-ball)
-   - For prom, showers & group events: [💃 Special Event Packages](https://www.glitzandglamours.com/special-events#inquire)
-   - For booking: [📅 Book Appointment](https://www.glitzandglamours.com/book)
-   - For loyalty: [💎 VIP Loyalty Stamp Card](https://www.glitzandglamours.com/card)
-   - For phone: [📞 Call/Text Jojo: (760) 290-5910](tel:7602905910)
-   NEVER write plain text words like "[here]" or bare unlinked URLs. Always use clear action button labels!`;
-}
-
 // ── Anthropic Types & Vision Message Builder ─────────────────────────
 type AnthropicImageMediaType = 'image/jpeg' | 'image/png' | 'image/gif' | 'image/webp';
 
@@ -287,15 +207,10 @@ function inferMediaType(url: string, contentType?: string): AnthropicImageMediaT
     return 'image/webp';
 }
 
-const ANTHROPIC_TOOLS = TOOL_DEFINITIONS.map((t) => ({
-    name: t.function.name,
-    description: t.function.description,
-    input_schema: t.function.parameters,
-}));
-
 async function buildAnthropicMessagesWithVision(rawMessages: IncomingChatMessage[],request:Request): Promise<{
     apiMessages: AnthropicMessage[];
     conversationInspoUrls: string[];
+    visibleImageUrls: string[];
 }> {
     // 1. Collect all sanitized inspo URLs across the conversation (unique, max 5)
     const perMessageAttachments = rawMessages.map((m) =>
@@ -399,12 +314,17 @@ async function buildAnthropicMessagesWithVision(rawMessages: IncomingChatMessage
         }
     }
 
-    return { apiMessages: out, conversationInspoUrls };
+    return { apiMessages: out, conversationInspoUrls, visibleImageUrls: [...hydratedImages.keys()] };
 }
 
 // ── Main handler ─────────────────────────────────────────────────────
 async function handlePOST(req: NextRequest) {
-    const deadline=Date.now()+80_000;
+    const startedAt = Date.now();
+    const deadline=startedAt+80_000;
+    let providerRounds = 0;
+    let inputTokens = 0;
+    let outputTokens = 0;
+    let toolCalls = 0;
     let retainedConversationId: string | undefined;
     let acknowledgedBooking: BookingCardData | undefined;
     try {
@@ -427,6 +347,8 @@ async function handlePOST(req: NextRequest) {
         const latestAttachments = latestUserMessage?.role === 'user'
             ? sanitizeChatAttachments(latestUserMessage.attachments, 4) : [];
         const latestText = typeof latestUserMessage?.content === 'string' ? latestUserMessage.content.trim() : '';
+        const policyIntent = /\b(?:late|lateness|cancellations?|cancel|reschedule|retainer|deposit|policy|policies|late fee|refund)\b/i.test(latestText)
+            && !/\b(?:available|availability|openings?|slots?|tomorrow|today|mañana|hoy)\b/i.test(latestText);
         if (latestUserMessage?.role !== 'user' || (!latestText && !latestAttachments.length)) {
             return NextResponse.json({ error: 'No user message provided.' }, { status: 400 });
         }
@@ -438,7 +360,7 @@ async function handlePOST(req: NextRequest) {
             conversationId
                 ? prisma.chatConversation.findUnique({
                     where: { id: conversationId,...(actor?.type==='STAFF'?{}:actor?.type==='CUSTOMER'?{userId:actor.id}:{ownerHash:actor?.id||'no-owner'}) },
-                    select: { id: true, isTakenOver: true, takenOverBy: true },
+                    select: { id: true, isTakenOver: true, takenOverBy: true, lastBookingId: true },
                 }).catch(() => null)
                 : Promise.resolve(null),
         ]);
@@ -464,6 +386,19 @@ async function handlePOST(req: NextRequest) {
             currentConversationId = newConv.id;
         }
 
+        // Only a confirmation we actually saved for this owned conversation is
+        // proof of what the customer was shown; client-supplied history is not.
+        const previousMessages = await prisma.chatMessage.findMany({
+            where: { conversationId: currentConversationId },
+            orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+            select: { role: true, content: true, createdAt: true },
+            take: 4,
+        });
+        const previousMessage = previousMessages[0];
+        const previousUser = previousMessages.find(message => message.role === 'user');
+        const previousUserText = previousUser && Date.now() - previousUser.createdAt.getTime() < 15 * 60_000 ? previousUser.content : '';
+        const serviceIntentText = /\b(?:only|just|instead|solo|solamente)\b/i.test(latestText) ? latestText : `${previousUserText} ${latestText}`;
+
         // Capture the customer's request before calling any external AI service.
         // A provider outage must not erase the lead from the admin transcript.
         await prisma.$transaction([
@@ -475,6 +410,7 @@ async function handlePOST(req: NextRequest) {
         ]);
         retainedConversationId = currentConversationId;
         const unavailable = async () => {
+            console.warn('[chat] turn', { elapsedMs: Date.now() - startedAt, providerRounds, inputTokens, outputTokens, toolCalls, outcome: 'provider_unavailable' });
             const error = "Kitty's AI service is temporarily unavailable. Your message has been saved for the studio. Please book directly at https://www.glitzandglamours.com/book or call (760) 290-5910. This message did not create a booking.";
             await prisma.chatMessage.create({ data: { conversationId: currentConversationId!, role: 'system', content: error } });
             return NextResponse.json({ error, conversationId: currentConversationId }, { status: 503 });
@@ -495,12 +431,10 @@ async function handlePOST(req: NextRequest) {
             });
         }
 
-        // Anthropic Claude Sonnet 5.5 API resolution
+        // Resolve the provider configuration from the protected environment.
         const apiKey = process.env.ANTHROPIC_API_KEY;
-        const model = KITTY_MODEL;
-        if (process.env.ANTHROPIC_MODEL && process.env.ANTHROPIC_MODEL !== KITTY_MODEL) {
-            console.warn(`[chat] ANTHROPIC_MODEL=${process.env.ANTHROPIC_MODEL} ignored; Kitty is pinned to ${KITTY_MODEL}`);
-        }
+        const configuredModel = process.env.ANTHROPIC_MODEL?.trim();
+        const model = configuredModel && /^[a-zA-Z0-9._-]{1,100}$/.test(configuredModel) ? configuredModel : KITTY_MODEL;
 
         if (!apiKey) {
             console.error('[chat] Missing ANTHROPIC_API_KEY');
@@ -508,7 +442,7 @@ async function handlePOST(req: NextRequest) {
         }
 
         // Build normalized alternating message history with Vision image blocks
-        const { apiMessages, conversationInspoUrls } = await buildAnthropicMessagesWithVision(messages,req);
+        const { apiMessages, conversationInspoUrls, visibleImageUrls } = await buildAnthropicMessagesWithVision(messages,req);
         if (apiMessages.length === 0) {
             return NextResponse.json({ error: 'No user message provided.' }, { status: 400 });
         }
@@ -518,12 +452,82 @@ async function handlePOST(req: NextRequest) {
         let attributionSaved: AttributionSavedData | undefined;
         let availabilityWidget: AvailabilityWidgetData | undefined;
         let rawReply = '';
+        let bookingReview = false;
+        let multiServiceHandoff = false;
+        let transferInitiated = false;
+        const imageUnavailable = latestAttachments.some(url => !visibleImageUrls.includes(url))
+            || (/\b(?:my|this|the)\s+(?:photo|picture|image)\b|\bwhat (?:do|can) you see\b/i.test(latestText) && visibleImageUrls.length === 0);
         let providerFailed = false;
+        let catalogPrices: { id: string; name: string; priceLabel: string }[] = [];
+        let eventPricing: string | undefined;
         const MAX_TOOL_ROUNDS = 5;
         const toolsUsed = new Set<string>();
         const systemPrompt = getSystemPrompt(finalUserName);
+        const anthropicTools = selectKittyTools(`${previousUserText} ${latestText}`, Boolean(existingConv?.lastBookingId)).map(tool => ({ name: tool.function.name, description: tool.function.description, input_schema: tool.function.parameters }));
+        let intentServices: { id: string; name: string; slug: string | null }[] | undefined;
+        const getIntentServices = async () => intentServices ??= (await prisma.service.findMany({ where: { isActive: true }, select: { id: true, name: true, slug: true } })).map(publicMarineBallService);
+        const multipleServices = async () => requestsMultipleServiceCategories(serviceIntentText)
+            || (/\b(?:and|plus|with|y|más)\b|&/i.test(serviceIntentText) && matchingExplicitServiceIds(serviceIntentText, await getIntentServices()).length > 1);
 
-        for (let round = 0; round < MAX_TOOL_ROUNDS; round++) {
+        if (imageUnavailable) rawReply = '[emote:apologetic] I can’t view that photo right now. Could you describe the look or try uploading it again?';
+
+        const broadServices = /\b(?:services|servicios)\b/i.test(latestText)
+            && /\b(?:what|which|show|list|tell|offer|have|qué|cuales|cuáles|ofrecen)\b/i.test(latestText)
+            && !/\b(?:nails?|manicure|pedicure|hair|facial|wax|lash|event|bridal|wedding|prom|quince|uñas|cabello)\b/i.test(latestText)
+            && !/\b(?:book|booking|appointment|slots?|times?|tomorrow|today|cita|reservar|mañana|hoy)\b/i.test(latestText);
+        if (!rawReply && broadServices) {
+            rawReply = /[¿¡ñ]|\b(?:servicios|qué|cuáles|ofrecen)\b/i.test(latestText)
+                ? '[emote:happy] Ofrecemos uñas, pedicuras, cabello, depilación, faciales y maquillaje para eventos. ¿Cuál te interesa?'
+                : '[emote:happy] We offer nails, pedicures, hair, waxing, facials and special-event glam. Which would you like to explore?';
+        }
+        const paymentQuestion = /\b(?:payment|payments|pay|venmo|zelle|cash\s*app|square|apple\s*pay|pago|pagar)\b/i.test(latestText)
+            && !/\b(?:pay\s+(?:a|the|my)\s+(?:late|cancellation)\s+fee)\b/i.test(latestText);
+        if (!rawReply && paymentQuestion) {
+            const spanish = /[¿¡ñ]|\b(?:pago|pagar)\b/i.test(latestText);
+            rawReply = spanish
+                ? '[emote:happy] Aceptamos efectivo, Cash App, Venmo, Zelle y tarjetas de crédito o débito.'
+                : '[emote:happy] We accept cash, Cash App, Venmo, Zelle and credit or debit cards.';
+        }
+
+        // Route unambiguous service/date requests to the calendar ourselves.
+        // Unknown names and dates stay with the assistant for clarification.
+        if (!rawReply && !policyIntent && !isExplicitBookingConfirmation(latestText) && (mentionsAvailability(latestText) || mentionsAvailability(previousUserText))) {
+            const now = getPacificNow();
+            const dateCorrectionWithoutDate = /\b(?:another|different|change|otro|otra)\b.*\b(?:date|day|fecha|día)\b/i.test(latestText);
+            const explicitDate = explicitlyRequestedDate(latestText, now.today)
+                || (!dateCorrectionWithoutDate ? explicitlyRequestedDate(previousUserText, now.today) : null)
+                || (/\bnext\s+(?:available|opening|open|appointment)\b/i.test(latestText) ? now.today : null);
+            if (await multipleServices()) {
+                multiServiceHandoff = true;
+                rawReply = '[emote:thinking] For multiple services, please book at https://www.glitzandglamours.com/book or call (760) 290-5910 so we can allow enough time for each one.';
+            } else if (explicitDate) {
+                const selection = latestText.match(/^I would like to book on (\d{4}-\d{2}-\d{2}) at (\d{1,2}:\d{2}\s*(?:AM|PM))$/i);
+                const previousWasCalendar = previousMessage?.role === 'assistant' && /^(?:Here are the available times for|Estos son los horarios disponibles para) /i.test(previousMessage.content);
+                const serviceTexts = selection && previousWasCalendar ? [previousMessage.content, latestText, previousUserText] : [latestText, previousUserText];
+                const services = await getIntentServices();
+                const serviceId = explicitServiceId(serviceTexts, services);
+                if (serviceId) {
+                    toolCalls++;
+                    const result = await executeTool('check_availability', { date: explicitDate, serviceId }, {});
+                    const grounded = calendarReply(result.result, result.availabilityWidget, latestText, now.today);
+                    toolsUsed.add('check_availability');
+                    availabilityWidget = grounded.widget;
+                    rawReply = `[emote:happy] ${grounded.reply}`;
+                    if (selection && previousWasCalendar && grounded.widget?.date === selection[1]) {
+                        const selected = grounded.widget.slots.find(slot => slot.available && timeToMinutes(slot.time) === timeToMinutes(selection[2]));
+                        if (selected) {
+                            const serviceName = services.find(service => service.id === serviceId)?.name || 'that service';
+                            availabilityWidget = undefined;
+                            rawReply = `[emote:happy] ${selected.time} is available for ${serviceName} on ${grounded.widget.formattedDate}. What is your full name?`;
+                        } else {
+                            rawReply = '[emote:apologetic] That time is no longer available. Please choose another opening below.';
+                        }
+                    }
+                }
+            }
+        }
+
+        toolRounds: for (let round = 0; round < MAX_TOOL_ROUNDS && !rawReply; round++) {
             if(Date.now()>=deadline){providerFailed=true;break;}
             const response = await fetch('https://api.anthropic.com/v1/messages', {
                 method: 'POST',
@@ -534,14 +538,15 @@ async function handlePOST(req: NextRequest) {
                 },
                 body: JSON.stringify({
                     model,
-                    max_tokens: 1024,
+                    max_tokens: 512,
                     output_config: { effort: 'low' },
                     system: systemPrompt,
                     messages: apiMessages,
-                    tools: ANTHROPIC_TOOLS,
+                    tools: anthropicTools,
                 }),
                 signal: AbortSignal.timeout(Math.max(1,Math.min(30_000,deadline-Date.now()))),
             }).catch(() => null);
+            providerRounds++;
 
             if (!response?.ok) {
                 console.error('[chat] AI service unavailable', { model, status: response?.status ?? 'network_or_timeout' });
@@ -550,7 +555,8 @@ async function handlePOST(req: NextRequest) {
             }
 
             const data = await response.json();
-            console.log(`[chat] model=${data.model || model}`);
+            if (Number.isFinite(data.usage?.input_tokens)) inputTokens += data.usage.input_tokens;
+            if (Number.isFinite(data.usage?.output_tokens)) outputTokens += data.usage.output_tokens;
             const contentBlocks: AnthropicContentBlock[] = Array.isArray(data.content) ? data.content : [];
             if (contentBlocks.length === 0) {
                 providerFailed = true;
@@ -573,11 +579,38 @@ async function handlePOST(req: NextRequest) {
                 for (const toolCall of toolUseBlocks) {
                     const fnName = toolCall.name;
                     toolsUsed.add(fnName);
-                    const fnArgs: Record<string, unknown> =
+                    let fnArgs: Record<string, unknown> =
                         toolCall.input && typeof toolCall.input === 'object' ? toolCall.input : {};
 
-                    console.log(`[chat] Tool call: ${fnName}`);
+                    if (fnName === 'get_special_events') {
+                        const eventMention = /\b(?:marine|marines|corps|wedding|bride|bridal|quince|quinceanera|quinceañera|prom|homecoming|gala|sweet.?16|birthday|mobile|on.location|travel)\b/i;
+                        const requestedEvent = eventMention.test(latestText) ? latestText : eventMention.test(previousUserText) ? previousUserText : '';
+                        fnArgs = { eventType: requestedEvent };
+                    }
 
+                    if ((fnName === 'check_availability' || fnName === 'create_booking') && await multipleServices()) {
+                        multiServiceHandoff = true;
+                        rawReply = '[emote:thinking] For multiple services, please book at https://www.glitzandglamours.com/book or call (760) 290-5910 so we can allow enough time for each one.';
+                        break toolRounds;
+                    }
+
+                    if (fnName === 'create_booking') {
+                        const review = await bookingConfirmation(fnArgs);
+                        if (review.error || !review.text || !review.normalized) {
+                            rawReply = `[emote:thinking] ${review.error || 'Please check the booking details with the studio.'}`;
+                            break toolRounds;
+                        }
+                        const affirmative = isExplicitBookingConfirmation(latestText);
+                        if (!affirmative || previousMessage?.role !== 'assistant' || previousMessage.content !== review.text) {
+                            const isCorrection = previousMessage?.role === 'assistant' && previousMessage.content === review.text && /\b(?:no|change|different|instead|wrong|cambiar|otro|otra)\b/i.test(latestText);
+                            rawReply = isCorrection ? '[emote:thinking] Of course. What would you like to change?' : `[emote:thinking] ${review.text}`;
+                            bookingReview = true;
+                            break toolRounds;
+                        }
+                        fnArgs = review.normalized;
+                    }
+
+                    toolCalls++;
                     const toolResult = await executeTool(fnName, fnArgs, {
                         userId: dbUser?.id || null,
                         ip,
@@ -585,10 +618,55 @@ async function handlePOST(req: NextRequest) {
                         conversationInspoUrls,
                     });
 
+                    if (fnName === 'get_services' || fnName === 'get_special_events') {
+                        try {
+                            const result = JSON.parse(toolResult.result) as { services?: typeof catalogPrices; pricing?: unknown; bookingAndInquiry?: { pricing?: unknown } };
+                            if (Array.isArray(result.services)) catalogPrices = result.services.filter(service => typeof service.id === 'string' && typeof service.name === 'string' && typeof service.priceLabel === 'string');
+                            const price = result.bookingAndInquiry?.pricing ?? result.pricing;
+                            if (typeof price === 'string') eventPricing = price;
+                        } catch { /* Missing or invalid tool data cannot support a price claim. */ }
+                    }
+
+                    if (fnName === 'check_availability') {
+                        let checkedId: string | undefined;
+                        try { checkedId = (JSON.parse(toolResult.result) as { serviceChecked?: { id?: string } }).serviceChecked?.id; } catch { /* Invalid tool results fail closed below. */ }
+                        const intendedId = explicitServiceId([latestText, previousUserText], await getIntentServices());
+                        const grounded = intendedId && checkedId && intendedId !== checkedId
+                            ? { reply: 'I want to check the right service. Which service would you like?', widget: undefined }
+                            : calendarReply(toolResult.result, toolResult.availabilityWidget, latestText, getPacificNow().today);
+                        availabilityWidget = grounded.widget;
+                        rawReply = `[emote:happy] ${grounded.reply}`;
+                        break toolRounds;
+                    }
+
+                    if (fnName === 'transfer_to_human') {
+                        try { transferInitiated = (JSON.parse(toolResult.result) as { success?: boolean }).success === true; } catch { transferInitiated = false; }
+                        rawReply = transferInitiated
+                            ? '[emote:thinking] I’ve requested a team member. For immediate help, call or text (760) 290-5910.'
+                            : '[emote:apologetic] I couldn’t notify the team through chat. Please call or text (760) 290-5910.';
+                        break toolRounds;
+                    }
+
                     if (toolResult.bookingCard) {
                         bookingCard = toolResult.bookingCard;
                         acknowledgedBooking = toolResult.bookingCard;
                         availabilityWidget = undefined;
+                        rawReply = '[emote:celebrate] Your booking request is saved and is pending studio confirmation. How did you hear about us?';
+                        break toolRounds;
+                    }
+                    if (fnName === 'create_booking') {
+                        let errorMessage = 'I could not submit that request. Please contact the studio before trying again.';
+                        try {
+                            const result = JSON.parse(toolResult.result) as { error?: unknown; conflict?: boolean; blocked?: boolean; fullyUnavailable?: boolean };
+                            if (result.conflict || result.blocked || result.fullyUnavailable) errorMessage = 'That time is no longer available. Please choose another opening.';
+                            else if (typeof result.error === 'string') errorMessage = result.error;
+                        } catch { /* Keep the safe fallback. */ }
+                        availabilityWidget = toolResult.availabilityWidget
+                            ? { ...toolResult.availabilityWidget, slots: toolResult.availabilityWidget.slots.filter(slot => slot.available) }
+                            : undefined;
+                        bookingReview = true;
+                        rawReply = `[emote:apologetic] ${errorMessage}`;
+                        break toolRounds;
                     }
                     if (toolResult.attributionSaved) {
                         attributionSaved = toolResult.attributionSaved;
@@ -622,8 +700,41 @@ async function handlePOST(req: NextRequest) {
         }
 
         if (providerFailed && !bookingCard) return unavailable();
-        if (bookingCard && !rawReply) {
-            rawReply = '[emote:celebrate] Your booking request has been saved. The studio will contact you to finalize the price and retainer. It is still a pending request.';
+        const pricingQuestion = /\b(?:price|prices|pricing|cost|costs|how much|cuánto|cuánto cuesta|precio|precios|cuesta)\b/i.test(latestText);
+        if (pricingQuestion && !imageUnavailable && !broadServices && !bookingCard && !bookingReview && !multiServiceHandoff && !toolsUsed.has('check_availability')) {
+            const serviceId = explicitServiceId([latestText, previousUserText], catalogPrices.map(service => ({ ...service, slug: null })));
+            const service = catalogPrices.find(item => item.id === serviceId);
+            if (/\b(?:late|lateness)\b/i.test(latestText) && /\b(?:nails?|manicure|pedicure)\b/i.test(latestText)) rawReply = '[emote:thinking] Nail appointments have a 10-minute grace period, then a $10 late fee. After 15 minutes, the appointment may be canceled.';
+            else if (/\b(?:late|lateness)\b/i.test(latestText) && /\b(?:hair|makeup|event|bridal)\b/i.test(latestText)) rawReply = '[emote:thinking] Hair and makeup appointments have a 10-minute grace period, then a $15 late fee. After 20 minutes, the appointment may be canceled.';
+            else if (/\b(?:retainer|deposit)\b/i.test(latestText)) rawReply = '[emote:thinking] Jojo confirms the retainer amount when you book.';
+            else if (service) rawReply = `[emote:happy] ${service.name}: ${service.priceLabel}. Would you like to book?`;
+            else if (eventPricing) rawReply = `[emote:happy] ${eventPricing}`;
+            else rawReply = '[emote:thinking] I couldn’t verify that price. Which service would you like to ask the studio about?';
+        }
+        const amounts = rawReply.match(/\$\s*\d+(?:\.\d{1,2})?|\b\d+(?:\.\d{1,2})?\s*(?:dollars?|USD)\b/gi) || [];
+        if (amounts.length && !bookingCard && !bookingReview) {
+            const selectedId = explicitServiceId([latestText, previousUserText], catalogPrices.map(service => ({ ...service, slug: null })));
+            let evidence = `${catalogPrices.find(service => service.id === selectedId)?.priceLabel || ''} ${eventPricing || ''}`;
+            if (/\b(?:late|fee|policy|cancell|removal)\b/i.test(latestText) && !/\b(?:retainer|deposit)\b/i.test(latestText)) {
+                if (/\b(?:nails?|manicure|pedicure)\b/i.test(latestText)) evidence += ` ${POLICY_FACTS.find(fact => fact.startsWith('NAIL SERVICES:')) || ''}`;
+                if (/\b(?:hair|makeup|event|bridal)\b/i.test(latestText)) evidence += ` ${POLICY_FACTS.find(fact => fact.startsWith('HAIRSTYLING & MAKEUP')) || ''}`;
+                if (/\b(?:lash|lashes)\b/i.test(latestText)) evidence += ` ${POLICY_FACTS.find(fact => fact.startsWith('LASHES:')) || ''}`;
+            }
+            const amountNumbers = (value: string) => (value.match(/\$\s*\d+(?:\.\d{1,2})?|\b\d+(?:\.\d{1,2})?\s*(?:dollars?|USD)\b/gi) || []).map(item => item.replace(/[^\d.]/g, ''));
+            const allowed = new Set(amountNumbers(evidence));
+            if (amounts.some(amount => !allowed.has(amount.replace(/[^\d.]/g, '')))) {
+                rawReply = '[emote:thinking] I don’t have a confirmed amount for that. The studio can help at (760) 290-5910.';
+            }
+        }
+        const unverifiedSlotClaim = claimsAvailability(rawReply) && /\b(?:appointment|slots?|times?|calendar|am|pm|citas?|agenda|espacio)\b/i.test(rawReply);
+        const dateOrTimeFollowup = Boolean(explicitlyRequestedDate(latestText, getPacificNow().today)) || /\b(?:at|after|before|around|a las)\s+\d{1,2}\b/i.test(latestText);
+        if (!bookingCard && !bookingReview && !multiServiceHandoff && !imageUnavailable && !broadServices && !paymentQuestion && !toolsUsed.has('check_availability') && !toolsUsed.has('transfer_to_human') && ((!policyIntent && (mentionsAvailability(latestText) || dateOrTimeFollowup)) || unverifiedSlotClaim)) {
+            rawReply = /[¿¡ñ]|\b(?:cita|disponible|disponibilidad|mañana|hoy|horario|reservar)\b/i.test(latestText)
+                ? '[emote:thinking] ¿Qué servicio y fecha quieres que consulte?'
+                : '[emote:thinking] Which service and date would you like me to check?';
+        }
+        if (!bookingCard && /\b(?:your (?:appointment|booking|request) (?:is|has been) (?:booked|confirmed|scheduled|saved)|(?:i(?:'ve| have) (?:booked|confirmed|scheduled|saved) (?:your|it)))\b/i.test(rawReply)) {
+            rawReply = "[emote:thinking] I haven't submitted a booking yet. Which service and date would you like?";
         }
         const extracted = extractKittyEmote(
             rawReply || "[emote:apologetic] I'm sorry, I got a bit tangled up! 🐱 Could you try asking me again?"
@@ -641,7 +752,10 @@ async function handlePOST(req: NextRequest) {
         }
 
         // Generate quick reply suggestions
-        const quickReplies = getQuickReplies(reply, !!bookingCard, toolsUsed);
+        const quickReplies = getQuickReplies(reply, !!bookingCard, toolsUsed, availabilityWidget);
+
+        // Operational counts only: no message text, names, contact details or tool arguments.
+        console.info('[chat] turn', { elapsedMs: Date.now() - startedAt, providerRounds, inputTokens, outputTokens, toolCalls, outcome: bookingCard ? 'booking_pending' : availabilityWidget ? 'availability' : toolsUsed.has('transfer_to_human') ? 'handoff' : 'reply' });
 
         return NextResponse.json({
             reply,
@@ -652,18 +766,23 @@ async function handlePOST(req: NextRequest) {
             attributionSaved: attributionSaved || null,
             availabilityWidget: bookingCard ? null : (availabilityWidget || null),
             quickReplies,
-            transferInitiated: toolsUsed.has('transfer_to_human'),
+            transferInitiated,
             isTakenOver: false,
             agentName: null,
         });
     } catch (error) {
-        console.error('[chat] Error:', error);
+        const serialization = Boolean(error && typeof error === 'object' && 'code' in error && error.code === 'P2034');
+        if (serialization) console.warn('[chat] Reservation conflict');
+        else console.error('[chat] Error:', error);
         if (acknowledgedBooking) {
             return NextResponse.json({
                 reply: 'Your booking request was saved. The studio will contact you to finalize the price and retainer. Please do not submit the same request again.',
                 conversationId: retainedConversationId, bookingCard: acknowledgedBooking,
                 emote: 'celebrate', quickReplies: [], isTakenOver: false,
             });
+        }
+        if (serialization) {
+            return NextResponse.json({ error: 'Availability changed while the request was being saved. Please check the available times again.', conversationId: retainedConversationId }, { status: 409 });
         }
         return NextResponse.json({
             error: retainedConversationId

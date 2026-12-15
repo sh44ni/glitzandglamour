@@ -211,7 +211,7 @@ export default function ChatComposer({
             placeholder={
               pendingAttachments.length > 0
                 ? 'Add note about inspo…'
-                : 'Ask Kitty or drop inspo…'
+                : 'Message Kitty…'
             }
             className="hk-input"
             disabled={isExhausted}
@@ -243,7 +243,7 @@ export default function ChatComposer({
       </form>
 
       <p className="hk-footer-credit">
-        Hello Kitty 2.0 AI • powered by{' '}
+        Powered by{' '}
         <a
           href="https://projektsvision.com/?utm_source=glitzandglamours.com&utm_medium=referral&utm_campaign=powered_by&utm_content=chatbot"
           target="_blank"

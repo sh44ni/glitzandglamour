@@ -2,6 +2,7 @@
 
 import React from 'react';
 import {
+  ArrowRight,
   Calendar,
   CheckCircle2,
   Clock,
@@ -190,6 +191,23 @@ const ChatMessageList = React.memo(function ChatMessageList({
     <div ref={bodyRef} className="hk-body" role="log" aria-live="polite" aria-label="Chat messages" tabIndex={0}>
       <div className="hk-body-inner">
         {messages.map((m, i) => {
+        if (m.isWelcome && messages.length === 1 && !isLoading) {
+          return (
+            <div key={i} className="hk-welcome">
+              <div className="hk-welcome-avatar"><KittyAvatar emote="happy" size={54} alt="" /></div>
+              <p className="hk-welcome-kicker">GLITZ &amp; GLAMOUR</p>
+              <h2>Hi, I&apos;m Kitty.</h2>
+              <p className="hk-welcome-intro">{m.content}</p>
+              <div className="hk-welcome-options" aria-label="Suggested questions">
+                {(m.quickReplies || []).map((qr, qi) => (
+                  <button key={qi} type="button" className="hk-welcome-option" onClick={() => onQuickReply(qr)}>
+                    <span>{qr.label}</span><ArrowRight size={17} aria-hidden="true" />
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        }
         if (m.role === 'system') {
           return (
             <div key={i} className="hk-system-pill">

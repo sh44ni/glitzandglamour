@@ -43,7 +43,7 @@ function useCountdown(target: Date) {
 
 /* ─── Highlights ─── */
 const HIGHLIGHTS = [
-    { icon: <Sparkles size={16} color="#ff7aae" />, text: 'Marine Ball / Formal Event Hair + Makeup — Starting at $200' },
+    { icon: <Sparkles size={16} color="#ff7aae" />, text: 'Marine Ball Hair + Makeup — Starting at $200' },
     { icon: <Calendar size={16} color="#ff7aae" />, text: 'Flash-proof glam & updos built to hold through Midnight' },
     { icon: <Clock size={16} color="#E2C286" />, text: 'Reserve now before Dec 31 — Oct–Dec spots fill quickly' },
 ];

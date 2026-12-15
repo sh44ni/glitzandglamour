@@ -38,8 +38,9 @@ export default function KittyAvatar({
       width={size}
       height={size}
       className={className}
-      role="img"
-      aria-label={alt}
+      role={alt ? 'img' : undefined}
+      aria-label={alt || undefined}
+      aria-hidden={alt ? undefined : true}
       style={{ display: 'block', flexShrink: 0, overflow: 'visible' }}
     >
       {/* Head base */}

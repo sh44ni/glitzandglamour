@@ -8,7 +8,7 @@ import { X, Volume2, VolumeX, RotateCcw, ImagePlus } from 'lucide-react';
 import { useSession } from 'next-auth/react';
 import { inferGuestName } from '@/lib/inferGuestName';
 import { usePathname } from 'next/navigation';
-import { EMOTE_STATUS_LABELS, isValidChatUploadUrl, type KittyEmote } from '@/lib/kittyEmotes';
+import { isValidChatUploadUrl, type KittyEmote } from '@/lib/kittyEmotes';
 import KittyAvatar from './chat/KittyAvatar';
 import ChatMessageList from './chat/ChatMessageList';
 import ChatComposer from './chat/ChatComposer';
@@ -52,33 +52,26 @@ type PolledStatusMessage = {
 const MAX_BOOKING_PHOTOS = 5;
 
 const BANNER_PHRASES = [
-  'Can I book for you? 💅',
-  'Send nail or hair inspo! 📸',
-  'Want to book an appointment? ✨',
-  'Looking for open slots? 📅',
-  "Ask me prices or let's book! 🐱",
-  "Ready for fresh nails? Let's book! 💖",
-  'Book your glam session in seconds! 🎀',
-  'Bridal & event glam available! 💍✨',
+  'Need a hand? Ask Kitty',
 ];
 
 const WELCOME_QUICK_REPLIES: QuickReply[] = [
-  { label: '💅 Services & Prices', message: 'Show me your services and starting prices' },
-  { label: '📅 Open Slots', message: 'When is the next open appointment?' },
-  { label: '📸 Upload Inspo', message: "I'd like to share an inspo photo and check availability" },
-  { label: '💍 Special Events', message: 'Tell me about your special event & bridal services' },
+  { label: 'Explore services', message: 'What services do you offer?' },
+  { label: 'Find an appointment', message: 'When is the next open appointment?' },
+  { label: 'Special event glam', message: 'Tell me about your special event services' },
 ];
 
 function buildWelcomeMessage(firstName?: string | null): PolledMessage {
   const cleanName = firstName?.trim().split(/\s+/)[0];
   const content = cleanName
-    ? `Hey ${cleanName}! 💕 Welcome back to Glitz & Glamour! Kitty 2.0 is ready to check openings, view your inspo photos, or book your glam! 💅`
-    : "Hey there! I'm Hello Kitty 2.0 🐱✨ Your VIP assistant for Glitz & Glamour Studio!\n\nI can check live openings, view your inspo photos, and book right here. What look are we planning today? 💕";
+    ? `Welcome back, ${cleanName}. What can I help you with today?`
+    : 'What can I help you with today?';
   return {
     role: 'assistant',
     emote: 'happy',
     content,
     quickReplies: WELCOME_QUICK_REPLIES,
+    isWelcome: true,
     timestamp: Date.now(),
   };
 }
@@ -143,6 +136,12 @@ export default function Chatbot() {
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
 
   const bodyRef = useRef<HTMLDivElement>(null);
+  const launcherRef = useRef<HTMLButtonElement>(null);
+  const miniLauncherRef = useRef<HTMLButtonElement>(null);
+  const restartButtonRef = useRef<HTMLButtonElement>(null);
+  const restartCancelRef = useRef<HTMLButtonElement>(null);
+  const restartWasOpenRef = useRef(false);
+  const accessibilityWasOpenRef = useRef(false);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const audioCtxRef = useRef<AudioContext | null>(null);
@@ -154,6 +153,32 @@ export default function Chatbot() {
   useEffect(() => {
     isLoadingRef.current = isLoading;
   }, [isLoading]);
+
+  useEffect(() => {
+    if (isOpen) {
+      accessibilityWasOpenRef.current = true;
+      const frame = requestAnimationFrame(() => bodyRef.current?.focus({ preventScroll: true }));
+      return () => cancelAnimationFrame(frame);
+    }
+    if (accessibilityWasOpenRef.current) {
+      accessibilityWasOpenRef.current = false;
+      const frame = requestAnimationFrame(() => (miniLauncherRef.current || launcherRef.current)?.focus({ preventScroll: true }));
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (showRestartConfirm) {
+      restartWasOpenRef.current = true;
+      const frame = requestAnimationFrame(() => restartCancelRef.current?.focus());
+      return () => cancelAnimationFrame(frame);
+    }
+    if (restartWasOpenRef.current) {
+      restartWasOpenRef.current = false;
+      const frame = requestAnimationFrame(() => restartButtonRef.current?.focus());
+      return () => cancelAnimationFrame(frame);
+    }
+  }, [showRestartConfirm]);
 
   // Total unique inspo photos already submitted inside this conversation
   const totalConversationPhotos = useMemo(() => {
@@ -481,9 +506,10 @@ export default function Chatbot() {
   }, [session?.user?.name]);
 
   const isWorkHours = () => {
-    const now = new Date();
-    const total = now.getHours() * 60 + now.getMinutes();
-    return total >= 540 && total <= 1140;
+    const parts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+    const hour = Number(parts.find(part => part.type === 'hour')?.value || 0);
+    const minute = Number(parts.find(part => part.type === 'minute')?.value || 0);
+    return hour * 60 + minute >= 540 && hour * 60 + minute < 1140;
   };
 
   const pollStatusOnce = useCallback(async (activeConvId?: string) => {
@@ -572,7 +598,7 @@ export default function Chatbot() {
                 role: 'assistant',
                 emote: 'apologetic',
                 content:
-                  "I'm so sorry! 😿 Our team is currently busy helping other clients and couldn't join in time.\n\nPlease reach out directly:\n📞 Call/Text Jojo: (760) 290-5910\n📧 Email: info@glitzandglamours.com\n🌐 Book online: glitzandglamours.com/book\n\nWe truly apologize for the wait! 💕",
+                  "No one has joined the chat yet. For help, please call or text Jojo at (760) 290-5910, or book online at glitzandglamours.com/book.",
                 timestamp: Date.now(),
                 quickReplies: [
                   { label: '📞 Call Jojo', message: "What's Jojo's phone number?" },
@@ -1169,8 +1195,33 @@ export default function Chatbot() {
         .hk-modal-btn.cancel{background:rgba(255,255,255,0.09);color:#eee;border:1px solid rgba(255,255,255,0.14)}
         .hk-modal-btn.confirm{background:linear-gradient(135deg,#FF2D78 0%,#FF6BA8 100%);color:#fff}
 
+        /* A quieter, salon-specific conversation surface. */
+        .hk-btn{animation:none;background:#f12b77;box-shadow:0 8px 24px rgba(220,29,105,.32)}
+        .hk-cta{animation:none;background:#1e141c;color:#fff;border:1px solid rgba(255,180,207,.2);box-shadow:0 8px 24px rgba(0,0,0,.22)}
+        .hk-cta-dismiss{background:rgba(255,255,255,.1);color:#f5eaf0}
+        .hk-win{background:#110e14;border-color:rgba(255,192,213,.22);box-shadow:0 22px 70px rgba(0,0,0,.58);border-radius:22px}
+        .hk-head{padding:15px 18px;background:#171119;border-bottom:1px solid rgba(255,255,255,.09)}
+        .hk-head-info{gap:11px}.hk-avatar{width:42px;height:42px;border:1px solid rgba(255,167,200,.38);box-shadow:none}
+        .hk-status-sub{color:#c0aeb8;font-size:10.5px}.hk-head-btn,.hk-close{background:transparent;border-color:transparent;border-radius:10px;color:#cbbdc5}
+        .hk-body{padding:20px 18px;scrollbar-color:rgba(255,107,168,.35) transparent}
+        .hk-welcome{display:flex;flex-direction:column;align-items:flex-start;max-width:100%;padding:10px 2px 4px;font-family:'Poppins',sans-serif}
+        .hk-welcome-avatar{display:flex;align-items:center;justify-content:center;width:72px;height:72px;border-radius:50%;background:#fff;border:2px solid #eb9dbb;box-shadow:0 10px 26px rgba(241,43,119,.15);padding:6px}
+        .hk-welcome-kicker{margin:22px 0 6px;color:#ff9bc0;font-size:10px;letter-spacing:.14em;font-weight:700}
+        .hk-welcome h2{margin:0;color:#fff;font-size:25px;line-height:1.2;letter-spacing:-.04em;font-weight:700}
+        .hk-welcome-intro{margin:8px 0 22px;color:#cbbdc6;font-size:14px;line-height:1.5}
+        .hk-welcome-options{width:100%;display:grid;gap:9px}
+        .hk-welcome-option{width:100%;min-height:50px;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;padding:12px 15px;background:#1c161d;border:1px solid rgba(255,255,255,.12);border-radius:13px;color:#f5ebf0;font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:border-color .2s,background .2s}
+        .hk-welcome-option:hover{background:#291a25;border-color:rgba(255,121,171,.55)}
+        .hk-welcome-option:focus-visible,.hk-qr-btn:focus-visible,.hk-time-chip:focus-visible{outline:2px solid #ffb4d0;outline-offset:2px}
+        .hk-msg{font-size:13px;line-height:1.6}.hk-msg.assistant{background:#211a22;border-color:rgba(255,255,255,.07);border-radius:16px 16px 16px 5px}
+        .hk-msg.user{background:#b91d5c;border-radius:16px 16px 5px 16px;box-shadow:none}
+        .hk-emote-row{display:none}.hk-qr-wrap{gap:7px}.hk-qr-btn{border-radius:11px;background:#211820;box-shadow:none;padding:8px 11px;color:#ffd0e1}
+        .hk-input-area{padding:12px 14px calc(10px + env(safe-area-inset-bottom));background:#171119;border-top:1px solid rgba(255,255,255,.08)}
+        .hk-input-wrap{border-radius:16px;background:#211a22;border-color:rgba(255,255,255,.16);padding:5px 6px}
+        .hk-footer-credit{font-size:9.5px;color:#a99aa3}.hk-footer-link{color:#f69abd}
+        @media(max-width:639px){.hk-body{padding:18px 16px}.hk-welcome{padding-top:4px}.hk-welcome-avatar{width:64px;height:64px}.hk-welcome-kicker{margin-top:16px}.hk-welcome-intro{margin-bottom:16px}.hk-welcome-option{min-height:46px}}
         @media (prefers-reduced-motion: reduce) {
-          .hk-btn,.hk-cta,.hk-mini,.hk-avatar,.hk-sparkle-item,.hk-typing-dots span,.hk-waveform span{animation:none !important;transition:none !important}
+          .hk-btn,.hk-cta,.hk-mini,.hk-win,.hk-avatar,.hk-msg,.hk-welcome-option,.hk-sparkle-item,.hk-typing-dots span,.hk-waveform span{animation:none !important;transition:none !important}
         }
       `}</style>
 
@@ -1186,8 +1237,9 @@ export default function Chatbot() {
       {/* Chat Window */}
       <div
         role="dialog"
-        aria-label="Hello Kitty 2.0 Studio Concierge"
+        aria-label="Hello Kitty studio assistant"
         aria-hidden={!isOpen}
+        inert={!isOpen}
         className={`hk-win ${isOpen ? 'open' : ''}`}
         style={
           mobileViewportStyle && isOpen
@@ -1225,7 +1277,7 @@ export default function Chatbot() {
           <div className="hk-drop-overlay">
             <ImagePlus size={34} color="#FF6BA8" />
             <p>Drop your inspo photo here 💕</p>
-            <span>Kitty Vision will inspect the look for you</span>
+            <span>Share your inspiration with Kitty</span>
           </div>
         )}
 
@@ -1238,16 +1290,24 @@ export default function Chatbot() {
               aria-modal="true"
               aria-label="Start a fresh chat?"
               onClick={(e) => e.stopPropagation()}
+              onKeyDown={(e) => {
+                if (e.key !== 'Tab') return;
+                const buttons = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)'));
+                if (!buttons.length) return;
+                if (e.shiftKey && document.activeElement === buttons[0]) { e.preventDefault(); buttons[buttons.length - 1].focus(); }
+                else if (!e.shiftKey && document.activeElement === buttons[buttons.length - 1]) { e.preventDefault(); buttons[0].focus(); }
+              }}
             >
               <div className="hk-modal-avatar">
                 <KittyAvatar emote="love" size={40} />
               </div>
               <h4 className="hk-modal-title">Start a fresh chat? 💕</h4>
               <p className="hk-modal-desc">
-                Your current chat will be refreshed and Hello Kitty 2.0 will greet you with a clean slate!
+                Your current chat will be refreshed so you can start a new conversation.
               </p>
               <div className="hk-modal-actions">
                 <button
+                  ref={restartCancelRef}
                   type="button"
                   className="hk-modal-btn cancel"
                   onClick={() => setShowRestartConfirm(false)}
@@ -1281,34 +1341,20 @@ export default function Chatbot() {
         <div className="hk-head">
           <div className="hk-head-info">
             <div className={`hk-avatar emote-${activeEmote}`}>
-              <KittyAvatar emote={activeEmote} size={34} alt="Hello Kitty 2.0" />
-              <div className="dot" />
+              <KittyAvatar emote={activeEmote} size={34} alt="Hello Kitty" />
             </div>
             <div style={{ minWidth: 0 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
                 <h3 style={{ fontFamily: 'Poppins, sans-serif', fontSize: '15px', fontWeight: 700, color: '#fff', margin: 0 }}>
                   {isTakenOver ? agentName || 'Team Member' : 'Hello Kitty'}
                 </h3>
-                {!isTakenOver ? (
-                  <span className="hk-badge-header">2.0</span>
-                ) : (
+                {isTakenOver && (
                   <span className="hk-badge-live">LIVE AGENT</span>
                 )}
               </div>
               <p className="hk-status-sub">
-                <span
-                  style={{
-                    width: 6,
-                    height: 6,
-                    background: '#22c55e',
-                    borderRadius: '50%',
-                    display: 'inline-block',
-                    flexShrink: 0,
-                    boxShadow: '0 0 6px #22c55e',
-                  }}
-                />
                 <span>
-                  {isTakenOver ? `${agentName || 'Agent'} is here to help` : (EMOTE_STATUS_LABELS[activeEmote] || EMOTE_STATUS_LABELS.happy)}
+                  {isTakenOver ? `${agentName || 'Agent'} is here to help` : (isLoading ? 'Looking into that…' : 'Studio assistant')}
                 </span>
               </p>
             </div>
@@ -1325,6 +1371,7 @@ export default function Chatbot() {
             </button>
 
             <button
+              ref={restartButtonRef}
               type="button"
               className="hk-head-btn"
               onClick={() => setShowRestartConfirm(true)}
@@ -1352,7 +1399,7 @@ export default function Chatbot() {
         {/* Countdown banner */}
         {transferCountdown !== null && (
           <div className="hk-countdown-bar">
-            <span className="hk-countdown-text">⏳ Connecting you to our team…</span>
+            <span className="hk-countdown-text">Waiting for a team member to join</span>
             <span className="hk-countdown-timer">
               {Math.floor(transferCountdown / 60)}:{String(transferCountdown % 60).padStart(2, '0')}
             </span>
@@ -1381,34 +1428,6 @@ export default function Chatbot() {
           messagesEndRef={messagesEndRef}
         />
 
-        {/* Quick Action Carousel (hidden when latest message already presents inline quick replies) */}
-        {!isExhausted &&
-          !(messages[messages.length - 1]?.quickReplies?.length) &&
-          !(messages[messages.length - 1]?.availability?.slots?.length) && (
-          <div className="hk-persistent-bar" aria-label="Quick topics">
-            {[
-              { label: '💅 Services & Prices', msg: 'Show me your services and starting prices' },
-              { label: '📅 Available Slots', msg: 'When is the next open appointment?' },
-              { label: '💎 VIP Stamp Card', msg: 'How does the VIP stamp card work?' },
-              { label: '📍 Studio Location', msg: 'Where is the studio located?' },
-              { label: '📞 Call / Text Jojo', msg: "What is Jojo's phone number?" },
-              { label: '👰 Special Events', msg: 'Tell me about weddings and special events' },
-            ].map((item, idx) => (
-              <button
-                key={idx}
-                type="button"
-                className="hk-persistent-chip"
-                onClick={() => {
-                  playPop('send');
-                  handleQuickReply({ label: item.label, message: item.msg });
-                }}
-              >
-                {item.label}
-              </button>
-            ))}
-          </div>
-        )}
-
         {/* Composer */}
         <ChatComposer
           input={input}
@@ -1433,6 +1452,7 @@ export default function Chatbot() {
       {/* Minimized draggable Kitty button */}
       {!isOpen && isMinimized && (
         <button
+          ref={miniLauncherRef}
           type="button"
           aria-label="Open Hello Kitty chat"
           onPointerDown={(e) => {
@@ -1525,9 +1545,10 @@ export default function Chatbot() {
       {/* Floating Launcher Button */}
       {!isOpen && !isMinimized && (
         <button
+          ref={launcherRef}
           type="button"
           className="hk-btn"
-          aria-label="Open Hello Kitty 2.0 chat"
+          aria-label="Open Hello Kitty chat"
           aria-expanded={isOpen}
           onClick={() => {
             playPop('send');
@@ -1535,8 +1556,6 @@ export default function Chatbot() {
           }}
         >
           <KittyAvatar emote={isExhausted ? 'sleepy' : 'sparkle'} size={36} />
-          <div className="hk-dot" />
-          <div className="hk-badge-launcher">2.0</div>
         </button>
       )}
     </>

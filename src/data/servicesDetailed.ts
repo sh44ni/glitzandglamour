@@ -97,7 +97,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
       },
       {
         "q": "What nail shapes can I choose for my acrylic set?",
-        "a": "We sculpt square, squoval, round, oval, almond, coffin (ballerina), and stiletto shapes tailored to flatter your hand proportions. Appointments are by reservation only (24-hour notice to transfer your retainer; Cash, Cash App, and Apple Pay accepted) with complimentary 48-hour fixes for application issues."
+        "a": "We sculpt square, squoval, round, oval, almond, coffin (ballerina), and stiletto shapes tailored to flatter your hand proportions. Appointments are by reservation only (24-hour notice to transfer your retainer; Cash, Cash App, Venmo, Zelle and cards accepted) with complimentary 48-hour fixes for application issues."
       }
     ],
     "relatedSlugs": [
@@ -140,7 +140,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "overview": [
       "Experience feather-light length with Gel-X nail extensions in San Marcos, CA at Glitz & Glamour Studio, starting at $60+ for a 75-minute session. Formulated from pure soak-off soft gel rather than rigid plastic tips or strong-smelling monomer, Gel-X flexes naturally with your nail bed while giving crisp almond, coffin, square, or oval silhouettes.",
       "Every Gel-X set begins with Russian-style dry e-file cuticle work and exact full-cover tip sizing across each C-curve. After pH dehydration and acid-free primer, extend gel is flash-cured and full-cured under LED light to create an airtight cuticle seal—preventing air pockets, lifting, and moisture trapping for 3 to 4 weeks of clean wear.",
-      "When you are ready for a fresh set or natural break, Gel-X dissolves gently via acetone wrap ($30+ for studio work; $50+ for foreign removals) with zero gouging. Minutes from Lake San Marcos, CSUSM, and Highway 78 at 935 W San Marcos Blvd, Suite 101, Jojo reserves one-on-one Gel-X appointments for San Marcos and Vista guests with Cash, Cash App, and Apple Pay accepted."
+      "When you are ready for a fresh set or natural break, Gel-X dissolves gently via acetone wrap ($30+ for studio work; $50+ for foreign removals) with zero gouging. Minutes from Lake San Marcos, CSUSM, and Highway 78 at 935 W San Marcos Blvd, Suite 101, Jojo reserves one-on-one Gel-X appointments for San Marcos and Vista guests with Cash, Cash App, Venmo, Zelle and cards accepted."
     ],
     "whoItsFor": [
       "Clients sensitive to acrylic odors, monomer fumes, or heavy drill work",
@@ -383,7 +383,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "overview": [
       "Elevate your natural nails with a Russian Manicure, Structured Gel (BIAB / rubber-base), or Classic Manicure in San Marcos, CA at Glitz & Glamour Studio. Starting at $40+ for a 45-minute appointment, Jojo pairs meticulous Russian-style dry e-file cuticle refinement with a flexible builder-in-a-bottle or rubber-base overlay that reinforces thin, peeling nails against everyday bends and breaks.",
       "Unlike traditional water-soak manicures that cause nail plates to swell and shrink—leading to premature gel peeling—our dry Russian cuticle prep uses fine diamond flame and sphere e-file bits to gently lift and buff away non-living pterygium tissue without painful cutting. That clean, dry canvas allows BIAB and gel polish to sit flush against the proximal fold for 2 to 3+ weeks of chip-free growth.",
-      "Choose crisp sheer neutral BIAB, glossy gel color, classic lacquer, or minimalist nail art—finished with nourishing cuticle oil and hand hydration. Located inside Suite 101 at 935 W San Marcos Blvd near CSUSM and Lake San Marcos, our appointment-only suite offers private parking and accepts Cash, Cash App, and Apple Pay."
+      "Choose crisp sheer neutral BIAB, glossy gel color, classic lacquer, or minimalist nail art—finished with nourishing cuticle oil and hand hydration. Located inside Suite 101 at 935 W San Marcos Blvd near CSUSM and Lake San Marcos, our appointment-only suite offers private parking and accepts Cash, Cash App, Venmo, Zelle and cards."
     ],
     "whoItsFor": [
       "Clients wanting Russian dry cuticle precision and natural nail strength without extensions",
@@ -619,7 +619,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "overview": [
       "Give tired, stressed feet restorative care with our Classic Foot Soak Detox pedicure in San Marcos, CA at Glitz & Glamour Studio, starting at $65+ for a full 60-minute session. In our quiet, private suite—never a noisy row of shared massage chairs—you sink into a warm bath infused with mineral-rich Epsom salts and purifying botanicals that soften rough skin and soothe aching joints.",
       "Following your warm detox soak, Jojo trims toenails straight across to prevent ingrowns, refines cuticles gently, and uses dual-grit smoothing files on heels and balls of the feet with hospital-grade disinfected tools and single-use buffers. A revitalizing sugar scrub removes dead skin cells before a hydrating balm massage and your choice of classic polish, high-shine buff, or optional gel polish / Acrylic Toes ($45+) pairing.",
-      "Reserved by appointment only (no walk-ins) with 24-hour notice to transfer your retainer and Cash, Cash App, or Apple Pay accepted, Suite 101 at 935 W San Marcos Blvd welcomes pedicure guests from CSUSM, Lake San Marcos, Vista, and Escondido with free front-door parking."
+      "Reserved by appointment only (no walk-ins) with 24-hour notice to transfer your retainer and Cash, Cash App, Venmo, Zelle or cards accepted, Suite 101 at 935 W San Marcos Blvd welcomes pedicure guests from CSUSM, Lake San Marcos, Vista, and Escondido with free front-door parking."
     ],
     "whoItsFor": [
       "Anyone standing on their feet all day, athletes, or busy professionals needing foot relief",
@@ -697,7 +697,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "overview": [
       "Upgrade your pedicure to an immersive thermal soak with our Jelly Hydrating Foot Detox in San Marcos, CA at Glitz & Glamour Studio, starting at $75+ for a 70-minute spa session. Warm water transforms into a translucent, cushioned gel infused with biodegradable plant extracts, essential oils, and concentrated humectants that hug every contour of your feet.",
       "Because dense thermal jelly retains heat up to four times longer than plain water, tight muscles relax while deep moisture softens cracked heels and dry stratum corneum calluses before filing. Once the mineral dissolver clears the basin, Jojo completes straight-edge toenail shaping, cuticle refinement, heel callus smoothing, sugar scrub exfoliation, and a rich hydration massage.",
-      "Recommended every 4 to 6 weeks—especially after Twin Oaks Valley hikes or long shifts—you can pair your jelly soak with gel polish or Acrylic Toes ($45+) in one private visit off CA-78. Appointments require 24-hour notice for retainer transfers and accept Cash, Cash App, and Apple Pay."
+      "Recommended every 4 to 6 weeks—especially after Twin Oaks Valley hikes or long shifts—you can pair your jelly soak with gel polish or Acrylic Toes ($45+) in one private visit off CA-78. Appointments require 24-hour notice for retainer transfers and accept Cash, Cash App, Venmo, Zelle and cards."
     ],
     "whoItsFor": [
       "Clients with severely dry, cracked heels or dehydrated foot skin",
@@ -930,7 +930,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "overview": [
       "Bring luminous brightness and contrast to your hair with custom Highlights at Glitz & Glamour Studio in San Marcos, CA, starting at $380+ for a 3.5-to-4-hour private session. Whether you want bright platinum ribbons, delicate babylights, or honey-caramel dimension woven through brunette hair, Jojo maps foil density, weave width, and root feathering around your cut and face shape.",
       "Every highlight appointment uses bond-building lightener to protect cuticle elasticity during lift, followed by an acidic demi-permanent gloss and toner to neutralize brassiness into your exact target tone—from cool icy ash to champagne beige. Please arrive with clean, dry hair free of heavy oils or root sprays (strand tests are performed when prior box dye is present).",
-      "With proper sulfate-free home care and a quick 6-to-8-week Gloss refresh ($65+), highlights stay bright without harsh grow-out lines. Hair bookings at 935 W San Marcos Blvd, Suite 101 (near CSUSM and CA-78) require 48-hour notice for retainer transfers and accept Cash, Cash App, and Apple Pay."
+      "With proper sulfate-free home care and a quick 6-to-8-week Gloss refresh ($65+), highlights stay bright without harsh grow-out lines. Hair bookings at 935 W San Marcos Blvd, Suite 101 (near CSUSM and CA-78) require 48-hour notice for retainer transfers and accept Cash, Cash App, Venmo, Zelle and cards."
     ],
     "whoItsFor": [
       "Clients wanting brightness concentrated from the root down to the ends",
@@ -967,7 +967,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
       },
       {
         "q": "Can I get highlights if I previously colored my hair with box dye?",
-        "a": "Yes, just mention any box dye history in advance so we can perform a careful strand test first. Hair appointments require 48-hour notice to transfer your retainer and accept Cash, Cash App, and Apple Pay."
+        "a": "Yes, just mention any box dye history in advance so we can perform a careful strand test first. Hair appointments require 48-hour notice to transfer your retainer and accept Cash, Cash App, Venmo, Zelle and cards."
       }
     ],
     "relatedSlugs": [
@@ -1006,7 +1006,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "overview": [
       "Attain effortless, lived-in dimension with bespoke hand-painted Balayage at Glitz & Glamour Studio in San Marcos, CA, starting at $380+ for a 4-hour one-on-one session. Using open-air clay painting and teasy-light hybrid placement, Jojo sweeps bond-protected lightener through strategic ribbons so brightness melts naturally from a soft root shadow to sunlit ends.",
       "Because the transition is feathered smoothly below the root zone, clients enjoy 4 to 6 months of low-maintenance grow-out with zero harsh lines—refreshing shine at the 8-to-10-week mark with a quick 60-minute Gloss ($65+). Every package includes custom root melt, multi-tonal glossing, bond-repair conditioning, and a signature round-brush blowout.",
-      "Please arrive with clean, dry hair free of heavy styling oils or root-concealer sprays so lightener lifts evenly. Situated off Highway 78 near Twin Oaks Valley and CSUSM at 935 W San Marcos Blvd, Suite 101, hair reservations require 48-hour notice to transfer your retainer and accept Cash, Cash App, and Apple Pay."
+      "Please arrive with clean, dry hair free of heavy styling oils or root-concealer sprays so lightener lifts evenly. Situated off Highway 78 near Twin Oaks Valley and CSUSM at 935 W San Marcos Blvd, Suite 101, hair reservations require 48-hour notice to transfer your retainer and accept Cash, Cash App, Venmo, Zelle and cards."
     ],
     "whoItsFor": [
       "Clients seeking low-maintenance luxury that only needs refreshing 2–3 times a year",
@@ -1315,7 +1315,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "overview": [
       "Discover the difference a truly customized women's haircut makes at Glitz & Glamour Studio in San Marcos, CA, starting at $65+ for a full 60-minute session. Whether you want a crisp split-end trim, butterfly layers, curtain bangs, a French bob, or a full restyle, Jojo shapes every cut around your bone structure, hair density, and natural growth whorls.",
       "Your appointment begins with a consultation and relaxing shampoo plus conditioning scalp massage, followed by precision wet cutting for structural symmetry. After a signature round-brush blowout, Jojo finishes with dry texturizing and weight debulking so layers fall seamlessly without fighting your daily styling routine.",
-      "Recommended every 6 to 8 weeks for short bobs or 8 to 12 weeks for longer lengths—and easily paired with a 60-minute Gloss ($65+)—haircuts take place inside Suite 101 at 935 W San Marcos Blvd near CSUSM and CA-78. Hair bookings require 48-hour notice for retainer transfers and accept Cash, Cash App, and Apple Pay."
+      "Recommended every 6 to 8 weeks for short bobs or 8 to 12 weeks for longer lengths—and easily paired with a 60-minute Gloss ($65+)—haircuts take place inside Suite 101 at 935 W San Marcos Blvd near CSUSM and CA-78. Hair bookings require 48-hour notice for retainer transfers and accept Cash, Cash App, Venmo, Zelle and cards."
     ],
     "whoItsFor": [
       "Women seeking precision cuts that grow out beautifully and style easily at home",
@@ -1558,7 +1558,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "overview": [
       "Looking for private waxing services in San Marcos, CA? Glitz & Glamour Studio offers discreet hair removal for women in a calm, one-on-one suite: Female Brazilian and Bikini waxing ($60+), Underarm waxing ($20+), Sideburns ($15+), Eyebrow Wax & Shaping ($12+), and Upper Lip waxing ($10+). Every visit is performed privately by Jojo—never rushed and never handed off.",
       "We use low-temperature elastic hard wax that shrink-wraps coarse and fine hair cleanly from the root without tugging delicate skin, paired with antibacterial pre-wax cleansing, soothing post-wax balm, medical gloves, disposable table barriers, and strict single-use spatulas (zero double-dipping). For cleanest grip, let hair grow to 1/4 inch (about 2–3 weeks after shaving), and note we cannot wax clients using Accutane or Retin-A.",
-      "Rebooking every 4 to 5 weeks keeps regrowth noticeably finer and softer. Open Monday–Sunday from 9:00 AM to 7:00 PM by appointment only (no walk-ins) at 935 W San Marcos Blvd, Suite 101 near CSUSM and CA-78, waxing bookings require 24-hour notice for retainer transfers and accept Cash, Cash App, and Apple Pay."
+      "Rebooking every 4 to 5 weeks keeps regrowth noticeably finer and softer. Open Monday–Sunday from 9:00 AM to 7:00 PM by appointment only (no walk-ins) at 935 W San Marcos Blvd, Suite 101 near CSUSM and CA-78, waxing bookings require 24-hour notice for retainer transfers and accept Cash, Cash App, Venmo, Zelle and cards."
     ],
     "whoItsFor": [
       "Women looking for a professional, private waxing salon near San Marcos and Vista",
@@ -1724,7 +1724,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "overview": [
       "Frame your eyes cleanly with precision eyebrow waxing and custom brow mapping at Glitz & Glamour Studio in San Marcos, CA, starting at $12+ for a dedicated 20-minute session. Every brow appointment starts with a face-to-face chat about whether you want a subtle tidy-up, balanced symmetry, or an arch-regrowth plan.",
       "Jojo maps your natural brow architecture—aligning the inner start point with your nasal bridge, positioning the arch peak over the outer iris, and tapering the tail cleanly—before applying sensitive-skin, low-temperature elastic hard wax with single-use applicators. Precision hand tweezing and micro-scissor trimming refine every stray hair so arches look natural, never over-thinned.",
-      "Add Upper Lip ($10+) or Sideburns ($15+) in the same private visit at 935 W San Marcos Blvd, Suite 101 near CSUSM, Lake San Marcos, and CA-78. Please inform Jojo of any Retin-A, Accutane, or prescription retinoid use beforehand (tweezing is offered when wax is contraindicated); bookings require 24-hour notice for retainer transfers and accept Cash, Cash App, and Apple Pay."
+      "Add Upper Lip ($10+) or Sideburns ($15+) in the same private visit at 935 W San Marcos Blvd, Suite 101 near CSUSM, Lake San Marcos, and CA-78. Please inform Jojo of any Retin-A, Accutane, or prescription retinoid use beforehand (tweezing is offered when wax is contraindicated); bookings require 24-hour notice for retainer transfers and accept Cash, Cash App, Venmo, Zelle and cards."
     ],
     "whoItsFor": [
       "Anyone needing clean-up of stray hairs and definition of their natural eyebrow arch",
@@ -1761,7 +1761,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
       },
       {
         "q": "Can I bundle eyebrow waxing with upper lip or facial appointments?",
-        "a": "Yes! Eyebrow Wax ($12+) pairs easily with Upper Lip ($10+), Sideburns ($15+), or a Mini/Basic Facial. Appointments require 24-hour notice to transfer your retainer and accept Cash, Cash App, and Apple Pay."
+        "a": "Yes! Eyebrow Wax ($12+) pairs easily with Upper Lip ($10+), Sideburns ($15+), or a Mini/Basic Facial. Appointments require 24-hour notice to transfer your retainer and accept Cash, Cash App, Venmo, Zelle and cards."
       }
     ],
     "relatedSlugs": [
@@ -2109,7 +2109,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "overview": [
       "Purify congested skin and clear stubborn blackheads with our 75-minute Deep Cleansing + Extraction Facial at Glitz & Glamour Studio in San Marcos, CA, starting at $85+. Designed for breakout-prone, oily, and congested skin, this corrective facial combines a salicylic/glycolic double cleanse, warm herbal ozone steam, and ultrasonic skin scrubbing to loosen deep sebum impactions before extractions.",
       "Jojo performs careful, hygienic manual extractions using sterile tools and proper skin-tautening angles to clear clogged pores without bruising or scarring, followed immediately by antibacterial high-frequency ozone wand therapy to neutralize P. acnes bacteria and calm redness. A purifying clay or zinc mask and oil-free barrier serum finish the reset.",
-      "For optimal clearing, pause Retin-A/retinoids, AHAs, and BHAs 3–5 days beforehand (certain active peels cannot be performed while taking Accutane) and rebook every 3 to 4 weeks until pores stay clear. Facial reservations at 935 W San Marcos Blvd, Suite 101 (near CSUSM and CA-78) are appointment-only, require 24-hour notice for retainer transfers, and accept Cash, Cash App, and Apple Pay."
+      "For optimal clearing, pause Retin-A/retinoids, AHAs, and BHAs 3–5 days beforehand (certain active peels cannot be performed while taking Accutane) and rebook every 3 to 4 weeks until pores stay clear. Facial reservations at 935 W San Marcos Blvd, Suite 101 (near CSUSM and CA-78) are appointment-only, require 24-hour notice for retainer transfers, and accept Cash, Cash App, Venmo, Zelle and cards."
     ],
     "whoItsFor": [
       "Clients struggling with blackheads, clogged pores, acne congestion, or milia",
@@ -2187,7 +2187,7 @@ export const SERVICES_DETAILED: DetailedService[] = [
     "overview": [
       "Turn back the clock and restore radiant, youthful elasticity with our Anti-Aging & Enzyme Facial at Glitz & Glamour Studio in San Marcos, CA. As we age, cellular renewal slows, leading to fine lines, loss of firmness, hyperpigmentation, and a lackluster complexion. This corrective treatment harnesses active fruit enzymes (papaya, pineapple, pumpkin) to dissolve dead surface protein bonds gently without harsh peeling.",
       "Following enzymatic resurfacing, we infuse the skin with potent peptide complexes, stable vitamin C, and multi-weight hyaluronic acid that penetrate deep into the dermal matrix. An invigorating lifting facial massage stimulates collagen synthesis and tones facial contours.",
-      "Starting at $100+ for 75 minutes, the session concludes with a firming collagen mask and red-light LED therapy for visibly plumper, brighter skin with zero peeling downtime. Quietly tucked inside Suite 101 on West San Marcos Blvd near Lake San Marcos, appointments require 24-hour retainer notice and accept Cash, Cash App, and Apple Pay."
+      "Starting at $100+ for 75 minutes, the session concludes with a firming collagen mask and red-light LED therapy for visibly plumper, brighter skin with zero peeling downtime. Quietly tucked inside Suite 101 on West San Marcos Blvd near Lake San Marcos, appointments require 24-hour retainer notice and accept Cash, Cash App, Venmo, Zelle and cards."
     ],
     "whoItsFor": [
       "Clients noticing fine lines, sun damage, age spots, or loss of skin elasticity",

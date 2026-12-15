@@ -1,4 +1,5 @@
 import {withPublicOperation} from '@/lib/crm/operation';
+import { Prisma } from '@prisma/client';
 import { NextRequest, NextResponse } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { auth } from '@/auth';
@@ -7,7 +8,7 @@ import { sendBookingSMS } from '@/lib/sms';
 import { rateLimit, getClientIp } from '@/lib/rateLimit';
 import { getBookingOrigin } from '@/lib/bookingOrigin';
 import { getMobileOrWebUser } from '@/lib/mobileAuth';
-import { checkSlotAvailable, getServiceDurationMins, normalizeDateYmd } from '@/lib/availability';
+import { checkSlotAvailable, getServiceDurationMins, hasKnownServiceDuration, normalizeDateYmd, timeToMinutes } from '@/lib/availability';
 import { isMarineBallBooking } from '@/lib/marineBall';
 import { attributionContext } from '@/lib/analytics/contract';
 import { leadReceipt } from '@/lib/analytics/receipt';
@@ -38,9 +39,14 @@ async function handlePOST(req: NextRequest) {
         } = body;
 
         // Support both multi-select (serviceIds[]) and legacy single (serviceId)
+        if (serviceIds !== undefined && !Array.isArray(serviceIds)) return NextResponse.json({ error: 'Invalid selected services.' }, { status: 400 });
         const allIds: string[] = serviceIds?.length ? serviceIds : (singleId ? [singleId] : []);
         const primaryServiceId = allIds[0];
         const extraIds = allIds.slice(1);
+
+        if (allIds.length > 20 || allIds.some(id => typeof id !== 'string' || !id) || new Set(allIds).size !== allIds.length) {
+            return NextResponse.json({ error: 'Choose each service once.' }, { status: 400 });
+        }
 
         if (!primaryServiceId || !preferredDate || !preferredTime) {
             return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
@@ -56,16 +62,19 @@ async function handlePOST(req: NextRequest) {
         }
 
         const service = await prisma.service.findUnique({ where: { id: primaryServiceId } });
-        if (!service) {
+        if (!service || !service.isActive) {
             return NextResponse.json({ error: 'Service not found' }, { status: 404 });
         }
+        if (!hasKnownServiceDuration(service)) return NextResponse.json({ error: 'The studio needs to confirm this service duration before booking.' }, { status: 422 });
 
         const extraServices = extraIds.length
             ? await prisma.service.findMany({
-                where: { id: { in: extraIds } },
+                where: { id: { in: extraIds }, isActive: true },
                 select: { id: true, slug: true, name: true, durationMins: true },
             })
             : [];
+        if (extraServices.length !== extraIds.length) return NextResponse.json({ error: 'One or more selected services could not be found.' }, { status: 400 });
+        if (extraServices.some(item => !hasKnownServiceDuration(item))) return NextResponse.json({ error: 'The studio needs to confirm the duration of one or more services.' }, { status: 422 });
         const allServiceNames = [service.name, ...extraServices.map(s => s.name)].join(', ');
         const extraDurationById = new Map(extraServices.map(s => [s.id, s]));
 
@@ -79,6 +88,10 @@ async function handlePOST(req: NextRequest) {
         let checkedAnySchedule = false;
 
         if (hasServiceSchedules) {
+            const scheduleKeys = Object.keys(body.serviceSchedules);
+            if (scheduleKeys.length !== allIds.length || allIds.some(id => !body.serviceSchedules[id]?.date || !body.serviceSchedules[id]?.time) || scheduleKeys.some(id => !allIds.includes(id))) {
+                return NextResponse.json({ error: 'Choose a date and time for each selected service.' }, { status: 400 });
+            }
             // Check primary date isn't full-day blocked even if sub-services split across dates
             const fullDayBlock = await prisma.blockedDate.findUnique({
                 where: { date: normalizedPreferredDate },
@@ -91,14 +104,23 @@ async function handlePOST(req: NextRequest) {
             }
 
             normalizedSchedules = {};
+            const requestedWindows: { date: string; start: number; end: number }[] = [];
             for (const [svcKey, entry] of Object.entries(body.serviceSchedules) as [string, { date?: string; time?: string }][]) {
                 if (!entry?.date || !entry?.time) continue;
                 const normDate = normalizeDateYmd(entry.date);
                 if (!normDate) {
                     return NextResponse.json({ error: 'Invalid date format in schedule. Use YYYY-MM-DD.' }, { status: 400 });
                 }
+                if (svcKey === primaryServiceId && normDate !== normalizedPreferredDate) {
+                    return NextResponse.json({ error: 'The primary service date does not match the booking date.' }, { status: 400 });
+                }
                 const svcMeta = svcKey === service.id ? service : extraDurationById.get(svcKey) || { id: svcKey };
                 const svcDur = getServiceDurationMins(svcMeta);
+                const start = timeToMinutes(entry.time);
+                if (requestedWindows.some(window => window.date === normDate && start < window.end && start + svcDur > window.start)) {
+                    return NextResponse.json({ error: 'The selected service times overlap. Please choose separate times.' }, { status: 409 });
+                }
+                requestedWindows.push({ date: normDate, start, end: start + svcDur });
                 const slotCheck = await checkSlotAvailable(normDate, entry.time, svcDur);
                 if (!slotCheck.ok) {
                     return NextResponse.json(
@@ -108,7 +130,7 @@ async function handlePOST(req: NextRequest) {
                 }
                 normalizedSchedules[svcKey] = { date: normDate, time: slotCheck.normalizedTime };
                 checkedAnySchedule = true;
-                if (svcKey === service.id || normDate === normalizedPreferredDate) {
+                if (svcKey === service.id) {
                     normalizedPreferredTime = slotCheck.normalizedTime;
                 }
             }
@@ -163,7 +185,7 @@ async function handlePOST(req: NextRequest) {
         );
 
         if (userId) {
-            const block = await (prisma as any).clientBlock.findUnique({
+            const block = await prisma.clientBlock.findUnique({
                 where: { userId },
                 select: { id: true, liftedAt: true, expiresAt: true },
             });
@@ -175,11 +197,11 @@ async function handlePOST(req: NextRequest) {
         }
 
         if (!userId && (guestEmail || guestPhone)) {
-            const guestBlockConditions: any[] = [];
+            const guestBlockConditions: Prisma.ClientBlockWhereInput[] = [];
             if (guestEmail) guestBlockConditions.push({ guestEmail });
             if (guestPhone) guestBlockConditions.push({ guestPhone });
 
-            const guestBlock = await (prisma as any).clientBlock.findFirst({
+            const guestBlocks = await prisma.clientBlock.findMany({
                 where: {
                     OR: guestBlockConditions,
                     liftedAt: null,
@@ -187,18 +209,13 @@ async function handlePOST(req: NextRequest) {
                 select: { id: true, expiresAt: true },
             });
 
-            if (guestBlock) {
-                const now = new Date();
-                const isExpired = guestBlock.expiresAt && guestBlock.expiresAt < now;
-                if (!isExpired) return blockError;
-            }
+            if (guestBlocks.some(block => !block.expiresAt || block.expiresAt > new Date())) return blockError;
         }
         // ────────────────────────────────────────────────────────────────────────
 
         const origin = getBookingOrigin(req);
 
         const booking = await prisma.booking.create({
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
             data: {
                 userId,
                 guestName: userId ? null : guestName,
@@ -210,8 +227,8 @@ async function handlePOST(req: NextRequest) {
                 preferredTime: normalizedPreferredTime,
                 notes: notes || null,
                 inspoImageUrls: inspoImageUrls || [],
-                healthIntake: healthIntake || null,
-                serviceSchedules: normalizedSchedules,
+                healthIntake: healthIntake ? healthIntake as Prisma.InputJsonValue : Prisma.DbNull,
+                serviceSchedules: normalizedSchedules ?? Prisma.DbNull,
                 status: 'PENDING',
                 isPromoBooking: !!isPromoBooking,
                 promoPrice: isPromoBooking && promoPrice ? Number(promoPrice) : null,
@@ -225,7 +242,7 @@ async function handlePOST(req: NextRequest) {
                 heardFrom: heardFrom ? String(heardFrom).trim() : null,
                 analyticsAttribution: attributionContext(body.analyticsAttribution, req.nextUrl.origin) || undefined,
                 bookingChannel: 'WEBSITE',
-            } as any,
+            },
         });
 
         // ── Bind origin to client profile forever if not already set ────────
@@ -258,7 +275,7 @@ async function handlePOST(req: NextRequest) {
             ...(healthIntake ? [{ type: 'health_accuracy', label: 'Health Intake Accuracy Attestation', granted: !!healthIntakeConsent }] : []),
         ];
 
-        await (prisma as any).bookingConsent.createMany({
+        await prisma.bookingConsent.createMany({
             data: consentRows.map(c => ({
                 bookingId: booking.id,
                 userId: userId || null,
@@ -304,7 +321,7 @@ async function handleGET(req: NextRequest) {
         });
 
         return NextResponse.json({ bookings });
-    } catch (error) {
+    } catch {
         return NextResponse.json({ error: 'Failed to fetch bookings' }, { status: 500 });
     }
 }

@@ -421,7 +421,7 @@ export default function ServiceAreaDetailClient({
                     </li>
                     <li>
                       <a href="/special-events/marine-ball" className="sa-salon-link-row">
-                        <span>Marine Ball &amp; Formal Glam</span>
+                        <span>Marine Ball Glam</span>
                         <span className="sa-salon-price">$200+</span>
                       </a>
                     </li>

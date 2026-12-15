@@ -148,3 +148,15 @@
 .book-guide-box p { font-size: 12.5px; color: #e2d6dc; line-height: 1.6; margin: 0; }
 .book-guide-foot { font-size: 12.5px; color: #dfd2d9; line-height: 1.6; margin: 0; }
 .book-guide-foot a { color: #ff8ab8; font-weight: 600; text-decoration: underline; }
+.book-retry-availability {
+  margin-top: 8px;
+  border: 0;
+  padding: 4px 0;
+  background: transparent;
+  color: #ff9fc1;
+  font: 600 12px Poppins, sans-serif;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.book-retry-availability:focus-visible { outline: 2px solid #ff9fc1; outline-offset: 3px; }

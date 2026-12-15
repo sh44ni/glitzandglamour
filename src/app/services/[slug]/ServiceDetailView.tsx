@@ -209,7 +209,7 @@ export default function ServiceDetailView({ svc }: { svc: ServiceDetailProps }) 
             Your {svc.name.toLowerCase()} appointment takes place one-on-one with Jojo in our quiet, private suite at 935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078 — just off Highway 78 with free on-site client parking and quick access from Vista, Carlsbad, Escondido, and Oceanside. Because we operate as a calm private studio rather than a high-volume walk-in shop, every tool undergoes medical-grade sterilization and single-use files and buffers are opened fresh for each guest.
           </p>
           <p className="sp-p">
-            Before any work starts, we walk through exact length, product selection, timing, and final price transparently so there are zero surprise add-ons at checkout. We accept Cash, Cash App, and Apple Pay, and every completed service earns a digital stamp on your{' '}
+            Before any work starts, we walk through exact length, product selection, timing, and final price transparently so there are zero surprise add-ons at checkout. We accept Cash, Cash App, Venmo, Zelle and cards, and every completed service earns a digital stamp on your{' '}
             <Link href="/card" className="sp-inline-link">VIP Loyalty Card</Link> toward a complimentary full nail set. Need to adjust your time? View our 24-to-48-hour retainer transfer window under{' '}
             <Link href="/policy" className="sp-inline-link">Studio Policies</Link>.
           </p>

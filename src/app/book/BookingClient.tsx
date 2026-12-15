@@ -2,7 +2,7 @@
 import {publicRequest} from '@/lib/publicRequest';
 import {uploadImage} from '@/lib/directUpload';
 
-import { useState, useEffect, useRef, useCallback } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import { useSession } from 'next-auth/react';
@@ -56,6 +56,12 @@ type Category = {
 };
 
 type Schedule = { date: string; time: string };
+const availabilityKey = (date: string, serviceIds: string) => `${date}|${serviceIds}`;
+const slotMinutes = (value: string) => {
+    const match = value.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
+    if (!match) return -1;
+    return (Number(match[1]) % 12 + (match[3].toUpperCase() === 'PM' ? 12 : 0)) * 60 + Number(match[2]);
+};
 
 const INITIAL_BOOK_SERVICES: Service[] = [
     ...SERVICES_DETAILED.map(s => ({
@@ -431,6 +437,7 @@ function DatePicker({
 }) {
     const blockedSet = new Set(blockedDates);
     const [open, setOpen] = useState(false);
+    const [openUp, setOpenUp] = useState(false);
     const [blockedAlert, setBlockedAlert] = useState<string | null>(null);
     const ref = useRef<HTMLDivElement>(null);
 
@@ -452,13 +459,6 @@ function DatePicker({
         document.addEventListener('mousedown', handler);
         return () => document.removeEventListener('mousedown', handler);
     }, []);
-
-    useEffect(() => {
-        if (selected) {
-            setViewYear(selected.getFullYear());
-            setViewMonth(selected.getMonth());
-        }
-    }, [value]);
 
     const firstDay = new Date(viewYear, viewMonth, 1).getDay();
     const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
@@ -542,7 +542,11 @@ function DatePicker({
                 type="button"
                 aria-label={label}
                 aria-expanded={open}
-                onClick={() => setOpen(o => !o)}
+                onClick={(event) => {
+                    if (!open && selected) { setViewYear(selected.getFullYear()); setViewMonth(selected.getMonth()); }
+                    if (!open) setOpenUp(window.innerHeight - event.currentTarget.getBoundingClientRect().bottom < 360);
+                    setOpen(o => !o);
+                }}
                 style={{
                     width: '100%',
                     display: 'flex',
@@ -565,7 +569,8 @@ function DatePicker({
             {open && (
                 <div style={{
                     position: 'absolute',
-                    top: 'calc(100% + 6px)',
+                    top: openUp ? 'auto' : 'calc(100% + 6px)',
+                    bottom: openUp ? 'calc(100% + 6px)' : 'auto',
                     left: 0,
                     right: 0,
                     zIndex: 20,
@@ -747,6 +752,8 @@ function TimeDropdown({
     label = 'Select preferred time',
     slotStatus,
     loadingSlots,
+    unavailableMessage,
+    onRefreshAvailability,
 }: {
     times?: string[];
     value: string;
@@ -755,8 +762,11 @@ function TimeDropdown({
     label?: string;
     slotStatus?: SlotStatusMap;
     loadingSlots?: boolean;
+    unavailableMessage?: string;
+    onRefreshAvailability?: () => void;
 }) {
     const [open, setOpen] = useState(false);
+    const [openUp, setOpenUp] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
 
     useEffect(() => {
@@ -774,7 +784,14 @@ function TimeDropdown({
                 aria-label={label}
                 aria-expanded={open}
                 disabled={disabled}
-                onClick={() => !disabled && setOpen(o => !o)}
+                onClick={(event) => {
+                    if (disabled) return;
+                    if (!open) {
+                        setOpenUp(window.innerHeight - event.currentTarget.getBoundingClientRect().bottom < 280);
+                        onRefreshAvailability?.();
+                    }
+                    setOpen(current => !current);
+                }}
                 style={{
                     width: '100%',
                     display: 'flex',
@@ -791,14 +808,15 @@ function TimeDropdown({
                     transition: 'border-color 0.2s',
                 }}
             >
-                <span>{disabled ? 'Unavailable for this date' : loadingSlots ? 'Checking times...' : (value || 'Select time...')}</span>
+                <span>{loadingSlots ? 'Checking times...' : disabled ? (unavailableMessage || 'Unavailable for this date') : (value || 'Select time...')}</span>
                 <ChevronDown size={16} color="#dfd2d9" style={{ transform: open && !disabled ? 'rotate(180deg)' : 'none', transition: 'transform 0.2s', flexShrink: 0 }} />
             </button>
 
             {!disabled && open && (
                 <div style={{
                     position: 'absolute',
-                    top: 'calc(100% + 6px)',
+                    top: openUp ? 'auto' : 'calc(100% + 6px)',
+                    bottom: openUp ? 'calc(100% + 6px)' : 'auto',
                     left: 0,
                     right: 0,
                     zIndex: 20,
@@ -813,7 +831,7 @@ function TimeDropdown({
                     {times.map(t => {
                         const isSelected = value === t;
                         const status = slotStatus?.[t];
-                        const isUnavailable = status ? !status.available : false;
+                        const isUnavailable = !status?.available;
                         const badgeLabel = status?.label || (isUnavailable ? 'Already Booked' : '');
                         return (
                             <button
@@ -991,71 +1009,80 @@ function EditorialScheduleStep({
     onPerServiceToggle: (v: boolean) => void;
     blockedDates: string[];
 }) {
-    const today = new Date().toISOString().split('T')[0];
-    const blockedSet = new Set(blockedDates);
-    const [availMap, setAvailMap] = useState<Record<string, { available: boolean; blocked: boolean; slots: SlotStatusMap }>>({});
+    const todayParts = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Los_Angeles', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+    const today = `${todayParts.find(part => part.type === 'year')?.value}-${todayParts.find(part => part.type === 'month')?.value}-${todayParts.find(part => part.type === 'day')?.value}`;
+    const blockedSet = useMemo(() => new Set(blockedDates), [blockedDates]);
+    const [availMap, setAvailMap] = useState<Record<string, { available: boolean; blocked: boolean; slots: SlotStatusMap; durationMins?: number; error?: boolean }>>({});
     const [loadingDates, setLoadingDates] = useState<Record<string, boolean>>({});
+    const selectedIds = selectedServices.map(service => service.id).sort().join(',');
 
-    const fetchDateAvailability = useCallback((dateStr: string) => {
-        if (!dateStr || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
-        setLoadingDates(prev => ({ ...prev, [dateStr]: true }));
-        fetch(`/api/availability?date=${encodeURIComponent(dateStr)}`)
-            .then(r => r.ok ? r.json() : null)
+    const fetchDateAvailability = useCallback((dateStr: string, ids: string) => {
+        if (!dateStr || !ids || !/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
+        const key = availabilityKey(dateStr, ids);
+        setLoadingDates(prev => ({ ...prev, [key]: true }));
+        fetch(`/api/availability?date=${encodeURIComponent(dateStr)}&serviceIds=${encodeURIComponent(ids)}`)
+            .then(r => { if (!r.ok) throw new Error('Availability unavailable'); return r.json(); })
             .then(data => {
-                if (!data || !Array.isArray(data.slots)) return;
+                if (!data || !Array.isArray(data.slots)) throw new Error('Invalid availability');
                 const map: SlotStatusMap = {};
                 for (const s of data.slots) {
                     map[s.time] = { available: Boolean(s.available), label: s.label, reason: s.reason };
                 }
                 setAvailMap(prev => ({
                     ...prev,
-                    [dateStr]: { available: Boolean(data.available), blocked: Boolean(data.blocked), slots: map },
+                    [key]: { available: Boolean(data.available), blocked: Boolean(data.blocked), slots: map, durationMins: typeof data.durationMins === 'number' ? data.durationMins : undefined },
                 }));
             })
-            .catch(() => {})
+            .catch(() => setAvailMap(prev => ({ ...prev, [key]: { available: false, blocked: false, slots: {}, error: true } })))
             .finally(() => {
-                setLoadingDates(prev => ({ ...prev, [dateStr]: false }));
+                setLoadingDates(prev => ({ ...prev, [key]: false }));
             });
     }, []);
 
     useEffect(() => {
-        if (singleDate && !availMap[singleDate] && !loadingDates[singleDate]) {
-            fetchDateAvailability(singleDate);
+        const key = availabilityKey(singleDate, selectedIds);
+        if (!perService && singleDate && selectedIds && !availMap[key] && !loadingDates[key]) {
+            const timer = window.setTimeout(() => fetchDateAvailability(singleDate, selectedIds), 0);
+            return () => window.clearTimeout(timer);
         }
-    }, [singleDate, availMap, loadingDates, fetchDateAvailability]);
+    }, [perService, singleDate, selectedIds, availMap, loadingDates, fetchDateAvailability]);
 
     useEffect(() => {
         if (!perService) return;
+        const timers: number[] = [];
         for (const svc of selectedServices) {
             const d = schedules[svc.id]?.date;
-            if (d && !availMap[d] && !loadingDates[d]) {
-                fetchDateAvailability(d);
+            const key = availabilityKey(d || '', svc.id);
+            if (d && !availMap[key] && !loadingDates[key]) {
+                timers.push(window.setTimeout(() => fetchDateAvailability(d, svc.id), 0));
             }
         }
+        return () => timers.forEach(timer => window.clearTimeout(timer));
     }, [perService, schedules, selectedServices, availMap, loadingDates, fetchDateAvailability]);
 
-    const isDateBlocked = useCallback((date: string) => {
+    const isDateBlocked = useCallback((date: string, ids = selectedIds) => {
         if (blockedSet.has(date)) return true;
-        const av = availMap[date];
-        if (av && (av.blocked || !av.available)) return true;
+        const av = availMap[availabilityKey(date, ids)];
+        if (av && !av.error && (av.blocked || !av.available)) return true;
         return false;
-    }, [blockedDates, availMap]);
+    }, [blockedSet, availMap, selectedIds]);
 
-    const findNextAvailable = useCallback((fromDate: string) => {
+    const findNextAvailable = useCallback((fromDate: string, ids = selectedIds) => {
         const d = new Date(fromDate + 'T00:00:00');
         for (let i = 0; i < 365; i++) {
             d.setDate(d.getDate() + 1);
             const mm = String(d.getMonth() + 1).padStart(2, '0');
             const dd = String(d.getDate()).padStart(2, '0');
             const candidate = `${d.getFullYear()}-${mm}-${dd}`;
-            if (!blockedSet.has(candidate) && (!availMap[candidate] || availMap[candidate].available)) return candidate;
+            const av = availMap[availabilityKey(candidate, ids)];
+            if (!blockedSet.has(candidate) && (!av || av.available)) return candidate;
         }
         const fallback = new Date(fromDate + 'T00:00:00');
         fallback.setDate(fallback.getDate() + 1);
         const mm = String(fallback.getMonth() + 1).padStart(2, '0');
         const dd = String(fallback.getDate()).padStart(2, '0');
         return `${fallback.getFullYear()}-${mm}-${dd}`;
-    }, [blockedDates, availMap]);
+    }, [blockedSet, availMap, selectedIds]);
 
     const updateServiceSchedule = (serviceId: string, field: 'date' | 'time', value: string) => {
         onSchedulesChange({
@@ -1065,18 +1092,15 @@ function EditorialScheduleStep({
     };
 
     const singleDateBlocked = singleDate && isDateBlocked(singleDate);
+    const singleAvailabilityKey = availabilityKey(singleDate, selectedIds);
+    const singleAvailability = availMap[singleAvailabilityKey];
 
     useEffect(() => {
-        if (!singleTime) return;
-        if (singleDateBlocked) {
-            onSingleTimeChange('');
-            return;
-        }
-        const slot = singleDate ? availMap[singleDate]?.slots?.[singleTime] : undefined;
-        if (slot && !slot.available) {
+        if (perService || !singleTime) return;
+        if (singleDateBlocked || !singleAvailability || singleAvailability.error || !singleAvailability.slots[singleTime]?.available) {
             onSingleTimeChange('');
         }
-    }, [singleDateBlocked, singleDate, singleTime, availMap, onSingleTimeChange]);
+    }, [perService, singleDateBlocked, singleTime, singleAvailability, onSingleTimeChange]);
 
     useEffect(() => {
         if (perService) {
@@ -1085,8 +1109,9 @@ function EditorialScheduleStep({
             for (const svc of selectedServices) {
                 const sched = nextSchedules[svc.id];
                 if (sched && sched.date && sched.time) {
-                    const slot = availMap[sched.date]?.slots?.[sched.time];
-                    if (isDateBlocked(sched.date) || (slot && !slot.available)) {
+                    const availability = availMap[availabilityKey(sched.date, svc.id)];
+                    const slot = availability?.slots?.[sched.time];
+                    if (isDateBlocked(sched.date, svc.id) || !availability || availability.error || !slot?.available) {
                         nextSchedules[svc.id] = { ...sched, time: '' };
                         changed = true;
                     }
@@ -1180,11 +1205,14 @@ function EditorialScheduleStep({
                             <TimeDropdown
                                 value={singleTime}
                                 onChange={onSingleTimeChange}
-                                disabled={Boolean(singleDateBlocked)}
+                                disabled={Boolean(!singleDate || singleDateBlocked || !singleAvailability || singleAvailability.error || loadingDates[singleAvailabilityKey])}
                                 label="Preferred Time"
-                                slotStatus={singleDate ? availMap[singleDate]?.slots : undefined}
-                                loadingSlots={Boolean(singleDate && loadingDates[singleDate])}
+                                slotStatus={singleAvailability?.slots}
+                                loadingSlots={Boolean(singleDate && (!singleAvailability || loadingDates[singleAvailabilityKey]))}
+                                unavailableMessage={!singleDate ? 'Select a date first' : singleAvailability?.error ? 'Unable to load times' : undefined}
+                                onRefreshAvailability={() => fetchDateAvailability(singleDate, selectedIds)}
                             />
+                            {singleDate && singleAvailability?.error && <button type="button" className="book-retry-availability" onClick={() => fetchDateAvailability(singleDate, selectedIds)}>Retry checking times</button>}
                         </div>
                     </div>
 
@@ -1224,7 +1252,22 @@ function EditorialScheduleStep({
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
                     {selectedServices.map(svc => {
                         const sched = schedules[svc.id] || { date: '', time: '' };
-                        const serviceBlocked = sched.date && isDateBlocked(sched.date);
+                        const serviceAvailabilityKey = availabilityKey(sched.date, svc.id);
+                        const serviceAvailability = availMap[serviceAvailabilityKey];
+                        const serviceBlocked = sched.date && isDateBlocked(sched.date, svc.id);
+                        const otherWindows = selectedServices.flatMap(other => {
+                            const otherSchedule = schedules[other.id];
+                            if (other.id === svc.id || !otherSchedule?.time || otherSchedule.date !== sched.date) return [];
+                            const duration = availMap[availabilityKey(otherSchedule.date, other.id)]?.durationMins;
+                            const start = slotMinutes(otherSchedule.time);
+                            return duration && start >= 0 ? [{ start, end: start + duration }] : [];
+                        });
+                        const serviceSlotStatus = serviceAvailability?.slots && Object.fromEntries(Object.entries(serviceAvailability.slots).map(([time, status]) => {
+                            const start = slotMinutes(time);
+                            const duration = serviceAvailability.durationMins || 0;
+                            const overlaps = start >= 0 && duration > 0 && otherWindows.some(window => start < window.end && start + duration > window.start);
+                            return [time, overlaps ? { ...status, available: false, label: 'Overlaps another service' } : status];
+                        }));
                         return (
                             <div key={svc.id} style={{
                                 padding: '16px',
@@ -1263,11 +1306,14 @@ function EditorialScheduleStep({
                                         <TimeDropdown
                                             value={sched.time}
                                             onChange={t => updateServiceSchedule(svc.id, 'time', t)}
-                                            disabled={Boolean(serviceBlocked)}
+                                            disabled={Boolean(!sched.date || serviceBlocked || !serviceAvailability || serviceAvailability.error || loadingDates[serviceAvailabilityKey])}
                                             label={`Time for ${svc.name}`}
-                                            slotStatus={sched.date ? availMap[sched.date]?.slots : undefined}
-                                            loadingSlots={Boolean(sched.date && loadingDates[sched.date])}
+                                            slotStatus={serviceSlotStatus}
+                                            loadingSlots={Boolean(sched.date && (!serviceAvailability || loadingDates[serviceAvailabilityKey]))}
+                                            unavailableMessage={!sched.date ? 'Select a date first' : serviceAvailability?.error ? 'Unable to load times' : undefined}
+                                            onRefreshAvailability={() => fetchDateAvailability(sched.date, svc.id)}
                                         />
+                                        {sched.date && serviceAvailability?.error && <button type="button" className="book-retry-availability" onClick={() => fetchDateAvailability(sched.date, svc.id)}>Retry checking times</button>}
                                     </div>
                                 </div>
 
@@ -1296,7 +1342,7 @@ function EditorialScheduleStep({
                                         <FullyBookedCard
                                             date={sched.date}
                                             onTryNextDay={() => {
-                                                const next = findNextAvailable(sched.date);
+                                                const next = findNextAvailable(sched.date, svc.id);
                                                 updateServiceSchedule(svc.id, 'date', next);
                                             }}
                                         />
@@ -1836,8 +1882,8 @@ export default function BookingClient({ preSelectedService, preBooked }: { preSe
 
             const payload: Record<string, unknown> = {
                 serviceIds: form.serviceIds,
-                preferredDate: form.preferredDate,
-                preferredTime: form.preferredTime,
+                preferredDate: perServiceSchedule ? serviceSchedules[form.serviceIds[0]]?.date : form.preferredDate,
+                preferredTime: perServiceSchedule ? serviceSchedules[form.serviceIds[0]]?.time : form.preferredTime,
                 serviceSchedules: perServiceSchedule ? serviceSchedules : undefined,
                 notes: form.notes || undefined,
                 inspoImageUrls: form.inspoImageUrls,
@@ -2765,7 +2811,7 @@ export default function BookingClient({ preSelectedService, preBooked }: { preSe
                         </div>
                         <div className="book-guide-box">
                             <h3>Pricing, Payments &amp; Loyalty Stamps</h3>
-                            <p>Starting prices for nails, <Link href="/services/pedicures">spa pedicures</Link>, <Link href="/services/facials">facials</Link>, and <Link href="/services/waxing">waxing</Link> are confirmed clearly before work starts with no surprise add-ons. Cash, Cash App, and Apple Pay are accepted, and every visit earns a <Link href="/card">VIP Loyalty Card</Link> stamp.</p>
+                            <p>Starting prices for nails, <Link href="/services/pedicures">spa pedicures</Link>, <Link href="/services/facials">facials</Link>, and <Link href="/services/waxing">waxing</Link> are confirmed clearly before work starts with no surprise add-ons. Cash, Cash App, Venmo, Zelle and cards are accepted, and every visit earns a <Link href="/card">VIP Loyalty Card</Link> stamp.</p>
                         </div>
                         <div className="book-guide-box">
                             <h3>Location, Parking &amp; Rescheduling</h3>

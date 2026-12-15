@@ -388,7 +388,7 @@ export function getPricingGuide(slug: string, eventName: string): PricingGuideDa
         eyebrow: 'Marine Ball Formal Investment',
         title: 'Marine Corps Ball Hair & Makeup Pricing Near Camp Pendleton',
         description:
-          'Skip last-minute stress before ceremony and ball photos. Our dedicated Marine Ball / Formal Event Hair + Makeup studio service starts at $200, with custom quotes available from Jojo for groups or on-location requests.',
+          'Skip last-minute stress before ceremony and ball photos. Our dedicated Marine Ball hair + makeup studio service starts at $200, with custom quotes available from Jojo for groups or on-location requests.',
         influencersTitle: 'What Affects Final Formal Event Pricing?',
         influencers: [
           {
@@ -413,7 +413,7 @@ export function getPricingGuide(slug: string, eventName: string): PricingGuideDa
           {
             badge: 'Most Booked · From $200',
             color: '#FF2D78',
-            title: 'Marine Ball / Formal Hair + Makeup',
+            title: 'Marine Ball Hair + Makeup',
             desc: 'Coordinated formal updo or curls + flash-proof HD makeup with custom lashes in our San Marcos studio.',
             quoteType: 'Book Direct Online ($200+)',
           },

@@ -1,4 +1,6 @@
 import { prisma } from './prisma';
+import { Prisma } from '@prisma/client';
+import { MARINE_BALL_SERVICE_ID, PUBLIC_MARINE_NAME, publicMarineBallService } from './marineBall';
 import { sendBookingReceived } from './email';
 import { sendBookingSMS } from './sms';
 import { POLICY_TOOL_SUMMARY } from './studioPolicies';
@@ -16,6 +18,7 @@ import {
     checkSlotAvailable,
     getPacificNow,
     getServiceDurationMins,
+    hasKnownServiceDuration,
     normalizeDateYmd,
     timeToMinutes,
     minutesToTime12,
@@ -43,7 +46,7 @@ export const TOOL_DEFINITIONS = [
         function: {
             name: 'get_services',
             description:
-                'Get the full list of available salon services with real prices from the database. Optionally filter by category. Always use this instead of guessing prices.',
+                'Get active services and current starting prices for one category. Without a category, return category choices only. Use this for service and price questions.',
             parameters: {
                 type: 'object',
                 properties: {
@@ -71,10 +74,10 @@ export const TOOL_DEFINITIONS = [
                     },
                     serviceId: {
                         type: 'string',
-                        description: 'Optional service ID, slug, or name so availability accounts for the service duration',
+                        description: 'Active service ID, slug, or exact name so availability accounts for its duration',
                     },
                 },
-                required: ['date'],
+                required: ['date', 'serviceId'],
             },
         },
     },
@@ -140,7 +143,7 @@ export const TOOL_DEFINITIONS = [
         function: {
             name: 'get_special_events',
             description:
-                'Get comprehensive information about special event services: weddings & bridal hair/makeup, quinceañeras, proms, on-location mobile glam squad, bachelorette/bridal showers, baby showers, milestone birthdays, corporate galas, and photoshoots. Returns what is included, timelines, venues served, pricing guidelines, and direct booking links.',
+                'Identify an event and return its approved starting price and booking or inquiry path. Ask for clarification when the event is unclear.',
             parameters: {
                 type: 'object',
                 properties: {
@@ -242,6 +245,16 @@ export const TOOL_DEFINITIONS = [
     },
 ];
 
+/** Keep the essential booking and handoff tools, adding specialist tools when relevant. */
+export function selectKittyTools(text: string, hasBooking: boolean) {
+    const keep = new Set(['get_services', 'check_availability', 'create_booking', 'get_business_info', 'get_special_events', 'transfer_to_human']);
+    if (/\b(?:loyalty|rewards?|stamps?|points?|birthday|referr?al|membership|member|vip)\b/i.test(text)) keep.add('get_loyalty_info');
+    if (/\b(?:reviews?|ratings?|testimonials?|reputation|yelp|clients?\s+(?:say|think)|opinions?)\b/i.test(text)) keep.add('get_reviews_summary');
+    if (/\b(?:blocked|closed|unavailable)\b/i.test(text) && /\b(?:dates?|days?|calendar)\b/i.test(text)) keep.add('get_blocked_dates');
+    if (hasBooking) keep.add('save_booking_discovery_source');
+    return TOOL_DEFINITIONS.filter(tool => keep.has(tool.function.name));
+}
+
 // ── Tool executor ────────────────────────────────────────────────────
 export async function executeTool(
     name: string,
@@ -294,53 +307,22 @@ export type BookingCardData = {
 
 // ── get_services ─────────────────────────────────────────────────────
 async function toolGetServices(args: Record<string, unknown>): Promise<string> {
-    try {
-        const where: Record<string, unknown> = { isActive: true };
-        if (args.category && typeof args.category === 'string') {
-            where.category = args.category;
-        }
-        const services = await prisma.service.findMany({
-            where,
-            orderBy: { displayOrder: 'asc' },
-            select: { id: true, name: true, category: true, priceLabel: true, description: true, durationMins: true },
-        });
-        if (services.length > 0) {
-            return JSON.stringify({
-                count: services.length,
-                services: services.map(s => ({
-                    id: s.id,
-                    name: s.name,
-                    category: s.category,
-                    price: s.priceLabel,
-                    description: s.description || undefined,
-                    durationMins: s.durationMins || undefined,
-                })),
-            });
-        }
-    } catch (err) {
-        console.warn('[chatTools] prisma.service lookup failed, using static servicesDetailed fallback:', err);
-    }
-
-    // High-availability fallback from audited services
-    try {
-        const { SERVICES_DETAILED } = await import('../data/servicesDetailed');
-        let list = SERVICES_DETAILED;
-        if (args.category && typeof args.category === 'string') {
-            list = list.filter(s => s.category.toLowerCase() === (args.category as string).toLowerCase());
-        }
+    const category = typeof args.category === 'string' ? args.category.trim() : '';
+    if (!category) {
         return JSON.stringify({
-            count: list.length,
-            services: list.map(s => ({
-                id: s.id || s.slug,
-                name: s.name,
-                category: s.category,
-                price: s.priceLabel,
-                description: s.overview?.[0] || undefined,
-                durationMins: s.durationMins || undefined,
-            })),
+            categories: ['nails', 'pedicures', 'haircolor', 'haircuts', 'waxing', 'facials', 'special-events'],
+            message: 'Ask which category the client would like to explore.',
         });
+    }
+    try {
+        const services = await prisma.service.findMany({
+            where: { isActive: true, category },
+            orderBy: { displayOrder: 'asc' },
+            select: { id: true, name: true, category: true, priceLabel: true, durationMins: true },
+        });
+        return JSON.stringify({ count: services.length, services: services.map(publicMarineBallService) });
     } catch {
-        return JSON.stringify({ count: 0, services: [] });
+        return JSON.stringify({ error: 'The live service list is unavailable. Ask the studio to confirm prices and services.' });
     }
 }
 
@@ -348,17 +330,40 @@ async function toolGetServices(args: Record<string, unknown>): Promise<string> {
 async function resolveActiveService(identifier: string) {
     const key = identifier.trim();
     if (!key) return null;
+    if (key.toLowerCase() === PUBLIC_MARINE_NAME.toLowerCase()) {
+        const marine = await prisma.service.findFirst({ where: { id: MARINE_BALL_SERVICE_ID, isActive: true } });
+        if (marine) return publicMarineBallService(marine);
+    }
     const direct = await prisma.service.findFirst({
         where: { isActive: true, OR: [{ id: key }, { slug: key }] },
     });
-    if (direct) return direct;
-    const exactName = await prisma.service.findFirst({
+    if (direct) return publicMarineBallService(direct);
+    const exactNames = await prisma.service.findMany({
         where: { isActive: true, name: { equals: key, mode: 'insensitive' } },
+        take: 2,
     });
-    if (exactName) return exactName;
-    return prisma.service.findFirst({
-        where: { isActive: true, name: { contains: key, mode: 'insensitive' } },
-    });
+    return exactNames.length === 1 ? publicMarineBallService(exactNames[0]) : null;
+}
+
+/** A deterministic review tied to the exact fields that will be submitted. */
+export async function bookingConfirmation(args: Record<string, unknown>): Promise<{ text?: string; error?: string; normalized?: Record<string, unknown> }> {
+    const str = (value: unknown, max: number) => typeof value === 'string' && value.length <= max ? value.trim().replace(/\s+/g, ' ') : '';
+    const service = await resolveActiveService(str(args.serviceId, 160));
+    const date = normalizeDateYmd(str(args.date, 24));
+    const rawTime = str(args.time, 24);
+    const timeMins = timeToMinutes(rawTime);
+    const name = str(args.guestName, 120);
+    const phone = str(args.guestPhone, 40);
+    const notes = str(args.notes, 500);
+    const email = str(args.guestEmail, 254);
+    if (!service || !date || timeMins < 0 || !name || phone.replace(/\D/g, '').length < 10 || !notes || (args.guestEmail && !email)) {
+        return { error: 'Please provide the service, date, time, full name, phone number, and your preferences or let us know you prefer to decide in person.' };
+    }
+    if (!hasKnownServiceDuration(service)) return { error: 'Please contact the studio to confirm this service’s duration.' };
+    const slot = await checkSlotAvailable(date, rawTime, getServiceDurationMins(service));
+    if (!slot.ok) return { error: 'That time cannot be booked. Please choose another available time.' };
+    const text = `Before I submit your pending request: ${service.name} on ${date} at ${slot.normalizedTime}, for ${name}, phone ${phone}${email ? `, email ${email}` : ''}. Preferences: ${notes}. Does that look correct?`;
+    return { text, normalized: { ...args, serviceId: service.id, date, time: slot.normalizedTime, guestName: name, guestPhone: phone, guestEmail: email || undefined, notes } };
 }
 
 async function toolCheckAvailability(
@@ -372,7 +377,13 @@ async function toolCheckAvailability(
 
     const serviceArg = typeof args.serviceId === 'string' ? args.serviceId.trim() : '';
     const matchedService = serviceArg ? await resolveActiveService(serviceArg) : null;
-    const durationMins = matchedService ? getServiceDurationMins(matchedService) : undefined;
+    if (!matchedService) {
+        return { result: JSON.stringify({ error: 'Choose a specific active service before checking available times.' }) };
+    }
+    if (!hasKnownServiceDuration(matchedService)) {
+        return { result: JSON.stringify({ error: 'The service duration is not available. Please contact the studio to check appointment times.' }) };
+    }
+    const durationMins = getServiceDurationMins(matchedService);
 
     const { today } = getPacificNow();
     if (date < today) {
@@ -380,6 +391,8 @@ async function toolCheckAvailability(
         return {
             result: JSON.stringify({
                 error: `Cannot check availability for past dates (${date}). Today is ${today}.`,
+                date,
+                serviceChecked: { id: matchedService.id, name: matchedService.name, durationMins },
                 nextAvailableDate: nextOpen
                     ? {
                         date: nextOpen.date,
@@ -423,6 +436,7 @@ async function toolCheckAvailability(
                 formattedDate: avail.formattedDate,
                 available: false,
                 blocked: avail.blocked,
+                serviceChecked: { id: matchedService.id, name: matchedService.name, durationMins },
                 occupiedWindows: avail.occupiedWindows,
                 freeWindows: [],
                 availableSlots: [],
@@ -506,6 +520,9 @@ async function toolCreateBooking(
     if (!service) {
         return { result: JSON.stringify({ error: `Active service "${serviceId}" not found. Use get_services to find valid service IDs.` }) };
     }
+    if (!hasKnownServiceDuration(service)) {
+        return { result: JSON.stringify({ error: 'The service duration is not available. Please contact the studio to arrange this appointment.' }) };
+    }
     const durationMins = getServiceDurationMins(service);
 
     // Verify full-day blocks, past dates/times, manual blocks, and existing booking duration overlaps
@@ -570,6 +587,18 @@ async function toolCreateBooking(
         if (existing) userId = existing.id;
     }
 
+    const blockConditions = [
+        ...(userId ? [{ userId }] : []),
+        ...(guestEmail ? [{ guestEmail }] : []),
+        ...(guestPhone ? [{ guestPhone }] : []),
+    ];
+    if (blockConditions.length) {
+        const blocks = await prisma.clientBlock.findMany({ where: { OR: blockConditions, liftedAt: null }, select: { expiresAt: true } });
+        if (blocks.some(block => !block.expiresAt || block.expiresAt > new Date())) {
+            return { result: JSON.stringify({ error: 'Please contact the studio to arrange this appointment.' }) };
+        }
+    }
+
     // Merge validated inspo URLs from tool args and conversation history (deduped, max 5)
     const rawCandidateUrls = [
         ...(Array.isArray(inspoImageUrls) ? inspoImageUrls : []),
@@ -589,7 +618,10 @@ async function toolCreateBooking(
     // Store ONLY clean client requirements in notes (channel is tracked via bookingChannel)
     const cleanNotes = formatClientNotes(typeof notes === 'string' ? notes : null);
 
-    const booking = await prisma.booking.create({
+    const reservation = await prisma.$transaction(async () => {
+        const freshSlot = await checkSlotAvailable(normalizedDate, normalizedTime, durationMins);
+        if (!freshSlot.ok) return { freshSlot, booking: null };
+        const booking = await prisma.booking.create({
         data: {
             userId,
             guestName: userId ? null : guestName,
@@ -604,7 +636,22 @@ async function toolCreateBooking(
             status: 'PENDING',
             bookingIp: context.ip || null,
         },
-    });
+        });
+        return { freshSlot, booking };
+    }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable });
+    if (!reservation.booking) {
+        return {
+            result: JSON.stringify({ error: reservation.freshSlot.reason || 'Availability changed. Please choose another time.', conflict: true }),
+            availabilityWidget: {
+                date: reservation.freshSlot.dayAvailability.date,
+                formattedDate: reservation.freshSlot.dayAvailability.formattedDate,
+                available: reservation.freshSlot.dayAvailability.available,
+                blocked: reservation.freshSlot.dayAvailability.blocked,
+                slots: reservation.freshSlot.dayAvailability.chatSlots,
+            },
+        };
+    }
+    const booking = reservation.booking;
 
     // ── Auto-label the chat conversation & bind booking ID for attribution ──
     if (context.conversationId) {
@@ -744,71 +791,57 @@ async function toolGetSpecialEvents(args: Record<string, unknown> = {}): Promise
         const requested = rawRequested.toLowerCase().trim();
 
         if (requested) {
-            const found = SPECIAL_EVENTS_DETAILED.find(e =>
+            const exact = SPECIAL_EVENTS_DETAILED.filter(e =>
                 e.slug.toLowerCase() === requested ||
-                e.aliases.some(a => a.toLowerCase() === requested || requested.includes(a.toLowerCase())) ||
-                e.name.toLowerCase().includes(requested) ||
-                requested.includes(e.slug.toLowerCase()) ||
-                ((requested.includes('wedding') || requested.includes('bride') || requested.includes('bridal')) && e.slug === 'weddings-bridal') ||
-                ((requested.includes('quince') || requested.includes('xv')) && e.slug === 'quinceaneras') ||
-                ((requested.includes('marine') || requested.includes('prom') || requested.includes('homecoming') || requested.includes('gala')) && e.slug === 'marine-ball') ||
-                ((requested.includes('location') || requested.includes('mobile') || requested.includes('travel') || requested.includes('bachelorette') || requested.includes('shower') || requested.includes('shoot') || requested.includes('photo')) && e.slug === 'on-location-hair-makeup') ||
-                ((requested.includes('sweet') || requested.includes('birthday') || requested.includes('16')) && e.slug === 'sweet-16-birthdays')
+                e.aliases.some(alias => alias.toLowerCase() === requested) ||
+                e.name.toLowerCase() === requested
             );
+            const candidates = [
+                [/\b(marine|marines|corps)\b/i, 'marine-ball'],
+                [/\b(wedding|bride|bridal)\b/i, 'weddings-bridal'],
+                [/\b(quince|quinceanera|quinceañera)\b/i, 'quinceaneras'],
+                [/\b(sweet 16|sweet-16|birthday)\b/i, 'sweet-16-birthdays'],
+                [/\b(on.location|mobile|travel)\b/i, 'on-location-hair-makeup'],
+            ] as const;
+            const matchedSlugs = candidates.filter(([pattern]) => pattern.test(requested)).map(([, slug]) => slug);
+            const genericOccasion = /\b(prom|homecoming|gala)\b/i.test(requested);
+            const found = exact.length === 1 ? exact[0] : matchedSlugs.length === 1 && !genericOccasion ? SPECIAL_EVENTS_DETAILED.find(e => e.slug === matchedSlugs[0]) : undefined;
+            if (!found) {
+                const knownOccasion = genericOccasion && matchedSlugs.length === 0;
+                return JSON.stringify({
+                    eventType: rawRequested,
+                    ...(knownOccasion ? { pricing: 'Special occasion hair and makeup starts around $185. Jojo confirms the exact quote.' } : {}),
+                    inquiryFormUrl: 'https://www.glitzandglamours.com/special-events',
+                    message: knownOccasion ? 'Ask Jojo about the details and provide the inquiry link if helpful.' : 'Clarify which event the visitor means before quoting a price.',
+                });
+            }
 
             if (found) {
                 return JSON.stringify({
                     matchedEvent: {
                         name: found.name,
                         slug: found.slug,
-                        tag: found.tag,
-                        headline: found.h1,
-                        shortDesc: found.shortDesc,
-                        overview: found.overview?.[0] || '',
-                        servicesOffered: found.servicesOffered,
-                        whatsIncluded: found.whatsIncluded,
-                        timelineGuide: found.timelineGuide,
-                        serviceAreas: {
-                            studio: found.serviceAreas.primary,
-                            mobileCities: found.serviceAreas.cities,
-                            popularVenues: found.serviceAreas.venues,
-                        },
-                        pricingNote: found.pricingNote,
-                        faqs: found.faqs.slice(0, 3),
                         directPageUrl: `https://www.glitzandglamours.com/special-events/${found.slug}`,
                     },
-                    bookingAndInquiry: {
-                        instructions: 'Special occasion hair & makeup starts around $185 (hair and makeup together) and is customized based on party size, services requested, and location (in-studio or on-location). This is separate from everyday salon pricing; never quote everyday prices for events.',
-                        inquiryFormUrl: 'https://www.glitzandglamours.com/special-events',
-                        directContact: 'Call or text Jojo directly at (760) 290-5910',
-                        recommendedBookingLeadTime: 'Weddings & Quinceañeras: 1–3 months in advance. Proms & smaller groups (3+): 2–4 weeks in advance.',
-                    },
+                    bookingAndInquiry: found.slug === 'marine-ball'
+                        ? {
+                            pricing: 'Marine Ball hair and makeup starts at $200. Jojo confirms the final quote.',
+                            bookingUrl: 'https://www.glitzandglamours.com/book',
+                            directContact: 'Call or text Jojo at (760) 290-5910',
+                        }
+                        : {
+                            pricing: 'Other special-occasion hair and makeup starts around $185. Jojo confirms the final quote.',
+                            inquiryFormUrl: 'https://www.glitzandglamours.com/special-events',
+                            directContact: 'Call or text Jojo at (760) 290-5910',
+                        },
                 });
             }
         }
 
-        // Return comprehensive list of all 9 special event services
+        // Give the assistant a few choices without overwhelming a broad request.
         return JSON.stringify({
-            headline: 'Special Events & Luxury Glam Squad — Glitz & Glamour Studio',
-            studioAddress: '935 W San Marcos Blvd, Suite 101, San Marcos, CA 92078 (moved here from Vista — Vista is permanently closed)',
-            mobileTravelArea: 'On-location travel throughout North County San Diego (San Marcos, Vista, Carlsbad, Escondido, Oceanside, Encinitas, Fallbrook, Poway) and Temecula wine country.',
-            venuesFrequentlyServed: ['Twin Oaks House & Gardens', 'Lakehouse Resort at Lake San Marcos', 'The Vistonian (Vista)', 'Leo Carrillo Ranch (Carlsbad)', 'Bandy Canyon Ranch (Escondido)', 'Shadowridge Golf Club'],
-            totalEventServices: SPECIAL_EVENTS_DETAILED.length,
-            events: SPECIAL_EVENTS_DETAILED.map(e => ({
-                name: e.name,
-                slug: e.slug,
-                tag: e.tag,
-                shortDesc: e.shortDesc,
-                pills: e.pills,
-                directPageUrl: `https://www.glitzandglamours.com/special-events/${e.slug}`,
-            })),
-            howToBook: {
-                inquiryFormUrl: 'https://www.glitzandglamours.com/special-events',
-                directPhone: '(760) 290-5910 (Call or text Jojo directly)',
-                instagram: '@glitzandglamourstudio',
-                pricing: 'Special occasion hair & makeup starts around $185 (hair and makeup together), with a custom quote based on party size, services selected, and travel distance. Priced separately from everyday salon services because a different technique and approach is used so it lasts all night.',
-                advanceNotice: '1–3 months for weddings & quinceañeras; 2–4 weeks for groups of 3+.',
-            },
+            eventChoices: ['Weddings', 'Quinceañeras', 'Prom & Homecoming', 'Marine Ball'],
+            message: 'Ask which event the visitor is planning before giving details or pricing.',
         });
     } catch (err) {
         console.error('[chatTools] get_special_events error:', err);
@@ -962,7 +995,7 @@ async function toolTransferToHuman(
 ): Promise<string> {
     const reason = (args.reason as string) || 'Client requested human assistance';
     const convId = context.conversationId || 'unknown';
-    const takeoverLink = `https://www.glitzandglamours.com/admin/chats?takeover=${convId}`;
+    const takeoverLink = new URL(`/admin/chats?takeover=${encodeURIComponent(convId)}`, process.env.CRM_ADMIN_ORIGIN || 'https://admin.glitzandglamours.com').toString();
 
     const smsBody = `Hey! 👋 It's Kitty — a client needs some assistance. Please take over the chat: ${takeoverLink}`;
 
