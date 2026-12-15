@@ -3,15 +3,16 @@
 import { useCallback, useEffect, useState } from 'react';
 import { MessageSquare, Send } from 'lucide-react';
 
-type Comment = { id: string; text: string; authorName: string; createdAt: string };
+type Comment = { id: string; text: string; authorName: string; authorEmail: string; createdAt: string };
 
-export default function SpecialEventNotes({ clientId, existingNotes }: { clientId: string; existingNotes: string | null }) {
+export default function SpecialEventNotes({ clientId, inquiryId, existingNotes }: { clientId?: string; inquiryId?: string; existingNotes?: string | null }) {
     const [comments, setComments] = useState<Comment[]>([]);
     const [text, setText] = useState('');
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
     const [error, setError] = useState('');
-    const endpoint = `/api/admin/contracts/clients/${encodeURIComponent(clientId)}/comments`;
+    const targetId = clientId || inquiryId || '';
+    const endpoint = clientId ? `/api/admin/contracts/clients/${encodeURIComponent(clientId)}/comments` : `/api/admin/inquiries/${encodeURIComponent(targetId)}/comments`;
 
     const load = useCallback(async (signal?: AbortSignal) => {
         const response = await fetch(endpoint, { signal, cache: 'no-store' });
@@ -60,8 +61,8 @@ export default function SpecialEventNotes({ clientId, existingNotes }: { clientI
                 <MessageSquare size={16} color="#FF6BA8" /> Notes &amp; Comments
             </h3>
             <form onSubmit={submit}>
-                <label htmlFor={`event-note-${clientId}`} style={{ color: '#aaa', fontSize: 12 }}>Add an update</label>
-                <textarea id={`event-note-${clientId}`} value={text} onChange={event => setText(event.target.value)} maxLength={10000} rows={3} placeholder="Add a conversation, decision, or update…" style={{ display: 'block', boxSizing: 'border-box', width: '100%', marginTop: 6, padding: 12, borderRadius: 12, border: '1px solid rgba(255,255,255,.12)', background: 'rgba(0,0,0,.25)', color: '#fff', font: '13px Poppins, sans-serif', resize: 'vertical' }} />
+                <label htmlFor={`event-note-${targetId}`} style={{ color: '#aaa', fontSize: 12 }}>Add an update</label>
+                <textarea id={`event-note-${targetId}`} value={text} onChange={event => setText(event.target.value)} maxLength={10000} rows={3} placeholder="Add a conversation, decision, or update…" style={{ display: 'block', boxSizing: 'border-box', width: '100%', marginTop: 6, padding: 12, borderRadius: 12, border: '1px solid rgba(255,255,255,.12)', background: 'rgba(0,0,0,.25)', color: '#fff', font: '13px Poppins, sans-serif', resize: 'vertical' }} />
                 <button type="submit" disabled={!text.trim() || saving} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, marginTop: 8, padding: '8px 14px', borderRadius: 10, border: '1px solid rgba(255,45,120,.4)', background: 'rgba(255,45,120,.16)', color: '#fff', cursor: 'pointer', font: '600 12px Poppins, sans-serif' }}>
                     <Send size={13} /> {saving ? 'Saving…' : 'Add note'}
                 </button>
@@ -71,7 +72,7 @@ export default function SpecialEventNotes({ clientId, existingNotes }: { clientI
             <div aria-live="polite">
                 {comments.map(comment => (
                     <article key={comment.id} style={{ marginTop: 12, padding: 14, borderRadius: 12, background: 'rgba(255,255,255,.035)', border: '1px solid rgba(255,255,255,.07)' }}>
-                        <div style={{ color: '#FF8DB8', fontSize: 12, fontWeight: 600 }}>{comment.authorName}</div>
+                        <div style={{ color: '#FF8DB8', fontSize: 12, fontWeight: 600 }}>{comment.authorEmail?.toLowerCase() === 'spitz760@gmail.com' ? 'Lava' : comment.authorName}</div>
                         <time dateTime={comment.createdAt} style={{ display: 'block', color: '#aaa', fontSize: 11, marginTop: 3 }}>
                             {new Intl.DateTimeFormat('en-US', { dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Los_Angeles', timeZoneName: undefined }).format(new Date(comment.createdAt))} Pacific Time
                         </time>

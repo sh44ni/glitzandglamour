@@ -9,7 +9,7 @@ export const activityAreas = [
   {key:'clients', label:'Clients', models:['User','CustomerNote','HealthForm','HealthFormLog','ClientBlock','BlockLog','LoyaltyCard','Stamp','Referral']},
   {key:'chats', label:'Conversations', models:['ChatConversation','ChatMessage']},
   {key:'services', label:'Services & availability', models:['Service','ServiceCategory','BlockedDate','ManualBlock']},
-  {key:'events', label:'Special events', models:['ContractSigningInvite','ContractAuditLog','SpecialEventClient','SpecialEventClientComment','SpecialEventClientContract','SpecialEventInquiry','SpecialEventCategory','SpecialEventService','SpecialEventHero','SpecialEventHeroImage']},
+  {key:'events', label:'Special events', models:['ContractSigningInvite','ContractAuditLog','SpecialEventClient','SpecialEventClientComment','SpecialEventClientContract','SpecialEventInquiry','SpecialEventInquiryComment','SpecialEventCategory','SpecialEventService','SpecialEventHero','SpecialEventHeroImage']},
   {key:'content', label:'Website content', models:['BlogPost','BlogComment','GalleryImage','SliderImage','SpecialEventGalleryPhoto','MediaAsset','ManagedAsset']},
   {key:'reviews', label:'Reviews', models:['Review','ReviewToken','GuestReviewLink']},
   {key:'campaigns', label:'Campaigns', models:['SmsCampaign','SmsCampaignRecipient','PushCampaign','DiscountCode']},
@@ -23,7 +23,7 @@ const nouns: Record<string,string> = {
   ClientBlock:'client access restriction', BlockLog:'client access history', LoyaltyCard:'loyalty card', Stamp:'loyalty stamp', Referral:'referral',
   ChatConversation:'conversation', ChatMessage:'conversation message', Service:'service', ServiceCategory:'service category',
   BlockedDate:'unavailable date', ManualBlock:'unavailable time', ContractSigningInvite:'event agreement', ContractAuditLog:'agreement history',
-  SpecialEventClient:'event client', SpecialEventClientComment:'event client note', SpecialEventClientContract:'client agreement', SpecialEventInquiry:'event enquiry',
+  SpecialEventClient:'event client', SpecialEventClientComment:'event client note', SpecialEventClientContract:'client agreement', SpecialEventInquiry:'event enquiry', SpecialEventInquiryComment:'event enquiry note',
   SpecialEventCategory:'event category', SpecialEventService:'event service', SpecialEventHero:'event page banner', SpecialEventHeroImage:'event banner photo',
   BlogPost:'blog post', BlogComment:'blog comment', GalleryImage:'gallery photo', SliderImage:'homepage photo', SpecialEventGalleryPhoto:'event photo',
   MediaAsset:'uploaded image', ManagedAsset:'studio image', Review:'review', ReviewToken:'review invitation', GuestReviewLink:'review link',
@@ -58,6 +58,7 @@ export function readableWords(value:string){
 }
 export function recordLabel(type:string){return nouns[type]||readableWords(type).toLowerCase()||'record';}
 export function actorLabel(event:ActivityItem){
+  if(event.actorEmail?.toLowerCase()==='spitz760@gmail.com')return 'Lava';
   if(event.actorType==='STAFF'||event.actorType==='CUSTOMER')return event.actorName||event.actorEmail||(event.actorType==='STAFF'?'A team member':'A client');
   return ({GUEST:'A website visitor',KITTY:'Kitty',SYSTEM_JOB:'An automatic task',EXTERNAL_PROVIDER:'The delivery service'} as Record<string,string>)[event.actorType]||event.actorName||'The studio';
 }

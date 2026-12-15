@@ -2,6 +2,7 @@
 
 import { usePathname } from 'next/navigation';
 import { useTranslation } from '@/lib/i18n';
+import { SiVenmo, SiZelle, SiSquare } from 'react-icons/si';
 
 const SERVICES_LINKS: [string, string][] = [
   ['/services', 'All Services & Prices'],
@@ -196,7 +197,13 @@ export default function SiteFooter() {
               Cash App ($glitzandglamours)
             </div>
             <div className="footer-pay-chip">
-              Apple Pay
+              <SiVenmo aria-hidden="true" /> Venmo @glitzandglamours
+            </div>
+            <div className="footer-pay-chip">
+              <SiZelle aria-hidden="true" /> Zelle (760) 290-5910
+            </div>
+            <div className="footer-pay-chip">
+              <SiSquare aria-hidden="true" /> Square Credit/Debit Cards
             </div>
           </div>
 

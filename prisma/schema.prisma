@@ -734,12 +734,28 @@ model SpecialEventInquiry {
   status      String   @default("new") // "new" | "contacted" | "converted" | "closed"
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
+  comments    SpecialEventInquiryComment[]
 
   @@index([status])
   @@index([createdAt])
   @@map("special_event_inquiries")
 
   version Int @default(0)
+}
+
+model SpecialEventInquiryComment {
+  id          String              @id @default(cuid())
+  inquiryId   String
+  inquiry     SpecialEventInquiry @relation(fields: [inquiryId], references: [id], onDelete: Restrict)
+  text        String
+  authorId    String
+  authorName  String
+  authorEmail String
+  createdAt   DateTime            @default(now()) @db.Timestamptz(6)
+  version     Int                 @default(0)
+
+  @@index([inquiryId, createdAt, id])
+  @@map("special_event_inquiry_comments")
 }
 
 model HealthForm {

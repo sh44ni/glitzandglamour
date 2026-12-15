@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from 'react';
 import { Calendar, Clock, Users, MapPin, Phone, Mail, MessageSquare, ChevronDown, RefreshCw } from 'lucide-react';
+import SpecialEventNotes from './SpecialEventNotes';
 
 type Inquiry = {
     id: string;
@@ -144,11 +145,13 @@ function InquiryCard({ inquiry, onStatusChange }: { inquiry: Inquiry; onStatusCh
                     {inquiry.notes && (
                         <div style={{ marginBottom: '16px', background: 'rgba(255,255,255,0.02)', backdropFilter: 'blur(6px)', WebkitBackdropFilter: 'blur(6px)', border: '1px solid rgba(255,255,255,0.05)', borderRadius: '12px', padding: '14px' }}>
                             <span style={{ fontSize: '11px', color: '#666', textTransform: 'uppercase', letterSpacing: '0.5px', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                                <MessageSquare size={11} /> Notes
+                                <MessageSquare size={11} /> Client message
                             </span>
                             <p style={{ color: '#ccc', fontSize: '13px', marginTop: '6px', lineHeight: 1.6 }}>{inquiry.notes}</p>
                         </div>
                     )}
+
+                    <SpecialEventNotes inquiryId={inquiry.id} />
 
                     {/* Status actions */}
                     <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', alignItems: 'center' }}>

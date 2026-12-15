@@ -1,7 +1,7 @@
 import {createHash,timingSafeEqual} from 'node:crypto';
 
 export const CRM_ACCOUNTS = [
-  {email:'spitz760@gmail.com',name:'Spitz',devBadge:false},
+  {email:'spitz760@gmail.com',name:'Lava',devBadge:false},
   {email:'glitzandglamourstaff@gmail.com',name:'Studio staff',devBadge:false},
   {email:'jojanylavalle@icloud.com',name:'Jojany',devBadge:false},
   {email:'imzeeshankhann@gmail.com',name:'Zeeshan',devBadge:true},

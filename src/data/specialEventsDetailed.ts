@@ -461,7 +461,7 @@ export const SPECIAL_EVENTS_DETAILED: DetailedSpecialEvent[] = [
     name: 'Marine Corps Ball Hair & Makeup',
     tag: 'Oct–Dec Season',
     badge: '#E2C286',
-    heroImage: '/special-events/ev-prom.webp',
+    heroImage: '/special-events/ev-marine-ball.webp',
     pills: [
       'Starting at $200',
       'Near Camp Pendleton',

@@ -62,7 +62,7 @@ const EVENTS = [
     tone: 'gold' as const,
     name: 'Marine Corps Ball',
     desc: 'Flash-proof HD makeup & structured updos near Camp Pendleton. Dedicated Hair + Makeup starting at $200.',
-    img: '/special-events/ev-prom.webp',
+    img: '/special-events/ev-marine-ball.webp',
     pills: ['From $200', 'Camp Pendleton', 'Updos', 'Glam'],
   },
   {
