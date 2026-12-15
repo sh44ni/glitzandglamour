@@ -23,7 +23,10 @@ export async function saveImage(file:File,owner:{ownerHash?:string|null;userId?:
  return {url:'/api/images/'+key,filename:key,originalSize:file.size,convertedSize:converted.length,savedBytes:file.size-converted.length};
 }
 export async function publicImageReference(key:string){
- const values=[`/api/images/${key}`,`/images/${key}`];const url={in:values};
+ const values=[`/api/images/${key}`,`/images/${key}`];
+ const legacyOrigin=process.env.MINIO_PUBLIC_URL?.replace(/\/$/,'');
+ if(legacyOrigin) values.push(`${legacyOrigin}/${bucket()}/${key}`);
+ const url={in:values};
  const checks=await Promise.all([
   prisma.sliderImage.count({where:{url}}),prisma.galleryImage.count({where:{url}}),prisma.service.count({where:{isActive:true,OR:[{imageUrl:url},{ogImageUrl:url}]}}),prisma.serviceCategory.count({where:{imageUrl:url}}),prisma.blogPost.count({where:{published:true,OR:[{coverImage:url},...values.map(value=>({content:{contains:value}}))]}}),prisma.specialEventHero.count({where:{imageUrl:url}}),prisma.specialEventCategory.count({where:{isActive:true,imageUrl:url}}),prisma.specialEventHeroImage.count({where:{url}}),prisma.specialEventGalleryPhoto.count({where:{url}}),prisma.review.count({where:{OR:[{authorImage:url},{user:{image:url}}]}}),
  ]);return checks.some(Boolean);
