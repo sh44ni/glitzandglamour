@@ -186,7 +186,7 @@ export default function SiteFooter() {
 
         {/* 3. Accepted Payments & Studio Hours Bar */}
         <div className="footer-payments-bar">
-          <div className="footer-payments">
+          <div className="footer-payments" aria-label="Accepted payment methods">
             <span className="footer-pay-label" aria-hidden="true">Accepted In-Studio:</span>
             <div className="footer-pay-chip">
               <span className="footer-pay-dot is-cash" aria-hidden="true" />
