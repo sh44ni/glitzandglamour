@@ -137,4 +137,24 @@ async function handleGET(req: NextRequest) {
     return NextResponse.json({ ok: true, clients: result });
 }
 
+async function handlePOST(req: NextRequest) {
+    const body = await req.json().catch(() => null);
+    const name = typeof body?.name === 'string' ? body.name.trim() : '';
+    const email = typeof body?.email === 'string' ? body.email.trim().toLowerCase() : '';
+    const phone = typeof body?.phone === 'string' ? body.phone.trim() : '';
+    if (!name || (!email && !phone) || name.length > 160 || email.length > 254 || phone.length > 50 || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) {
+        return NextResponse.json({ error: 'Enter a name and an email address or phone number.' }, { status: 400 });
+    }
+    if (email || phone) {
+        const existing = await prisma.specialEventClient.findFirst({ where: { OR: [
+            ...(email ? [{ email: { equals: email, mode: 'insensitive' as const } }] : []),
+            ...(phone ? [{ phone }] : []),
+        ] }, select: { id: true } });
+        if (existing) return NextResponse.json({ error: 'A client with this email or phone already exists. Search for their profile.' }, { status: 409 });
+    }
+    const client = await prisma.specialEventClient.create({ data: { name, email: email || null, phone: phone || null } });
+    return NextResponse.json({ client }, { status: 201 });
+}
+
 export const GET=withCrm(handleGET,{"route":"/api/admin/contracts/clients","method":"GET"});
+export const POST=withCrm(handlePOST,{"route":"/api/admin/contracts/clients","method":"POST"});

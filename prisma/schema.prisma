@@ -588,6 +588,7 @@ model SpecialEventClient {
   updatedAt    DateTime @updatedAt
 
   contracts SpecialEventClientContract[]
+  comments  SpecialEventClientComment[]
 
   @@index([email])
   @@index([phone])
@@ -595,6 +596,21 @@ model SpecialEventClient {
   @@map("special_event_clients")
 
   version Int @default(0)
+}
+
+model SpecialEventClientComment {
+  id          String             @id @default(cuid())
+  clientId    String
+  client      SpecialEventClient @relation(fields: [clientId], references: [id], onDelete: Restrict)
+  text        String
+  authorId    String
+  authorName  String
+  authorEmail String
+  createdAt   DateTime           @default(now()) @db.Timestamptz(6)
+  version     Int                @default(0)
+
+  @@index([clientId, createdAt, id])
+  @@map("special_event_client_comments")
 }
 
 /// Join table linking a SpecialEventClient to their ContractSigningInvite(s).

@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Search, ExternalLink, ChevronDown, Users, Sparkles, FileText, Calendar, MapPin, DollarSign, Shield, Pen, Monitor } from 'lucide-react';
 import styles from './contracts.module.css';
+import SpecialEventNotes from './SpecialEventNotes';
 
 type ServiceLine = { description: string; price: string; notes: string };
 
@@ -205,6 +206,10 @@ export default function SpecialEventClients() {
     const [expandedId, setExpandedId] = useState<string | null>(null);
     const [viewRecordId, setViewRecordId] = useState<string | null>(null); // inviteId of contract being viewed
     const [searchTimeout, setSearchTimeout] = useState<ReturnType<typeof setTimeout> | null>(null);
+    const [addingClient, setAddingClient] = useState(false);
+    const [newClient, setNewClient] = useState({ name: '', email: '', phone: '' });
+    const [creating, setCreating] = useState(false);
+    const [createError, setCreateError] = useState('');
 
     const fetchClients = useCallback(async (q: string) => {
         setLoading(true);
@@ -230,8 +235,46 @@ export default function SpecialEventClients() {
         setSearchTimeout(setTimeout(() => fetchClients(val), 350));
     }
 
+    async function createClient(event: React.FormEvent<HTMLFormElement>) {
+        event.preventDefault();
+        if (creating) return;
+        setCreating(true);
+        setCreateError('');
+        try {
+            const response = await fetch('/api/admin/contracts/clients', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(newClient) });
+            const data = await response.json();
+            if (!response.ok) throw new Error(data.error || 'Could not create the client.');
+            setNewClient({ name: '', email: '', phone: '' });
+            setAddingClient(false);
+            setQuery('');
+            await fetchClients('');
+            setExpandedId(data.client.id);
+        } catch (error) {
+            setCreateError(error instanceof Error ? error.message : 'Could not create the client.');
+        } finally {
+            setCreating(false);
+        }
+    }
+
     return (
         <div>
+            <button type="button" className={styles.clientPdfBtn} onClick={() => setAddingClient(!addingClient)} style={{ marginBottom: 14 }}>
+                {addingClient ? 'Cancel' : '+ Add client'}
+            </button>
+            {addingClient && <form onSubmit={createClient} style={{ display: 'grid', gap: 10, padding: 16, marginBottom: 16, borderRadius: 14, background: 'rgba(255,255,255,.035)', border: '1px solid rgba(255,255,255,.08)' }}>
+                <label style={{ color: '#ddd', fontSize: 12 }}>Client name
+                    <input className={styles.clientSearch} value={newClient.name} onChange={e => setNewClient({ ...newClient, name: e.target.value })} required maxLength={160} />
+                </label>
+                <label style={{ color: '#ddd', fontSize: 12 }}>Email
+                    <input type="email" className={styles.clientSearch} value={newClient.email} onChange={e => setNewClient({ ...newClient, email: e.target.value })} maxLength={254} />
+                </label>
+                <label style={{ color: '#ddd', fontSize: 12 }}>Phone
+                    <input type="tel" className={styles.clientSearch} value={newClient.phone} onChange={e => setNewClient({ ...newClient, phone: e.target.value })} maxLength={50} />
+                </label>
+                <span style={{ color: '#aaa', fontSize: 11 }}>Add an email address or phone number so agreements can be linked to this client.</span>
+                {createError && <span role="alert" style={{ color: '#ff8c9d', fontSize: 12 }}>{createError}</span>}
+                <button type="submit" disabled={creating} className={styles.clientPdfBtn}>{creating ? 'Saving…' : 'Create client'}</button>
+            </form>}
             {/* Search */}
             <div className={styles.clientSearchWrap}>
                 <Search size={16} className={styles.clientSearchIcon} />
@@ -253,7 +296,7 @@ export default function SpecialEventClients() {
                     </div>
                     <div>{query ? 'No clients match your search.' : 'No special event clients yet.'}</div>
                     <div style={{ fontSize: '12px', marginTop: 6, color: '#444' }}>
-                        Clients are automatically created when a contract is finalized.
+                        Add a client to start recording updates, or finalize a contract to create their profile.
                     </div>
                 </div>
             ) : (
@@ -291,6 +334,7 @@ export default function SpecialEventClients() {
 
                             {isOpen && (
                                 <div className={styles.clientExpandedBody}>
+                                    <SpecialEventNotes clientId={c.id} existingNotes={c.notes} />
                                     {c.contracts.length === 0 ? (
                                         <p style={{ color: '#555', fontSize: '13px', padding: '12px 0' }}>
                                             No contracts linked.

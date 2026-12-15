@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from 'react';
 import Image from 'next/image';
 import { Plus, Trash2, Upload, X, Pencil, Check, ImageIcon } from 'lucide-react';
+import { resolveImageUrl } from '@/lib/imageUrl';
 
 type Category = {
     id: string; key: string; label: string; emoji: string;
@@ -259,7 +260,7 @@ export default function AdminManagePage() {
                             <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
                                 {form.imageUrl && (
                                     <div style={{ width: '80px', height: '80px', borderRadius: '10px', overflow: 'hidden', flexShrink: 0, position: 'relative' }}>
-                                        <Image src={form.imageUrl} alt="Preview" fill style={{ objectFit: 'cover' }} />
+                                        <Image src={resolveImageUrl(form.imageUrl) || form.imageUrl} alt="Preview" fill style={{ objectFit: 'cover' }} />
                                     </div>
                                 )}
                                 <button type="button"
@@ -447,7 +448,7 @@ export default function AdminManagePage() {
                                     {/* Service image */}
                                     <div style={{ position: 'relative', width: '100%', aspectRatio: '16/9', background: '#111', overflow: 'hidden' }}>
                                         {s.imageUrl ? (
-                                            <Image src={s.imageUrl} alt={s.name} fill style={{ objectFit: 'cover' }} />
+                                            <Image src={resolveImageUrl(s.imageUrl) || s.imageUrl} alt={s.name} fill style={{ objectFit: 'cover' }} />
                                         ) : (
                                             <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#222' }}>
                                                 <ImageIcon size={36} />
@@ -522,7 +523,7 @@ export default function AdminManagePage() {
                                 {/* Image preview */}
                                 <div style={{ position: 'relative', width: '100%', aspectRatio: '16/9', background: '#111', overflow: 'hidden' }}>
                                     {cat.imageUrl ? (
-                                        <Image src={cat.imageUrl} alt={cat.label} fill style={{ objectFit: 'cover' }} />
+                                        <Image src={resolveImageUrl(cat.imageUrl) || cat.imageUrl} alt={cat.label} fill style={{ objectFit: 'cover' }} />
                                     ) : (
                                         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#333' }}>
                                             <ImageIcon size={40} />
